@@ -1,6 +1,9 @@
 import type { Book } from "@/lib/books";
 
 const H = 340;
+
+/** Rendered spine height. Covers use the same length so an open book stays on the shelf line. */
+export const BOOK_HEIGHT_CLASS = "h-[clamp(172px,40vw,312px)]";
 const SANS = "var(--font-inter), Inter, system-ui, sans-serif";
 const SERIF = "Georgia, 'Times New Roman', serif";
 
@@ -75,7 +78,7 @@ function Frame({
       width={width}
       height={H}
       aria-hidden="true"
-      className="block h-[clamp(172px,40vw,312px)] w-auto select-none"
+      className={`block w-auto select-none ${BOOK_HEIGHT_CLASS}`}
     >
       <title>{book.alt}</title>
       <rect width={width} height={H} fill={fill} />
