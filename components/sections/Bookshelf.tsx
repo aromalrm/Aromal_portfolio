@@ -19,6 +19,8 @@ const MAX_LIFT = 18;
 const RUBBER = 0.16;
 /** Movement past this, in px, is a pull rather than a click. */
 const DRAG_SLOP = 8;
+/** Clear space kept on both sides of the row, so the last spine cannot meet the window edge. */
+const SIDE_INSET = 56;
 
 /** Real front covers, cropped to the cover. Width divided by height. */
 const COVERS: Record<string, { src: string; ratio: number }> = {
@@ -249,8 +251,43 @@ function PullableBook({
   );
 }
 
+type ShelfFit = { scale: number; width: number; height: number };
+
 export function Bookshelf() {
+  const rowRef = useRef<HTMLUListElement>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [fit, setFit] = useState<ShelfFit>({ scale: 1, width: 0, height: 0 });
+
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+
+    const measure = () => {
+      const width = row.scrollWidth;
+      const height = row.offsetHeight;
+      const available = Math.max(320, document.documentElement.clientWidth - SIDE_INSET * 2);
+      const scale = width > available ? available / width : 1;
+      setFit((current) => {
+        if (
+          current.width === width &&
+          current.height === height &&
+          Math.abs(current.scale - scale) < 0.004
+        ) {
+          return current;
+        }
+        return { scale, width, height };
+      });
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(row);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [openId]);
 
   useEffect(() => {
     if (!openId) return;
@@ -282,18 +319,38 @@ export function Bookshelf() {
       </div>
 
       <div className="overflow-visible pt-4">
-        <ul className="mx-auto flex w-max items-end gap-[6px]">
-          {shelf.map((book) => (
-            <PullableBook
-              key={book.id}
-              book={book}
-              open={openId === book.id}
-              onToggle={() =>
-                setOpenId((current) => (current === book.id ? null : book.id))
-              }
-            />
-          ))}
-        </ul>
+        <div
+          className="mx-auto"
+          style={
+            fit.scale < 1
+              ? {
+                  width: Math.round(fit.width * fit.scale),
+                  height: Math.round(fit.height * fit.scale),
+                }
+              : undefined
+          }
+        >
+          <ul
+            ref={rowRef}
+            className={`flex w-max items-end gap-[6px] ${fit.scale < 1 ? "" : "mx-auto"}`}
+            style={
+              fit.scale < 1
+                ? { transform: `scale(${fit.scale})`, transformOrigin: "left top" }
+                : undefined
+            }
+          >
+            {shelf.map((book) => (
+              <PullableBook
+                key={book.id}
+                book={book}
+                open={openId === book.id}
+                onToggle={() =>
+                  setOpenId((current) => (current === book.id ? null : book.id))
+                }
+              />
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );
