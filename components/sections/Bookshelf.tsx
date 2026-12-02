@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Image from "next/image";
 import {
   animate,
   motion,
@@ -8,7 +9,7 @@ import {
   useReducedMotion,
   type AnimationPlaybackControls,
 } from "framer-motion";
-import { BookSpine } from "@/components/sections/BookSpine";
+import { BOOK_HEIGHT_CLASS, BookSpine } from "@/components/sections/BookSpine";
 import { BOOKS, type Book } from "@/lib/books";
 
 /** How far a hover or keyboard focus rises. A short step, not a jump. */
@@ -18,8 +19,20 @@ const MAX_LIFT = 18;
 const RUBBER = 0.16;
 /** Movement past this, in px, is a pull rather than a click. */
 const DRAG_SLOP = 8;
-/** Extra space after an open book so the other spines can slide right and stay in view. */
-const OPEN_GAP = 28;
+
+/** Real front covers, cropped to the cover. Width divided by height. */
+const COVERS: Record<string, { src: string; ratio: number }> = {
+  "psycho-cybernetics": { src: "/images/covers/psycho-cybernetics.jpg", ratio: 0.6082 },
+  "mans-search-for-meaning": { src: "/images/covers/mans-search.jpg", ratio: 0.6684 },
+  "deep-work": { src: "/images/covers/deep-work.jpg", ratio: 0.8574 },
+  "never-split-the-difference": { src: "/images/covers/never-split.jpg", ratio: 1.4286 },
+  "daily-stoic": { src: "/images/covers/daily-stoic.jpg", ratio: 0.5862 },
+  "subtle-art": { src: "/images/covers/subtle-art.jpg", ratio: 0.6682 },
+  "almanack-of-naval-ravikant": { src: "/images/covers/naval.jpg", ratio: 0.584 },
+  "how-to-win-friends": { src: "/images/covers/win-friends.jpg", ratio: 0.6436 },
+  "atomic-habits": { src: "/images/covers/atomic-habits.jpg", ratio: 0.6723 },
+  "way-of-the-superior-man": { src: "/images/covers/superior-man.jpg", ratio: 0.8142 },
+};
 
 type Drag = {
   pointerId: number;
@@ -46,6 +59,8 @@ function PullableBook({
   const anim = useRef<AnimationPlaybackControls | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const drag = useRef<Drag | null>(null);
+  const cover = COVERS[book.id];
+  const [coverWidth, setCoverWidth] = useState(0);
   const hovered = useRef(false);
   const focused = useRef(false);
   const suppressClick = useRef(false);
@@ -79,6 +94,21 @@ function PullableBook({
   }
 
   springRef.current = springTo;
+
+  useLayoutEffect(() => {
+    const button = buttonRef.current;
+    if (!button || !cover) return;
+    const svg = button.querySelector("svg");
+    if (!svg) return;
+    const measure = () => {
+      const height = svg.getBoundingClientRect().height;
+      if (height > 0) setCoverWidth(Math.round(height * cover.ratio));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, [cover]);
 
   useEffect(() => {
     if (drag.current?.claimed) return;
@@ -126,9 +156,6 @@ function PullableBook({
     <motion.li
       layout
       className={`relative shrink-0 ${open ? "z-20" : "hover:z-10 focus-within:z-10"}`}
-      initial={false}
-      animate={{ marginRight: open ? OPEN_GAP : 0 }}
-      transition={reduce ? { duration: 0 } : SPRING}
     >
       <button
         ref={buttonRef}
@@ -195,8 +222,27 @@ function PullableBook({
         }}
         onDragStart={(e) => e.preventDefault()}
       >
-        <motion.span className="block will-change-transform" style={{ y }}>
+        <motion.span className="flex items-end will-change-transform" style={{ y }}>
           <BookSpine book={book} />
+          {cover ? (
+            <motion.span
+              className={`block overflow-hidden ${BOOK_HEIGHT_CLASS}`}
+              initial={false}
+              animate={{ width: open && coverWidth > 0 ? coverWidth : 0 }}
+              transition={reduce ? { duration: 0 } : SPRING}
+            >
+              <Image
+                src={cover.src}
+                alt=""
+                data-cover={book.id}
+                draggable={false}
+                width={Math.round(1000 * cover.ratio)}
+                height={1000}
+                className="h-full w-full select-none object-cover object-left"
+                style={{ width: "100%", height: "100%" }}
+              />
+            </motion.span>
+          ) : null}
         </motion.span>
       </button>
     </motion.li>
