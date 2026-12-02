@@ -1,6 +1,6 @@
 export function GymCatFrame() {
   return (
-    <section aria-label="GymCat" className="flex justify-center bg-transparent px-5 pb-14 pt-28">
+    <section aria-label="GymCat" className="flex justify-center bg-transparent px-5 pb-14 pt-0">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/images/gymcat-frame.png"
