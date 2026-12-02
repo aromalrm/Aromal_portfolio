@@ -51,8 +51,21 @@ export function Projects() {
               ) : null}
 
               <h3 className="mt-4 text-[17px] font-semibold leading-tight tracking-tight text-white">
-                {project.name}
-                <span aria-hidden="true"> →</span>
+                {project.url ? (
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {project.name}
+                    <span aria-hidden="true"> →</span>
+                  </a>
+                ) : (
+                  <>
+                    {project.name}
+                    <span aria-hidden="true"> →</span>
+                  </>
+                )}
               </h3>
               <p className="mt-1 text-[15px] leading-snug text-[#9b9b9b]">
                 {project.description}

@@ -97,12 +97,14 @@ const badge = (name: string, Icon: IconComponent, color?: string): TechItem => (
 
 // ─── PROJECTS ─────────────────────────────────────────────────────────────────
 // Home grid, in order: top-left, top-right, bottom-left, bottom-right.
-// image: /images/... shown in one shared 16:9 frame (cover, centered). No external links yet.
+// image: /images/... shown in one shared 16:9 frame (cover, centered).
+// url: the card title and arrow open this in a new tab.
 
 export const PROJECTS: Project[] = [
   {
     id: "healthy",
     name: "Healthy",
+    url: "https://heavthy.vercel.app/home",
     description: "Your personal health in one place",
     image: "/images/healthy.png",
     imageWidth: 1840,
@@ -112,6 +114,7 @@ export const PROJECTS: Project[] = [
   {
     id: "emergy",
     name: "Emergy",
+    url: "https://emergy.vercel.app/",
     description: "A free emergency card, in one scan",
     image: "/images/emergy.png",
     imageWidth: 1890,
@@ -121,6 +124,7 @@ export const PROJECTS: Project[] = [
   {
     id: "bookly",
     name: "BookLy",
+    url: "https://booklyarm.vercel.app/",
     description: "A free digital library",
     image: "/images/bookly.png",
     imageWidth: 1907,
@@ -130,6 +134,7 @@ export const PROJECTS: Project[] = [
   {
     id: "gymcat",
     name: "GymCat",
+    url: "https://gymcat.vercel.app/",
     description: "all in one workout planner",
     image: "/images/gymcat.png",
     imageWidth: 1892,
