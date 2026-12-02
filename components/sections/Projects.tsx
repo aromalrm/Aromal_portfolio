@@ -18,13 +18,13 @@ export function Projects() {
   return (
     <section
       id="projects"
-      className="bg-[#09090b] px-5 py-12 sm:px-8 sm:py-16"
+      className="px-5 py-12 sm:px-8 sm:py-16"
       aria-labelledby="projects-heading"
     >
       <div className="mx-auto w-full max-w-[800px]">
         <h2
           id="projects-heading"
-          className="mb-7 text-[22px] font-semibold tracking-tight text-white sm:mb-8"
+          className="mb-7 text-[22px] font-semibold tracking-tight text-foreground sm:mb-8"
         >
           Selected Projects
         </h2>
@@ -50,7 +50,7 @@ export function Projects() {
                 </div>
               ) : null}
 
-              <h3 className="mt-4 text-[17px] font-semibold leading-tight tracking-tight text-white">
+              <h3 className="mt-4 text-[17px] font-semibold leading-tight tracking-tight text-foreground">
                 {project.url ? (
                   <a
                     href={project.url}
@@ -67,7 +67,7 @@ export function Projects() {
                   </>
                 )}
               </h3>
-              <p className="mt-1 text-[15px] leading-snug text-[#9b9b9b]">
+              <p className="mt-1 text-[15px] leading-snug text-muted-foreground">
                 {project.description}
               </p>
             </motion.article>

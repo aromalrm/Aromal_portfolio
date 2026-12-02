@@ -3,7 +3,7 @@ import { EXPERIENCE, type Experience, type ExperienceRole } from "@/lib/data";
 
 function CompanyName({ company, url }: { company: string; url?: string }) {
   const className =
-    "inline-flex items-center gap-1.5 text-[15px] font-medium leading-none text-[#f4f4f5]";
+    "inline-flex items-center gap-1.5 text-[15px] font-medium leading-none text-foreground";
   const arrow = (
     <ArrowUpRight
       aria-hidden="true"
@@ -27,7 +27,7 @@ function CompanyName({ company, url }: { company: string; url?: string }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`${className} transition-colors hover:text-white`}
+      className={`${className} transition-opacity hover:opacity-70`}
     >
       {company}
       {arrow}
@@ -38,8 +38,8 @@ function CompanyName({ company, url }: { company: string; url?: string }) {
 function RoleLine({ role }: { role: ExperienceRole }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-      <p className="text-[15px] leading-snug text-[#f4f4f5]">{role.title}</p>
-      <p className="shrink-0 text-[14px] leading-snug text-[#9f9fa9] sm:text-right">
+      <p className="text-[15px] leading-snug text-foreground">{role.title}</p>
+      <p className="shrink-0 text-[14px] leading-snug text-muted-foreground sm:text-right">
         {role.period}
       </p>
     </div>
@@ -57,12 +57,12 @@ function RoleTimeline({ roles }: { roles: ExperienceRole[] }) {
               {!last && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-[9px] -bottom-[9px] w-px bg-[#2a2a30]"
+                  className="absolute top-[9px] -bottom-[9px] w-px bg-foreground/20"
                 />
               )}
               <span
                 aria-hidden="true"
-                className="relative z-10 mt-1 h-2.5 w-2.5 rounded-full bg-[#52525c]"
+                className="relative z-10 mt-1 h-2.5 w-2.5 rounded-full bg-foreground/40"
               />
             </div>
             <div className={last ? "min-w-0 flex-1" : "min-w-0 flex-1 pb-[22px]"}>
@@ -79,7 +79,7 @@ function ExperienceCard({ job }: { job: Experience }) {
   const single = job.roles.length === 1;
 
   return (
-    <article className="rounded-2xl border border-[#1f1f24] px-[22px] pb-[22px] pt-[26px]">
+    <article className="rounded-2xl border border-border px-[22px] pb-[22px] pt-[26px]">
       <CompanyName company={job.company} url={job.url} />
       {single ? (
         <div className="mt-3.5">
@@ -98,13 +98,13 @@ export function WorkExperience() {
   return (
     <section
       id="experience"
-      className="bg-[#09090b] px-5 py-12 sm:px-8 sm:py-16"
+      className="px-5 py-12 sm:px-8 sm:py-16"
       aria-labelledby="experience-heading"
     >
       <div className="mx-auto w-full max-w-[800px]">
         <h2
           id="experience-heading"
-          className="mb-8 text-[22px] font-semibold tracking-tight text-white"
+          className="mb-8 text-[22px] font-semibold tracking-tight text-foreground"
         >
           Work Experience
         </h2>

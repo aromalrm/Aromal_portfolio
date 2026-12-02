@@ -6,12 +6,12 @@ export function Bookshelf() {
     <section
       id="bookshelf"
       aria-labelledby="bookshelf-heading"
-      className="bg-[#09090b] px-5 pb-12 pt-8"
+      className="px-5 pb-12 pt-8"
     >
       <div className="mx-auto w-full max-w-[560px]">
         <h2
           id="bookshelf-heading"
-          className="text-[18px] font-semibold tracking-tight text-white"
+          className="text-[18px] font-semibold tracking-tight text-foreground"
         >
           My bookshelf
         </h2>
