@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   animate,
   motion,
@@ -8,17 +8,18 @@ import {
   useReducedMotion,
   type AnimationPlaybackControls,
 } from "framer-motion";
-import { BookCover, COVER_RATIO } from "@/components/sections/BookCover";
-import { BOOK_HEIGHT_CLASS, BookSpine } from "@/components/sections/BookSpine";
+import { BookSpine } from "@/components/sections/BookSpine";
 import { BOOKS, type Book } from "@/lib/books";
 
-/** Share of the spine height a hover or keyboard focus slides the book up. */
-const HOVER_RATIO = 0.26;
-/** Share of the spine height a drag can pull before it resists. */
-const MAX_RATIO = 0.4;
+/** How far a hover or keyboard focus rises. A short step, not a jump. */
+const HOVER_LIFT = 12;
+/** Furthest a drag can pull before it resists. Still only a little above the row. */
+const MAX_LIFT = 18;
 const RUBBER = 0.16;
 /** Movement past this, in px, is a pull rather than a click. */
 const DRAG_SLOP = 8;
+/** Extra space after an open book so the other spines can slide right and stay in view. */
+const OPEN_GAP = 28;
 
 type Drag = {
   pointerId: number;
@@ -26,17 +27,10 @@ type Drag = {
   startClientX: number;
   startClientY: number;
   startLift: number;
-  height: number;
   claimed: boolean;
 };
 
-/**
- * Room above the row so a pulled spine stays inside the horizontal
- * scroller. Matches the tallest drag, plus a few pixels of headroom.
- */
-const SHELF_ROOM = "calc(clamp(172px, 40vw, 312px) * 0.4 + 10px)";
-
-const OPEN_SPRING = { type: "spring" as const, stiffness: 340, damping: 32, mass: 0.78 };
+const SPRING = { type: "spring" as const, stiffness: 420, damping: 34, mass: 0.7 };
 
 function PullableBook({
   book,
@@ -56,22 +50,8 @@ function PullableBook({
   const focused = useRef(false);
   const suppressClick = useRef(false);
   const syncRef = useRef<(event: PointerEvent) => void>(() => {});
+  const springRef = useRef<(lift: number) => void>(() => {});
   const [grabbing, setGrabbing] = useState(false);
-  const [coverPx, setCoverPx] = useState(0);
-
-  useLayoutEffect(() => {
-    const button = buttonRef.current;
-    if (!button) return;
-    const measure = () => {
-      const spine = button.querySelector("svg");
-      const height = spine?.getBoundingClientRect().height ?? 0;
-      if (height > 0) setCoverPx(Math.round(height * COVER_RATIO));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(button);
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     function onMove(event: PointerEvent) {
@@ -84,47 +64,26 @@ function PullableBook({
     };
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const button = buttonRef.current;
-    if (!button) return;
-    const timer = window.setTimeout(() => {
-      button.scrollIntoView({
-        inline: "nearest",
-        block: "nearest",
-        behavior: reduce ? "auto" : "smooth",
-      });
-    }, reduce ? 0 : 460);
-    return () => window.clearTimeout(timer);
-  }, [open, reduce]);
-
-  function spineHeight() {
-    const spine = buttonRef.current?.querySelector("svg");
-    return spine?.getBoundingClientRect().height ?? 280;
-  }
-
-  function hoverLift() {
-    return spineHeight() * HOVER_RATIO;
-  }
-
   function springTo(lift: number) {
     anim.current?.stop();
-    const target = -Math.max(0, lift);
+    const target = -Math.max(0, Math.min(MAX_LIFT, lift));
     if (reduce) {
       y.set(target);
       return;
     }
-    anim.current = animate(y, target, {
-      type: "spring",
-      stiffness: 420,
-      damping: 34,
-      mass: 0.7,
-    });
+    anim.current = animate(y, target, SPRING);
   }
 
   function restingLift() {
-    return hovered.current || focused.current ? hoverLift() : 0;
+    return hovered.current || focused.current || open ? HOVER_LIFT : 0;
   }
+
+  springRef.current = springTo;
+
+  useEffect(() => {
+    if (drag.current?.claimed) return;
+    springRef.current(open || hovered.current || focused.current ? HOVER_LIFT : 0);
+  }, [open]);
 
   syncRef.current = (event: PointerEvent) => {
     if (event.pointerType === "touch" || drag.current?.claimed) return;
@@ -164,7 +123,13 @@ function PullableBook({
   }
 
   return (
-    <li className={`relative shrink-0 ${open ? "z-20" : "hover:z-10 focus-within:z-10"}`}>
+    <motion.li
+      layout
+      className={`relative shrink-0 ${open ? "z-20" : "hover:z-10 focus-within:z-10"}`}
+      initial={false}
+      animate={{ marginRight: open ? OPEN_GAP : 0 }}
+      transition={reduce ? { duration: 0 } : SPRING}
+    >
       <button
         ref={buttonRef}
         type="button"
@@ -172,7 +137,7 @@ function PullableBook({
         data-open={open ? "true" : "false"}
         aria-label={book.alt}
         aria-expanded={open}
-        className={`relative flex items-end border-0 bg-transparent p-0 touch-pan-x select-none ${
+        className={`relative block border-0 bg-transparent p-0 touch-pan-x select-none ${
           grabbing ? "cursor-grabbing" : "cursor-grab"
         }`}
         onPointerDown={(e) => {
@@ -185,7 +150,6 @@ function PullableBook({
             startClientX: e.clientX,
             startClientY: e.clientY,
             startLift: -y.get(),
-            height: spineHeight(),
             claimed: false,
           };
         }}
@@ -204,12 +168,11 @@ function PullableBook({
             }
             claim(e, d);
           }
-          const max = d.height * MAX_RATIO;
           const raw = d.startLift + dy;
           const lift =
-            raw <= max
+            raw <= MAX_LIFT
               ? Math.max(0, raw)
-              : Math.min(max + 8, max + (raw - max) * RUBBER);
+              : Math.min(MAX_LIFT + 4, MAX_LIFT + (raw - MAX_LIFT) * RUBBER);
           y.set(-lift);
         }}
         onPointerUp={endDrag}
@@ -224,37 +187,19 @@ function PullableBook({
         onFocus={(e) => {
           const visible = e.currentTarget.matches(":focus-visible");
           focused.current = visible;
-          if (visible && !drag.current?.claimed) springTo(hoverLift());
+          if (visible && !drag.current?.claimed) springTo(HOVER_LIFT);
         }}
         onBlur={() => {
           focused.current = false;
-          if (!drag.current?.claimed) springTo(hovered.current ? hoverLift() : 0);
+          if (!drag.current?.claimed) springTo(hovered.current || open ? HOVER_LIFT : 0);
         }}
         onDragStart={(e) => e.preventDefault()}
       >
-        <motion.span className="flex items-end will-change-transform" style={{ y }}>
+        <motion.span className="block will-change-transform" style={{ y }}>
           <BookSpine book={book} />
-          <motion.div
-            className={`min-w-0 shrink-0 overflow-hidden ${BOOK_HEIGHT_CLASS}`}
-            initial={false}
-            animate={{ width: open ? coverPx : 0 }}
-            transition={reduce ? { duration: 0 } : OPEN_SPRING}
-          >
-            <div className="h-full origin-left" style={{ width: coverPx, perspective: 900 }}>
-              <motion.div
-                className="h-full w-full origin-left"
-                initial={false}
-                animate={{ rotateY: open ? 0 : -86 }}
-                transition={reduce ? { duration: 0 } : OPEN_SPRING}
-                style={{ transformStyle: "preserve-3d" }}
-              >
-                <BookCover book={book} />
-              </motion.div>
-            </div>
-          </motion.div>
         </motion.span>
       </button>
-    </li>
+    </motion.li>
   );
 }
 
@@ -270,11 +215,16 @@ export function Bookshelf() {
     return () => window.removeEventListener("keydown", onKey);
   }, [openId]);
 
+  const openBook = BOOKS.find((book) => book.id === openId) ?? null;
+  const shelf = openBook
+    ? [openBook, ...BOOKS.filter((book) => book.id !== openBook.id)]
+    : BOOKS;
+
   return (
     <section
       id="bookshelf"
       aria-labelledby="bookshelf-heading"
-      className="bg-[#09090b] px-5 pb-12 pt-8"
+      className="overflow-visible bg-[#09090b] px-5 pb-12 pt-8"
     >
       <div className="mx-auto w-full max-w-[560px]">
         <h2
@@ -283,21 +233,21 @@ export function Bookshelf() {
         >
           My bookshelf
         </h2>
+      </div>
 
-        <div className="overflow-x-auto" style={{ paddingTop: SHELF_ROOM }}>
-          <ul className="flex w-max items-end gap-[6px]">
-            {BOOKS.map((book) => (
-              <PullableBook
-                key={book.id}
-                book={book}
-                open={openId === book.id}
-                onToggle={() =>
-                  setOpenId((current) => (current === book.id ? null : book.id))
-                }
-              />
-            ))}
-          </ul>
-        </div>
+      <div className="overflow-visible pt-4">
+        <ul className="mx-auto flex w-max items-end gap-[6px]">
+          {shelf.map((book) => (
+            <PullableBook
+              key={book.id}
+              book={book}
+              open={openId === book.id}
+              onToggle={() =>
+                setOpenId((current) => (current === book.id ? null : book.id))
+              }
+            />
+          ))}
+        </ul>
       </div>
     </section>
   );
