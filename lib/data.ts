@@ -103,7 +103,7 @@ export const PROJECTS: Project[] = [
   {
     id: "healthy",
     name: "Healthy",
-    description: "Position 1",
+    description: "Your personal health in one place",
     image: "/images/healthy.png",
     imageWidth: 1840,
     imageHeight: 848,
@@ -112,7 +112,7 @@ export const PROJECTS: Project[] = [
   {
     id: "emergy",
     name: "Emergy",
-    description: "Position 2",
+    description: "A free emergency card, in one scan",
     image: "/images/emergy.png",
     imageWidth: 1890,
     imageHeight: 856,
@@ -121,7 +121,7 @@ export const PROJECTS: Project[] = [
   {
     id: "bookly",
     name: "BookLy",
-    description: "Position 3",
+    description: "A free digital library",
     image: "/images/bookly.png",
     imageWidth: 1907,
     imageHeight: 852,
@@ -130,7 +130,7 @@ export const PROJECTS: Project[] = [
   {
     id: "gymcat",
     name: "GymCat",
-    description: "Position 4",
+    description: "all in one workout planner",
     image: "/images/gymcat.png",
     imageWidth: 1892,
     imageHeight: 856,
