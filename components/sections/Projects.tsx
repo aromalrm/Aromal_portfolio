@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { PROJECTS } from "@/lib/data";
+import { ProjectsLiveDemo } from "@/components/sections/ProjectsLiveDemo";
 
 const container = {
   hidden: { opacity: 0 },
@@ -28,6 +29,8 @@ export function Projects() {
         >
           Selected Projects
         </h2>
+
+        <ProjectsLiveDemo />
 
         <motion.div
           className="grid grid-cols-1 gap-x-7 gap-y-10 md:grid-cols-2 md:gap-y-12"
