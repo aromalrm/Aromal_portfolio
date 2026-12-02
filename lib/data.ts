@@ -138,6 +138,35 @@ export const PROJECTS: Project[] = [
   },
 ];
 
+// ─── WORK EXPERIENCE ──────────────────────────────────────────────────────────
+// Shown between Selected Projects and the bookshelf.
+// Leave `url` unset unless this repo already has a real link for that company.
+
+export const EXPERIENCE: Experience[] = [
+  {
+    company: "Cation Inc",
+    roles: [
+      {
+        title: "Software Development Engineer",
+        period: "September 2026 – Present",
+      },
+      {
+        title: "Junior Software Engineer",
+        period: "January 2026 – September 2026",
+      },
+    ],
+  },
+  {
+    company: "LovinBot AI",
+    roles: [
+      {
+        title: "Software Engineer Intern",
+        period: "April 2025 – June 2025",
+      },
+    ],
+  },
+];
+
 // ─── QUOTE ────────────────────────────────────────────────────────────────────
 
 export const QUOTE = {
@@ -177,4 +206,15 @@ export interface Project {
   githubUrl?: string;
   status?: "Active" | "Building";
   techStack: TechItem[];
+}
+
+export interface ExperienceRole {
+  title: string;
+  period: string;
+}
+
+export interface Experience {
+  company: string;
+  url?: string;
+  roles: ExperienceRole[];
 }
