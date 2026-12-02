@@ -4,6 +4,7 @@ import { Hero } from "@/components/sections/Hero";
 import { ContributionGraph } from "@/components/sections/ContributionGraph";
 import { TechStack } from "@/components/sections/TechStack";
 import { Projects } from "@/components/sections/Projects";
+import { WorkExperience } from "@/components/sections/WorkExperience";
 import { Bookshelf } from "@/components/sections/Bookshelf";
 import { Contact } from "@/components/sections/Contact";
 import { Quote } from "@/components/sections/Quote";
@@ -19,6 +20,7 @@ export default function HomePage() {
           <ContributionGraph />
           <TechStack />
           <Projects />
+          <WorkExperience />
           <Bookshelf />
           <Contact />
           <Quote />
