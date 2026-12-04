@@ -47,21 +47,14 @@ export const metadata: Metadata = {
     description:
       "Data Analyst specializing in SQL, Python, Power BI & Tableau. Based in Bengaluru, India.",
     siteName: "Aromal Ramesh",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Aromal Ramesh - Data Analyst",
-      },
-    ],
+    // Image comes from app/opengraph-image.tsx
   },
   twitter: {
     card: "summary_large_image",
     title: "Aromal Ramesh | Data Analyst",
     description:
       "Data Analyst specializing in SQL, Python, Power BI & Tableau. Based in Bengaluru, India.",
-    images: ["/og-image.png"],
+    // Image comes from app/twitter-image.tsx
   },
   robots: {
     index: true,

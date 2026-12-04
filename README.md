@@ -41,7 +41,7 @@ aromal-portfolio/
 ├── lib/
 │   ├── data.ts                 # ← ALL your content lives here
 │   └── utils.ts
-├── public/                     # resume.pdf, og-image.png, images/ go here
+├── public/                     # resume.pdf, images/ go here
 ├── .env.example
 └── ...config files
 ```
@@ -106,7 +106,26 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 SPOTIFY_CLIENT_ID=
 SPOTIFY_CLIENT_SECRET=
 SPOTIFY_REFRESH_TOKEN=
+
+# Contact form rate limit (recommended in production — see below)
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+
+# GitHub contribution graph (optional)
+GITHUB_TOKEN=
 ```
+
+**Rate limiting:** the contact form allows 5 messages per IP per hour. On
+Vercel each serverless instance has its own memory, so set up a free Upstash
+Redis database (Vercel → Storage → Upstash, or upstash.com) and add its REST
+URL and token; `KV_REST_API_URL` / `KV_REST_API_TOKEN` also work. Without
+them the limit is in-memory only. The form also has a hidden honeypot field
+that silently drops bot submissions.
+
+**GitHub graph:** with `GITHUB_TOKEN` set, contributions come from GitHub's
+GraphQL API. Without it the site parses your public contributions page, which
+can break if GitHub changes its markup. If both fail, the graph shows an empty
+grid with a link to your profile — never made-up data.
 
 **Gmail App Password:** enable 2FA on your Google account, then go to
 myaccount.google.com → Security → App passwords → generate one for "Mail".
@@ -185,7 +204,6 @@ Every `git push` to `main` triggers an automatic rebuild + redeploy on Vercel. T
 - [ ] `public/resume.pdf` added (so the Resume link works)
 - [ ] `lib/data.ts` reviewed — email, social URLs, projects, GitHub links
 - [ ] `.env.local` filled in (contact form + optional Spotify)
-- [ ] `public/og-image.png` added (1200×630 social preview) — optional
 - [ ] `public/favicon.ico` added — optional
 - [ ] Confirm which email is correct (aaromalrm vs aaromalr7)
 
