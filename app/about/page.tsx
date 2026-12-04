@@ -7,7 +7,7 @@ import { PERSONAL_INFO } from "@/lib/data";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Learn more about Aromal Ramesh — Data Analyst based in Bengaluru, India. Background, skills, projects, and education.",
+    "About Aromal Ramesh — GTM Engineer in Bengaluru, India, building AI workflows and data pipelines. Background, skills and education.",
 };
 
 const PROJECTS: {

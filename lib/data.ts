@@ -11,7 +11,7 @@ export const PERSONAL_INFO = {
   initials: "AR",
   title: "GTM Engineer",
   location: "Bengaluru, Karnataka",
-  email: "aaromalrm@gmail.com", // ← change to aaromalr7@gmail.com if that's the correct one
+  email: "aaromalrm@gmail.com",
   phone: "+91 97478 87161",
   pronouns: "he/him",
 
@@ -23,21 +23,25 @@ export const PERSONAL_INFO = {
     "Applied AI engineer building GTM systems that turn data into revenue. I design LLM-powered workflows, voice agents, and data pipelines that automate outreach, enrich leads, and surface the signals sales and marketing teams act on. With a data engineering background (SQL, Python, dbt, Airflow, Snowflake), I ship end-to-end: from messy data to dashboards to production AI automations.",
 
   availableForWork: true,
+
+  // Booking link for the "Schedule a call" option in Contact (e.g. a Cal.com
+  // or Calendly URL). Leave empty to hide that option.
+  calendarUrl: "",
 };
 
 // ─── SOCIAL LINKS (rendered as icon-only buttons) ─────────────────────────────
-// id maps to a lucide icon in the components. Update the href values.
+// id maps to a lucide icon in the components.
 
 export const SOCIAL_LINKS = [
   {
     id: "github",
     label: "GitHub",
-    href: "https://github.com/aromalrm", // ← update
+    href: "https://github.com/aromalrm",
   },
   {
     id: "linkedin",
     label: "LinkedIn",
-    href: "https://linkedin.com/in/aromal-ramesh", // ← update
+    href: "https://linkedin.com/in/aromal-ramesh",
   },
   {
     id: "twitter",
@@ -58,7 +62,7 @@ export const SOCIAL_LINKS = [
 export const SPOTIFY_FALLBACK = {
   title: "Apna Time Ayega",
   artist: "Gully Boy",
-  url: "https://open.spotify.com/", // ← put a real track URL, or leave the API to fill it
+  url: "https://open.spotify.com/search/Apna%20Time%20Ayega%20Gully%20Boy",
 };
 
 // ─── TECH STACK ───────────────────────────────────────────────────────────────

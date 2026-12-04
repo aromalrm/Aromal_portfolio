@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
-import { PERSONAL_INFO } from "@/lib/data";
+import { EXPERIENCE, PERSONAL_INFO, SOCIAL_LINKS, TECH_STACK } from "@/lib/data";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -10,30 +11,54 @@ const inter = Inter({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aromalramesh.dev";
+const siteUrl = SITE_URL;
+
+const DESCRIPTION =
+  "Aromal Ramesh is a GTM Engineer in Bengaluru, India, building AI workflows, voice agents and data pipelines that turn data into revenue. Python, SQL, dbt, Airflow, Snowflake, Clay, HubSpot, OpenAI and Claude.";
+const SHORT_DESCRIPTION =
+  "GTM Engineer building AI workflows, voice agents and data pipelines. Based in Bengaluru, India.";
+
+// Structured data so search engines can show a richer result for the name.
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: PERSONAL_INFO.name,
+  url: siteUrl,
+  image: `${siteUrl}/images/profile.jpg`,
+  jobTitle: PERSONAL_INFO.title,
+  ...(EXPERIENCE[0] && {
+    worksFor: { "@type": "Organization", name: EXPERIENCE[0].company },
+  }),
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Bengaluru",
+    addressRegion: "Karnataka",
+    addressCountry: "IN",
+  },
+  knowsAbout: TECH_STACK.map((tech) => tech.name),
+  sameAs: SOCIAL_LINKS.filter((link) => link.href.startsWith("http")).map(
+    (link) => link.href,
+  ),
+};
 
 export const metadata: Metadata = {
   title: {
     default: "Aromal Ramesh",
     template: "%s | Aromal Ramesh",
   },
-  description:
-    "Aromal Ramesh is a Data Analyst based in Bengaluru, India. Specializing in SQL, Python, Power BI, Tableau, Snowflake, and BigQuery. Turning raw data into actionable insights and dashboards.",
+  description: DESCRIPTION,
   keywords: [
     "Aromal Ramesh",
-    "Data Analyst",
-    "Data Analytics",
-    "SQL",
-    "Python",
-    "Power BI",
-    "Tableau",
-    "Snowflake",
-    "BigQuery",
-    "ETL",
-    "Data Analyst Bengaluru",
-    "Data Analyst India",
-    "Business Intelligence",
+    "GTM Engineer",
+    "Applied AI Engineer",
+    "AI Automation",
+    "Voice Agents",
+    "LLM Workflows",
+    "Data Engineering",
+    "Lead Enrichment",
+    "GTM Engineer Bengaluru",
     "Portfolio",
+    ...TECH_STACK.map((tech) => tech.name),
   ],
   authors: [{ name: PERSONAL_INFO.name, url: siteUrl }],
   creator: PERSONAL_INFO.name,
@@ -43,17 +68,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "/",
-    title: "Aromal Ramesh | Data Analyst",
-    description:
-      "Data Analyst specializing in SQL, Python, Power BI & Tableau. Based in Bengaluru, India.",
+    title: `${PERSONAL_INFO.name} | ${PERSONAL_INFO.title}`,
+    description: SHORT_DESCRIPTION,
     siteName: "Aromal Ramesh",
     // Image comes from app/opengraph-image.tsx
   },
   twitter: {
     card: "summary_large_image",
-    title: "Aromal Ramesh | Data Analyst",
-    description:
-      "Data Analyst specializing in SQL, Python, Power BI & Tableau. Based in Bengaluru, India.",
+    title: `${PERSONAL_INFO.name} | ${PERSONAL_INFO.title}`,
+    description: SHORT_DESCRIPTION,
     // Image comes from app/twitter-image.tsx
   },
   robots: {
@@ -84,6 +107,12 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           {children}
         </ThemeProvider>
