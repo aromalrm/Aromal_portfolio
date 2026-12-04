@@ -14,34 +14,21 @@ interface ContributionResponse {
   days: { date: string; count: number; level: number }[];
 }
 
-// Deterministic seeded RNG so server & client render identically (no hydration mismatch)
-function seededContributions(): ContributionDay[] {
+const GITHUB_PROFILE = "https://github.com/aromalrm";
+
+/**
+ * Empty last-year grid used while loading or if GitHub is unreachable.
+ * Every cell is level 0, so it never shows activity that didn't happen.
+ */
+function emptyYear(): ContributionDay[] {
   const days: ContributionDay[] = [];
   const today = new Date();
   const start = new Date(today);
   start.setFullYear(start.getFullYear() - 1);
   start.setDate(start.getDate() - start.getDay());
 
-  let s = 54321;
-  const rng = () => {
-    s = (s * 1664525 + 1013904223) & 0xffffffff;
-    return (s >>> 0) / 4294967296;
-  };
-
   for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
-    const weekend = d.getDay() === 0 || d.getDay() === 6;
-    const p = weekend ? 0.3 : 0.65;
-    let count = 0;
-    if (rng() < p) {
-      const r = rng();
-      if (r < 0.3) count = Math.floor(rng() * 3) + 1;
-      else if (r < 0.6) count = Math.floor(rng() * 5) + 3;
-      else if (r < 0.85) count = Math.floor(rng() * 8) + 6;
-      else count = Math.floor(rng() * 15) + 10;
-    }
-    const level =
-      count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 9 ? 3 : 4;
-    days.push({ date: new Date(d), count, level: level as 0 | 1 | 2 | 3 | 4 });
+    days.push({ date: new Date(d), count: 0, level: 0 });
   }
   return days;
 }
@@ -55,17 +42,21 @@ const DARK = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"];
 const LIGHT = ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"];
 
 export function ContributionGraph() {
-  const fallbackDays = useMemo(() => seededContributions(), []);
-  const [days, setDays] = useState(fallbackDays);
-  const [total, setTotal] = useState(() =>
-    fallbackDays.reduce((sum, day) => sum + day.count, 0),
+  const placeholder = useMemo(() => emptyYear(), []);
+  const [days, setDays] = useState(placeholder);
+  const [total, setTotal] = useState(0);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
   );
 
   useEffect(() => {
     fetch("/api/github-contributions")
       .then((response) => (response.ok ? response.json() : null))
       .then((data: ContributionResponse | null) => {
-        if (!data?.days?.length) return;
+        if (!data?.days?.length) {
+          setStatus("error");
+          return;
+        }
         setDays(
           data.days.map((day) => ({
             date: new Date(`${day.date}T00:00:00`),
@@ -74,8 +65,9 @@ export function ContributionGraph() {
           })),
         );
         setTotal(data.total);
+        setStatus("ready");
       })
-      .catch(() => undefined);
+      .catch(() => setStatus("error"));
   }, []);
 
   const { resolvedTheme } = useTheme();
@@ -106,18 +98,53 @@ export function ContributionGraph() {
         monthLabels.push({ label: m, weekIndex: wi });
     }
   });
+  // A partial first month sits right before the next label; drop it so the
+  // two don't overlap (e.g. "NovDec").
+  if (monthLabels.length > 1 && monthLabels[1].weekIndex - monthLabels[0].weekIndex < 3) {
+    monthLabels.shift();
+  }
 
   return (
     <section
       className="px-5 py-5 flex flex-col items-center"
       aria-label="Contribution activity"
     >
-      <p className="text-[11.5px] font-semibold text-foreground mb-3 text-center">
-        {total.toLocaleString()} contributions{" "}
-        <span className="text-muted-foreground font-normal">· {yearRange}</span>
+      <p
+        className="text-[11.5px] font-semibold text-foreground mb-3 text-center"
+        aria-live="polite"
+      >
+        {status === "ready" ? (
+          <>
+            {total.toLocaleString()} contributions{" "}
+            <span className="text-muted-foreground font-normal">
+              · {yearRange}
+            </span>
+          </>
+        ) : status === "loading" ? (
+          <span className="text-muted-foreground font-normal">
+            Loading GitHub activity…
+          </span>
+        ) : (
+          <span className="text-muted-foreground font-normal">
+            Couldn&apos;t load GitHub activity ·{" "}
+            <a
+              href={GITHUB_PROFILE}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              view on GitHub
+            </a>
+          </span>
+        )}
       </p>
 
-      <div className="overflow-x-auto max-w-full scrollbar-hide">
+      <div
+        className={`overflow-x-auto max-w-full scrollbar-hide transition-opacity ${
+          status === "ready" ? "" : "opacity-50"
+        }`}
+        aria-hidden={status !== "ready"}
+      >
         <div className="min-w-max mx-auto">
           {/* Month labels */}
           <div className="flex gap-[2px] mb-0.5">
@@ -144,7 +171,7 @@ export function ContributionGraph() {
                     key={di}
                     className="w-[9px] h-[9px] rounded-[1px] shrink-0"
                     style={{ backgroundColor: palette[day.level] }}
-                    title={`${day.count} contribution${day.count !== 1 ? "s" : ""} on ${day.date.toLocaleDateString()}`}
+                    title={status !== "ready" ? undefined : `${day.count} contribution${day.count !== 1 ? "s" : ""} on ${day.date.toLocaleDateString()}`}
                   />
                 ))}
               </div>

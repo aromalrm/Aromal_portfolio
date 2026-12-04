@@ -22,6 +22,8 @@ const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Enter a valid email address"),
   message: z.string().min(10, "Message must be at least 10 characters"),
+  // Honeypot — hidden from people; bots that fill it are dropped server-side.
+  website: z.string().optional(),
 });
 type ContactForm = z.infer<typeof contactSchema>;
 
@@ -190,6 +192,17 @@ export function Contact() {
                 className="flex flex-col gap-2.5 flex-1"
                 noValidate
               >
+                <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                  <label>
+                    Leave this field empty
+                    <input
+                      {...register("website")}
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                    />
+                  </label>
+                </div>
                 <div>
                   <input
                     {...register("name")}
