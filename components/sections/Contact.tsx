@@ -16,7 +16,7 @@ import {
   Loader2,
   CheckCircle2,
 } from "lucide-react";
-import { PERSONAL_INFO } from "@/lib/data";
+import { PERSONAL_INFO, SOCIAL_LINKS } from "@/lib/data";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -27,14 +27,21 @@ const contactSchema = z.object({
 });
 type ContactForm = z.infer<typeof contactSchema>;
 
+const X_PROFILE =
+  SOCIAL_LINKS.find((link) => link.id === "twitter")?.href ?? "https://x.com";
+
 const OPTIONS = [
-  {
-    icon: Calendar,
-    title: "Schedule a free call",
-    subtitle: "30-minute strategy session",
-    href: "https://cal.com/", // ← update with your Cal.com link
-    external: true,
-  },
+  ...(PERSONAL_INFO.calendarUrl
+    ? [
+        {
+          icon: Calendar,
+          title: "Schedule a free call",
+          subtitle: "30-minute strategy session",
+          href: PERSONAL_INFO.calendarUrl,
+          external: true,
+        },
+      ]
+    : []),
   {
     icon: Mail,
     title: PERSONAL_INFO.email,
@@ -46,7 +53,7 @@ const OPTIONS = [
     icon: Twitter,
     title: "Connect on X",
     subtitle: "Follow for updates & insights",
-    href: "https://x.com/aromalramesh", // ← update
+    href: X_PROFILE,
     external: true,
   },
 ];

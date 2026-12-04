@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { PROJECTS } from "@/lib/data";
 
@@ -40,12 +41,12 @@ export function Projects() {
             <motion.article key={project.id} variants={card}>
               {project.image ? (
                 <div className="relative aspect-video w-full overflow-hidden rounded-[22px]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={project.image}
                     alt={`${project.name} screenshot`}
-                    className="absolute inset-0 h-full w-full object-cover object-center"
-                    loading="lazy"
+                    fill
+                    sizes="(min-width: 768px) 386px, 100vw"
+                    className="object-cover object-center"
                   />
                 </div>
               ) : null}
