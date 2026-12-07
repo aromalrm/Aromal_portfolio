@@ -1,9 +1,27 @@
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { EXPERIENCE, type Experience, type ExperienceRole } from "@/lib/data";
 
-function CompanyName({ company, url }: { company: string; url?: string }) {
+function CompanyName({
+  company,
+  url,
+  logo,
+}: {
+  company: string;
+  url?: string;
+  logo?: string;
+}) {
   const className =
     "inline-flex items-center gap-1.5 text-[15px] font-medium leading-none text-foreground";
+  const mark = logo ? (
+    <Image
+      src={logo}
+      alt=""
+      width={22}
+      height={22}
+      className="mr-1 h-[22px] w-[22px] shrink-0 rounded-md ring-1 ring-inset ring-border"
+    />
+  ) : null;
   const arrow = (
     <ArrowUpRight
       aria-hidden="true"
@@ -16,6 +34,7 @@ function CompanyName({ company, url }: { company: string; url?: string }) {
   if (!url) {
     return (
       <span className={className}>
+        {mark}
         {company}
         {arrow}
       </span>
@@ -29,6 +48,7 @@ function CompanyName({ company, url }: { company: string; url?: string }) {
       rel="noopener noreferrer"
       className={`${className} transition-opacity hover:opacity-70`}
     >
+      {mark}
       {company}
       {arrow}
     </a>
@@ -80,7 +100,7 @@ function ExperienceCard({ job }: { job: Experience }) {
 
   return (
     <article className="rounded-2xl border border-border px-[22px] pb-[22px] pt-[26px]">
-      <CompanyName company={job.company} url={job.url} />
+      <CompanyName company={job.company} url={job.url} logo={job.logo} />
       {single ? (
         <div className="mt-3.5">
           <RoleLine role={job.roles[0]} />

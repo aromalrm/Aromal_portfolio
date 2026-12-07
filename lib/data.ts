@@ -157,6 +157,7 @@ export const EXPERIENCE: Experience[] = [
   {
     company: "OpenGradient",
     url: "https://www.opengradient.ai",
+    logo: "/images/logos/opengradient.png",
     roles: [
       {
         title: "Marketing Intern · Freelance",
@@ -167,6 +168,7 @@ export const EXPERIENCE: Experience[] = [
   {
     company: "Kite AI",
     url: "https://gokite.ai",
+    logo: "/images/logos/kite-ai.png",
     roles: [
       {
         title: "Marketing Intern · Freelance",
@@ -227,5 +229,7 @@ export interface ExperienceRole {
 export interface Experience {
   company: string;
   url?: string;
+  /** Square company logo under /public, shown next to the name. */
+  logo?: string;
   roles: ExperienceRole[];
 }
