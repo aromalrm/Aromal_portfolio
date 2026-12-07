@@ -17,26 +17,16 @@ interface ContributionResponse {
 const GITHUB_USERNAME = "aromalrm";
 const GITHUB_PROFILE = `https://github.com/${GITHUB_USERNAME}`;
 
-/** How many months of activity to show. */
-const MONTHS_SHOWN = 4;
-
-/** First day shown: MONTHS_SHOWN months ago, moved back to that week's Sunday. */
-function rangeStart(): Date {
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  start.setMonth(start.getMonth() - MONTHS_SHOWN);
-  start.setDate(start.getDate() - start.getDay());
-  return start;
-}
-
 /**
- * Empty grid used while loading or if GitHub is unreachable.
+ * Empty last-year grid used while loading or if GitHub is unreachable.
  * Every cell is level 0, so it never shows activity that didn't happen.
  */
-function emptyRange(): ContributionDay[] {
+function emptyYear(): ContributionDay[] {
   const days: ContributionDay[] = [];
   const today = new Date();
-  const start = rangeStart();
+  const start = new Date(today);
+  start.setFullYear(start.getFullYear() - 1);
+  start.setDate(start.getDate() - start.getDay());
 
   for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
     days.push({ date: new Date(d), count: 0, level: 0 });
@@ -53,7 +43,7 @@ const DARK = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"];
 const LIGHT = ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"];
 
 export function ContributionGraph() {
-  const placeholder = useMemo(() => emptyRange(), []);
+  const placeholder = useMemo(() => emptyYear(), []);
   const [days, setDays] = useState(placeholder);
   const [total, setTotal] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
@@ -68,16 +58,14 @@ export function ContributionGraph() {
           setStatus("error");
           return;
         }
-        const start = rangeStart();
-        const recent = data.days
-          .map((day) => ({
+        setDays(
+          data.days.map((day) => ({
             date: new Date(`${day.date}T00:00:00`),
             count: day.count,
             level: Math.min(day.level, 4) as 0 | 1 | 2 | 3 | 4,
-          }))
-          .filter((day) => day.date >= start);
-        setDays(recent);
-        setTotal(recent.reduce((sum, day) => sum + day.count, 0));
+          })),
+        );
+        setTotal(data.total);
         setStatus("ready");
       })
       .catch(() => setStatus("error"));
@@ -88,6 +76,9 @@ export function ContributionGraph() {
   useEffect(() => setMounted(true), []);
   const palette = !mounted || resolvedTheme === "dark" ? DARK : LIGHT;
 
+  const yearRange = `${days[0]?.date.getFullYear()}–${String(
+    days[days.length - 1]?.date.getFullYear(),
+  ).slice(2)}`;
 
   const weeks: ContributionDay[][] = [];
   let cur: ContributionDay[] = [];
@@ -113,10 +104,6 @@ export function ContributionGraph() {
   if (monthLabels.length > 1 && monthLabels[1].weekIndex - monthLabels[0].weekIndex < 3) {
     monthLabels.shift();
   }
-  // Likewise a month that only starts in the last week has no room for its label.
-  if (monthLabels.length > 1 && weeks.length - monthLabels[monthLabels.length - 1].weekIndex < 2) {
-    monthLabels.pop();
-  }
 
   return (
     <section
@@ -131,7 +118,7 @@ export function ContributionGraph() {
           <>
             {total.toLocaleString()} contributions{" "}
             <span className="text-muted-foreground font-normal">
-              · last {MONTHS_SHOWN} months ·{" "}
+              · {yearRange} ·{" "}
               <a
                 href={GITHUB_PROFILE}
                 target="_blank"
@@ -169,13 +156,13 @@ export function ContributionGraph() {
       >
         <div className="min-w-max mx-auto">
           {/* Month labels */}
-          <div className="flex gap-[3px] mb-0.5">
+          <div className="flex gap-[2px] mb-0.5">
             {weeks.map((_, wi) => {
               const lbl = monthLabels.find((m) => m.weekIndex === wi);
               return (
-                <div key={wi} className="w-[13px] shrink-0">
+                <div key={wi} className="w-[9px] shrink-0">
                   {lbl && (
-                    <span className="text-[9px] text-muted-foreground">
+                    <span className="text-[8px] text-muted-foreground">
                       {lbl.label}
                     </span>
                   )}
@@ -185,13 +172,13 @@ export function ContributionGraph() {
           </div>
 
           {/* Grid */}
-          <div className="flex gap-[3px]">
+          <div className="flex gap-[2px]">
             {weeks.map((week, wi) => (
-              <div key={wi} className="flex flex-col gap-[3px]">
+              <div key={wi} className="flex flex-col gap-[2px]">
                 {week.map((day, di) => (
                   <div
                     key={di}
-                    className="w-[13px] h-[13px] rounded-[2px] shrink-0"
+                    className="w-[9px] h-[9px] rounded-[1px] shrink-0"
                     style={{ backgroundColor: palette[day.level] }}
                     title={status !== "ready" ? undefined : `${day.count} contribution${day.count !== 1 ? "s" : ""} on ${day.date.toLocaleDateString()}`}
                   />
@@ -202,15 +189,15 @@ export function ContributionGraph() {
 
           {/* Legend */}
           <div className="flex items-center gap-[3px] mt-1.5 justify-end">
-            <span className="text-[9px] text-muted-foreground">Less</span>
+            <span className="text-[8px] text-muted-foreground">Less</span>
             {[0, 1, 2, 3, 4].map((l) => (
               <span
                 key={l}
-                className="w-[13px] h-[13px] rounded-[2px]"
+                className="w-[9px] h-[9px] rounded-[1px]"
                 style={{ backgroundColor: palette[l] }}
               />
             ))}
-            <span className="text-[9px] text-muted-foreground">More</span>
+            <span className="text-[8px] text-muted-foreground">More</span>
           </div>
         </div>
       </div>
