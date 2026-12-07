@@ -1,23 +1,25 @@
-# Aromal Ramesh — Data Analyst Portfolio
+# Aromal Ramesh — Portfolio
 
-A modern, production-ready personal portfolio built with **Next.js 14**, **TypeScript**, **Tailwind CSS**, and **Framer Motion**. Centered single-page layout with dark/light mode, a GitHub-style contribution graph, floating brand-logo tech stack, featured projects, a two-card contact section, a Spotify "last played" widget, and a quote box.
+Personal site for Aromal Ramesh, GTM Engineer. Built with **Next.js 14**, **TypeScript**, **Tailwind CSS** and **Framer Motion**, and deployed on Vercel.
 
 ---
 
 ## Features
 
 - Next.js 14 (App Router) + TypeScript
-- Dark / light mode (defaults to dark) via `next-themes`
+- Dark / light mode (defaults to dark) via `next-themes`; every section follows the theme
 - Fully responsive — desktop, tablet, mobile
-- Framer Motion animations
-- GitHub-style contribution graph
-- Real brand-logo tech stack (Simple Icons)
-- Contact form (Zod validation + Nodemailer email delivery + auto-reply)
-- Spotify "last played" track (live via Spotify API, with graceful fallback)
-- Resume link that opens your PDF
-- SEO optimized (Open Graph, Twitter cards, metadata)
-- WCAG-minded accessibility (keyboard nav, aria labels, reduced motion)
-- One-click deploy to Vercel
+- Live GitHub contribution graph (GraphQL API, with a scrape fallback — never fake data)
+- Tech stack pills with local brand logos
+- Selected projects grid with screenshots (optimized with `next/image`)
+- Work experience timeline
+- Bookshelf of published titles
+- Contact form: Zod validation, Nodemailer delivery, plain-text auto-reply, honeypot, Redis-backed rate limit
+- Spotify "now / last played" widget with a fallback track
+- Quote and GymCat pixel-art frame
+- SEO: metadata, generated Open Graph / Twitter image, sitemap, robots.txt, `Person` structured data
+- Accessibility: keyboard nav, aria labels, respects reduced motion
+- CI: lint, type-check and build on every pull request
 
 ---
 
@@ -25,23 +27,33 @@ A modern, production-ready personal portfolio built with **Next.js 14**, **TypeS
 
 ```
 aromal-portfolio/
+├── .github/workflows/ci.yml    # Lint + type-check + build on PRs
 ├── app/
-│   ├── layout.tsx              # Root layout, fonts, SEO metadata
+│   ├── layout.tsx              # Root layout, fonts, SEO metadata, JSON-LD
 │   ├── page.tsx                # Home (composes all sections)
 │   ├── globals.css             # Tailwind + theme variables
-│   ├── about/page.tsx          # About page (bio, skills, projects, education)
+│   ├── about/page.tsx          # About page (bio, skills, education, certs)
+│   ├── opengraph-image.tsx     # Generated social share image
+│   ├── twitter-image.tsx       #   (same image for X)
+│   ├── sitemap.ts / robots.ts  # Search engine files
 │   └── api/
-│       ├── contact/route.ts    # Contact form handler (Nodemailer)
-│       └── spotify/route.ts    # Spotify recently-played handler
+│       ├── contact/route.ts              # Contact form (Nodemailer)
+│       ├── spotify/route.ts              # Spotify now / recently played
+│       └── github-contributions/route.ts # Contribution calendar
 ├── components/
 │   ├── layout/                 # Navbar, Footer, ThemeProvider
-│   ├── sections/               # Hero, ContributionGraph, TechStack,
-│   │                           #   Projects, Contact, Quote
-│   └── ui/                     # ThemeToggle, NowPlaying
+│   ├── sections/               # Hero, ContributionGraph, TechStack, Projects,
+│   │                           #   WorkExperience, Bookshelf, Contact, Quote,
+│   │                           #   GymCatFrame
+│   └── ui/                     # ThemeToggle, NowPlaying, TechPills
 ├── lib/
-│   ├── data.ts                 # ← ALL your content lives here
+│   ├── data.ts                 # ← most of your content lives here
+│   ├── books.ts                # Bookshelf titles
+│   ├── og-image.tsx            # Share image layout
+│   ├── rate-limit.ts           # Contact form rate limiter
+│   ├── site.ts                 # Canonical site URL
 │   └── utils.ts
-├── public/                     # resume.pdf, images/ go here
+├── public/                     # resume.pdf, images/
 ├── .env.example
 └── ...config files
 ```
@@ -69,23 +81,21 @@ npm run dev        # → http://localhost:3000
 
 ## Customizing Content
 
-**Everything is in `lib/data.ts`:**
+**Most content is in `lib/data.ts`:**
 
 | What | Where |
 |------|-------|
-| Name, title, bio, email, location | `PERSONAL_INFO` |
+| Name, title, bio, email, location, booking link | `PERSONAL_INFO` |
 | Social links (GitHub, LinkedIn, X, email) | `SOCIAL_LINKS` |
 | Tech stack logos | `TECH_STACK` |
 | Featured projects | `PROJECTS` |
+| Work experience | `EXPERIENCE` |
 | Spotify fallback track | `SPOTIFY_FALLBACK` |
 | Quote | `QUOTE` |
+| Bookshelf | `lib/books.ts` |
 
-The About page content (education, certifications, detailed projects) is in `app/about/page.tsx`.
-
-> **Email note:** Your resume lists `aaromalr7@gmail.com`, but the site currently uses `aaromalrm@gmail.com`. Update `PERSONAL_INFO.email`, `SOCIAL_LINKS`, and `CONTACT_TO_EMAIL` (in `.env`) to whichever is correct.
-
-### Add your photo (optional)
-Put a photo at `public/images/profile.jpg`, then in `components/sections/Hero.tsx` replace the initials `<div>` with a `next/image`.
+The About page content (education, certifications) is in `app/about/page.tsx`.
+The "Schedule a call" option in Contact only appears once `PERSONAL_INFO.calendarUrl` is set.
 
 ---
 
@@ -99,7 +109,8 @@ SMTP_USER=your-email@gmail.com
 SMTP_PASS=your-gmail-app-password      # use an App Password, not your login
 CONTACT_TO_EMAIL=aaromalrm@gmail.com
 
-# Site URL
+# Site URL — set once you have a custom domain. On Vercel it otherwise
+# falls back to the project's production URL automatically.
 NEXT_PUBLIC_SITE_URL=https://your-domain.com
 
 # Spotify (optional — see below)
@@ -204,8 +215,8 @@ Every `git push` to `main` triggers an automatic rebuild + redeploy on Vercel. T
 - [ ] `public/resume.pdf` added (so the Resume link works)
 - [ ] `lib/data.ts` reviewed — email, social URLs, projects, GitHub links
 - [ ] `.env.local` filled in (contact form + optional Spotify)
-- [ ] `public/favicon.ico` added — optional
-- [ ] Confirm which email is correct (aaromalrm vs aaromalr7)
+- [ ] `NEXT_PUBLIC_SITE_URL` set in Vercel once you have a custom domain
+- [ ] Upstash Redis env vars set in Vercel (contact form rate limit)
 
 ---
 
