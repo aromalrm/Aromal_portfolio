@@ -9,6 +9,7 @@ import {
   Calendar,
   Mail,
   Twitter,
+  Linkedin,
   ArrowUpRight,
   ArrowRight,
   Clock,
@@ -29,6 +30,10 @@ type ContactForm = z.infer<typeof contactSchema>;
 
 const X_PROFILE =
   SOCIAL_LINKS.find((link) => link.id === "twitter")?.href ?? "https://x.com";
+
+const LINKEDIN_PROFILE =
+  SOCIAL_LINKS.find((link) => link.id === "linkedin")?.href ??
+  "https://linkedin.com";
 
 const OPTIONS = [
   ...(PERSONAL_INFO.calendarUrl
@@ -54,6 +59,13 @@ const OPTIONS = [
     title: "Connect on X",
     subtitle: "Follow for updates & insights",
     href: X_PROFILE,
+    external: true,
+  },
+  {
+    icon: Linkedin,
+    title: "Connect on LinkedIn",
+    subtitle: "Let's connect professionally",
+    href: LINKEDIN_PROFILE,
     external: true,
   },
 ];

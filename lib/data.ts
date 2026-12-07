@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 export const PERSONAL_INFO = {
   name: "Aromal Ramesh",
   initials: "AR",
-  title: "GTM Engineer",
+  title: "Engineer",
   location: "Bengaluru, Karnataka",
   email: "aaromalrm@gmail.com",
   phone: "+91 97478 87161",
@@ -93,7 +93,11 @@ export const TECH_STACK: TechItem[] = [
 ];
 
 // Small icons for project tech badges
-const badge = (name: string, Icon: IconComponent, color?: string): TechItem => ({
+const badge = (
+  name: string,
+  Icon: IconComponent,
+  color?: string,
+): TechItem => ({
   name,
   Icon,
   color,
@@ -153,12 +157,24 @@ export const EXPERIENCE: Experience[] = [
   {
     company: "OpenGradient",
     url: "https://www.opengradient.ai",
-    roles: [{ title: "Marketing Intern", period: "Freelance" }],
+    logo: "/images/logos/opengradient.png",
+    roles: [
+      {
+        title: "Marketing Intern · Freelance",
+        period: "November 2025 – January 2026",
+      },
+    ],
   },
   {
     company: "Kite AI",
     url: "https://gokite.ai",
-    roles: [{ title: "Marketing Intern", period: "Freelance" }],
+    logo: "/images/logos/kite-ai.png",
+    roles: [
+      {
+        title: "Marketing Intern · Freelance",
+        period: "August 2025 – October 2025",
+      },
+    ],
   },
 ];
 
@@ -213,5 +229,7 @@ export interface ExperienceRole {
 export interface Experience {
   company: string;
   url?: string;
+  /** Square company logo under /public, shown next to the name. */
+  logo?: string;
   roles: ExperienceRole[];
 }
