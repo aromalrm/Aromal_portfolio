@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { PROJECTS } from "@/lib/data";
+import { ProjectVideo } from "@/components/ui/ProjectVideo";
 
 const container = {
   hidden: { opacity: 0 },
@@ -39,15 +40,25 @@ export function Projects() {
         >
           {PROJECTS.map((project) => (
             <motion.article key={project.id} variants={card}>
-              {project.image ? (
-                <div className="relative aspect-video w-full overflow-hidden rounded-[22px]">
-                  <Image
-                    src={project.image}
-                    alt={`${project.name} screenshot`}
-                    fill
-                    sizes="(min-width: 768px) 386px, 100vw"
-                    className="object-cover object-center"
-                  />
+              {project.video || project.image ? (
+                <div className="rounded-2xl bg-card/40 p-1 ring-1 ring-inset ring-border">
+                  <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted">
+                    {project.video && project.poster ? (
+                      <ProjectVideo
+                        src={project.video}
+                        poster={project.poster}
+                        label={`${project.name} preview`}
+                      />
+                    ) : project.image ? (
+                      <Image
+                        src={project.image}
+                        alt={`${project.name} screenshot`}
+                        fill
+                        sizes="(min-width: 768px) 386px, 100vw"
+                        className="object-cover object-top"
+                      />
+                    ) : null}
+                  </div>
                 </div>
               ) : null}
 

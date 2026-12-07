@@ -1,0 +1,195 @@
+/*
+ * 3D bookshelf. Each book is a spine face and a cover face set at 90° to each
+ * other. Opening a book rotates the spine away (rotateY -90°) while the cover
+ * swings in (rotateY 90° → 0), and the slot widens from spine width to cover
+ * width so the books to the right slide along.
+ *
+ * Per-book custom properties (set inline):
+ *   --sw  spine width     --cw  cover width     --bh  book height
+ */
+
+.books {
+  --shelf-duration: 0.6s;
+  --shelf-ease: cubic-bezier(0.4, 0.2, 0.2, 1);
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(var(--bh, 220px) + 30px);
+  margin: -20px -16px 0 -16px;
+  padding: 24px 16px 14px;
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+.slot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  width: var(--sw);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+  /* Hide the cover's right edge while the slot is still widening. */
+  clip-path: inset(-100vmax 0 -100vmax -100vmax);
+  transition: width var(--shelf-duration) var(--shelf-ease);
+}
+
+.slotOpen {
+  width: var(--cw);
+}
+
+.book {
+  position: relative;
+  width: var(--sw);
+  height: var(--bh);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  perspective: 900px;
+  flex-shrink: 0;
+  transition:
+    transform var(--shelf-duration) var(--shelf-ease),
+    width var(--shelf-duration) var(--shelf-ease);
+}
+
+.book:not(.open):hover,
+.book:not(.open):focus-visible {
+  transform: translateY(-10px);
+}
+
+.book:focus-visible {
+  outline: 2px solid hsl(var(--ring, 0 0% 60%));
+  outline-offset: 3px;
+}
+
+.open {
+  width: var(--cw);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateX(0);
+  transition: transform var(--shelf-duration) var(--shelf-ease);
+}
+
+.open .stage {
+  transform: translateX(calc(-1 * var(--sw)));
+}
+
+.spine,
+.cover {
+  position: absolute;
+  top: 0;
+  height: var(--bh);
+  overflow: hidden;
+  backface-visibility: hidden;
+  transition: transform var(--shelf-duration) var(--shelf-ease);
+}
+
+.spine {
+  left: 0;
+  width: var(--sw);
+  transform-origin: right center;
+  transform: rotateY(0deg);
+}
+
+.open .spine {
+  transform: rotateY(-90deg);
+}
+
+.cover {
+  left: var(--sw);
+  width: var(--cw);
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  border-radius: 0 3px 3px 0;
+}
+
+.open .cover {
+  transform: rotateY(0deg);
+}
+
+.coverImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Light from the left: a highlight on the spine's left edge, shade on the
+   right, and a crease where the cover meets the spine. */
+.spine::after,
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.spine::after {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0.06) 12%,
+    rgba(255, 255, 255, 0) 24%,
+    rgba(0, 0, 0, 0) 72%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+}
+
+.cover::after {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.28) 0%,
+    rgba(255, 255, 255, 0.18) 2.5%,
+    rgba(0, 0, 0, 0.08) 5%,
+    rgba(0, 0, 0, 0) 9%
+  );
+}
+
+.spineText {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 100%;
+  padding: 12px 0;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.spineTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1;
+}
+
+.spineAuthor {
+  flex-shrink: 0;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .books {
+    --shelf-duration: 0.01ms;
+  }
+
+  .book:not(.open):hover,
+  .book:not(.open):focus-visible {
+    transform: none;
+  }
+}
