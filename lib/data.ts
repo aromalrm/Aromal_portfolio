@@ -138,7 +138,7 @@ export const PROJECTS: Project[] = [
     id: "gymcat",
     name: "GymCat",
     url: "https://gymcat.vercel.app/",
-    description: "all in one workout planner",
+    description: "All in one workout planner",
     video: "/videos/gymcat.mp4",
     poster: "/videos/gymcat-poster.webp",
     techStack: [],
@@ -151,26 +151,14 @@ export const PROJECTS: Project[] = [
 
 export const EXPERIENCE: Experience[] = [
   {
-    company: "Cation Inc",
-    roles: [
-      {
-        title: "Software Development Engineer",
-        period: "September 2026 – Present",
-      },
-      {
-        title: "Junior Software Engineer",
-        period: "January 2026 – September 2026",
-      },
-    ],
+    company: "OpenGradient",
+    url: "https://www.opengradient.ai",
+    roles: [{ title: "Marketing Intern", period: "Freelance" }],
   },
   {
-    company: "LovinBot AI",
-    roles: [
-      {
-        title: "Software Engineer Intern",
-        period: "April 2025 – June 2025",
-      },
-    ],
+    company: "Kite AI",
+    url: "https://gokite.ai",
+    roles: [{ title: "Marketing Intern", period: "Freelance" }],
   },
 ];
 

@@ -88,6 +88,7 @@ function ShelfBook({
               width={book.coverWidth}
               height={BOOK_HEIGHT}
               sizes={`${book.coverWidth}px`}
+              quality={90}
               className={styles.coverImg}
             />
           </span>
