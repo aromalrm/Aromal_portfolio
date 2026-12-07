@@ -13,9 +13,12 @@
   --shelf-ease: cubic-bezier(0.4, 0.2, 0.2, 1);
   display: flex;
   align-items: flex-end;
-  min-height: calc(var(--bh, 220px) + 30px);
-  margin: -20px -16px 0 -16px;
-  padding: 24px 16px 14px;
+  gap: 5px;
+  /* Centered, but still scrolls sideways on narrow screens. */
+  width: max-content;
+  max-width: 100%;
+  margin: -14px auto 0;
+  padding: 14px 4px 10px;
   overflow-x: auto;
   overflow-y: visible;
   scrollbar-width: thin;

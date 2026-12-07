@@ -128,11 +128,10 @@ export const PROJECTS: Project[] = [
   {
     id: "bookly",
     name: "BookLy",
-    url: "https://booklyarm.vercel.app/",
-    description: "A free digital library",
-    image: "/images/bookly.png",
-    imageWidth: 1907,
-    imageHeight: 852,
+    url: "https://book-ly-smoky.vercel.app/",
+    description: "The big ideas from great books, in minutes",
+    video: "/videos/bookly.mp4",
+    poster: "/videos/bookly-poster.webp",
     techStack: [],
   },
   {
