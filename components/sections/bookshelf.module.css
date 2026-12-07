@@ -25,6 +25,15 @@
   list-style: none;
 }
 
+/* Where the whole shelf fits even with a book open, never scroll: an opening
+   cover pokes briefly past the edge mid-animation, which would otherwise flash
+   a scrollbar under the shelf. Narrow screens keep sideways scrolling. */
+@media (min-width: 640px) {
+  .books {
+    overflow: visible;
+  }
+}
+
 .slot {
   flex-shrink: 0;
   display: flex;
