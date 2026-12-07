@@ -2,7 +2,7 @@
 // BOOKSHELF — shelf order, left to right.
 //
 // cover:     front cover image in public/images/books (460px tall WebP)
-// coverWidth: cover width in px at the 220px shelf height (keeps its ratio)
+// coverWidth: cover width in px at the shelf height (BOOK_HEIGHT) (keeps its ratio)
 // spine:     how the spine is drawn; colors are sampled from the cover so the
 //            spine and cover match when the book turns
 // ─────────────────────────────────────────────────────────────────────────────
@@ -31,7 +31,7 @@ export type Book = {
   spine: SpineStyle;
 };
 
-export const BOOK_HEIGHT = 220;
+export const BOOK_HEIGHT = 260;
 
 export const BOOKS: Book[] = [
   {
@@ -40,9 +40,9 @@ export const BOOKS: Book[] = [
     author: "Maxwell Maltz",
     alt: "Psycho-Cybernetics by Maxwell Maltz",
     cover: "/images/books/psycho-cybernetics.webp",
-    coverWidth: 147,
+    coverWidth: 174,
     spine: {
-      width: 28,
+      width: 33,
       bg: "#f3f4f5",
       title: "#e91c25",
       author: "#1f1f1f",
@@ -58,9 +58,9 @@ export const BOOKS: Book[] = [
     author: "Viktor E. Frankl",
     alt: "Man's Search for Meaning by Viktor E. Frankl",
     cover: "/images/books/mans-search-for-meaning.webp",
-    coverWidth: 143,
+    coverWidth: 169,
     spine: {
-      width: 22,
+      width: 26,
       bg: "#b37450",
       title: "#fbf3ec",
       author: "#1b1410",
@@ -75,9 +75,9 @@ export const BOOKS: Book[] = [
     author: "Cal Newport",
     alt: "Deep Work by Cal Newport",
     cover: "/images/books/deep-work.webp",
-    coverWidth: 146,
+    coverWidth: 173,
     spine: {
-      width: 30,
+      width: 35,
       bg: "#f2b634",
       title: "#1d1c1b",
       author: "#1d1c1b",
@@ -92,9 +92,9 @@ export const BOOKS: Book[] = [
     author: "Chris Voss",
     alt: "Never Split the Difference by Chris Voss",
     cover: "/images/books/never-split-the-difference.webp",
-    coverWidth: 145,
+    coverWidth: 171,
     spine: {
-      width: 30,
+      width: 35,
       bg: "#f7c82a",
       title: "#151515",
       author: "#151515",
@@ -110,9 +110,9 @@ export const BOOKS: Book[] = [
     author: "Ryan Holiday",
     alt: "The Daily Stoic by Ryan Holiday and Stephen Hanselman",
     cover: "/images/books/daily-stoic.webp",
-    coverWidth: 146,
+    coverWidth: 173,
     spine: {
-      width: 34,
+      width: 40,
       bg: "#f3ebcf",
       title: "#3d2c1c",
       author: "#7c6648",
@@ -130,9 +130,9 @@ export const BOOKS: Book[] = [
     author: "Mark Manson",
     alt: "The Subtle Art of Not Giving a Fuck by Mark Manson",
     cover: "/images/books/subtle-art.webp",
-    coverWidth: 147,
+    coverWidth: 174,
     spine: {
-      width: 26,
+      width: 31,
       bg: "#fc4f00",
       title: "#1a1a1a",
       author: "#1a1a1a",
@@ -148,9 +148,9 @@ export const BOOKS: Book[] = [
     author: "Eric Jorgenson",
     alt: "The Almanack of Naval Ravikant by Eric Jorgenson",
     cover: "/images/books/almanack-of-naval-ravikant.webp",
-    coverWidth: 142,
+    coverWidth: 168,
     spine: {
-      width: 24,
+      width: 28,
       bg: "#fafafa",
       title: "#222222",
       author: "#8a8a8a",
@@ -166,9 +166,9 @@ export const BOOKS: Book[] = [
     author: "Dale Carnegie",
     alt: "How to Win Friends and Influence People by Dale Carnegie",
     cover: "/images/books/how-to-win-friends.webp",
-    coverWidth: 150,
+    coverWidth: 177,
     spine: {
-      width: 30,
+      width: 35,
       bg: "#fbf1e9",
       title: "#1f4f8a",
       author: "#9d3e7a",
@@ -185,9 +185,9 @@ export const BOOKS: Book[] = [
     author: "James Clear",
     alt: "Atomic Habits by James Clear",
     cover: "/images/books/atomic-habits.webp",
-    coverWidth: 146,
+    coverWidth: 173,
     spine: {
-      width: 28,
+      width: 33,
       bg: "#f5f3eb",
       title: "#b88f5c",
       author: "#161616",
@@ -201,9 +201,9 @@ export const BOOKS: Book[] = [
     author: "David Deida",
     alt: "The Way of the Superior Man by David Deida",
     cover: "/images/books/way-of-the-superior-man.webp",
-    coverWidth: 152,
+    coverWidth: 180,
     spine: {
-      width: 24,
+      width: 28,
       bg: "#b07734",
       title: "#2a1a0b",
       author: "#2a1a0b",

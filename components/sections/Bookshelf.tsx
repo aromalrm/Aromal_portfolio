@@ -24,20 +24,17 @@ export function Bookshelf() {
     <section
       id="bookshelf"
       aria-labelledby="bookshelf-heading"
-      className="px-5 pb-12 pt-8"
+      className="px-5 py-12 sm:px-8 sm:py-16"
     >
-      <div className="mx-auto w-full max-w-[560px]">
+      <div className="mx-auto w-full max-w-[800px]">
         <h2
           id="bookshelf-heading"
-          className="text-[18px] font-semibold tracking-tight text-foreground"
+          className="mb-7 text-[22px] font-semibold tracking-tight text-foreground sm:mb-8"
         >
           My bookshelf
         </h2>
-        <p className="mt-1 text-[13px] text-muted-foreground">
-          Click a spine to see the cover.
-        </p>
 
-        <ul className={cn(styles.books, "mt-6")}>
+        <ul className={styles.books}>
           {BOOKS.map((book) => (
             <ShelfBook
               key={book.id}
@@ -49,6 +46,9 @@ export function Bookshelf() {
             />
           ))}
         </ul>
+        <p className="mt-3 text-center text-[13px] text-muted-foreground">
+          Click a spine to see the cover.
+        </p>
       </div>
     </section>
   );
