@@ -101,18 +101,19 @@ const badge = (name: string, Icon: IconComponent, color?: string): TechItem => (
 
 // ─── PROJECTS ─────────────────────────────────────────────────────────────────
 // Home grid, in order: top-left, top-right, bottom-left, bottom-right.
+// video + poster: a short muted screen recording that loops in the card
+//   (public/videos). image is used when there is no video.
 // image: /images/... shown in one shared 16:9 frame (cover, centered).
 // url: the card title and arrow open this in a new tab.
 
 export const PROJECTS: Project[] = [
   {
-    id: "healthy",
-    name: "Healthy",
-    url: "https://heavthy.vercel.app/home",
-    description: "Your personal health in one place",
-    image: "/images/healthy.png",
-    imageWidth: 1840,
-    imageHeight: 848,
+    id: "bootie",
+    name: "Bootie",
+    url: "https://bootie-ruby.vercel.app/",
+    description: "A ball to throw while your agent thinks",
+    video: "/videos/bootie.mp4",
+    poster: "/videos/bootie-poster.webp",
     techStack: [],
   },
   {
@@ -120,9 +121,8 @@ export const PROJECTS: Project[] = [
     name: "Emergy",
     url: "https://emergy.vercel.app/",
     description: "A free emergency card, in one scan",
-    image: "/images/emergy.png",
-    imageWidth: 1890,
-    imageHeight: 856,
+    video: "/videos/emergy.mp4",
+    poster: "/videos/emergy-poster.webp",
     techStack: [],
   },
   {
@@ -140,9 +140,8 @@ export const PROJECTS: Project[] = [
     name: "GymCat",
     url: "https://gymcat.vercel.app/",
     description: "all in one workout planner",
-    image: "/images/gymcat.png",
-    imageWidth: 1892,
-    imageHeight: 856,
+    video: "/videos/gymcat.mp4",
+    poster: "/videos/gymcat-poster.webp",
     techStack: [],
   },
 ];
@@ -208,6 +207,8 @@ export interface Project {
   name: string;
   url?: string;
   description: string;
+  video?: string;
+  poster?: string;
   image?: string;
   imageWidth?: number;
   imageHeight?: number;
