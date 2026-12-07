@@ -11,7 +11,8 @@ import { NextResponse } from "next/server";
 
 const GITHUB_USERNAME = "aromalrm";
 
-export const revalidate = 3600;
+// Refresh from GitHub every 15 minutes.
+export const revalidate = 900;
 
 type Day = { date: string; count: number; level: number };
 type Payload = { username: string; total: number; days: Day[] };

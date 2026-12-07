@@ -14,7 +14,8 @@ interface ContributionResponse {
   days: { date: string; count: number; level: number }[];
 }
 
-const GITHUB_PROFILE = "https://github.com/aromalrm";
+const GITHUB_USERNAME = "aromalrm";
+const GITHUB_PROFILE = `https://github.com/${GITHUB_USERNAME}`;
 
 /**
  * Empty last-year grid used while loading or if GitHub is unreachable.
@@ -117,7 +118,15 @@ export function ContributionGraph() {
           <>
             {total.toLocaleString()} contributions{" "}
             <span className="text-muted-foreground font-normal">
-              · {yearRange}
+              · {yearRange} ·{" "}
+              <a
+                href={GITHUB_PROFILE}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                @{GITHUB_USERNAME}
+              </a>
             </span>
           </>
         ) : status === "loading" ? (

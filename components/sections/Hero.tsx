@@ -61,12 +61,12 @@ export function Hero() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <div className="relative mb-[22px] h-[120px] w-[120px] overflow-hidden rounded-2xl bg-card">
+        <div className="relative mb-[22px] h-[96px] w-[96px] overflow-hidden rounded-2xl bg-card">
           <Image
             src="/images/profile.jpg"
             alt={`${PERSONAL_INFO.name} profile photo`}
             fill
-            sizes="120px"
+            sizes="96px"
             className="object-cover object-center"
             priority
           />

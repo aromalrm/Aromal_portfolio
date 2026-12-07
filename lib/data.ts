@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 export const PERSONAL_INFO = {
   name: "Aromal Ramesh",
   initials: "AR",
-  title: "GTM Engineer",
+  title: "Engineer",
   location: "Bengaluru, Karnataka",
   email: "aaromalrm@gmail.com",
   phone: "+91 97478 87161",
