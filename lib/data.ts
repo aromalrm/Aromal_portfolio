@@ -93,7 +93,11 @@ export const TECH_STACK: TechItem[] = [
 ];
 
 // Small icons for project tech badges
-const badge = (name: string, Icon: IconComponent, color?: string): TechItem => ({
+const badge = (
+  name: string,
+  Icon: IconComponent,
+  color?: string,
+): TechItem => ({
   name,
   Icon,
   color,
@@ -153,12 +157,22 @@ export const EXPERIENCE: Experience[] = [
   {
     company: "OpenGradient",
     url: "https://www.opengradient.ai",
-    roles: [{ title: "Marketing Intern", period: "Freelance" }],
+    roles: [
+      {
+        title: "Marketing Intern · Freelance",
+        period: "November 2025 – January 2026",
+      },
+    ],
   },
   {
     company: "Kite AI",
     url: "https://gokite.ai",
-    roles: [{ title: "Marketing Intern", period: "Freelance" }],
+    roles: [
+      {
+        title: "Marketing Intern · Freelance",
+        period: "August 2025 – October 2025",
+      },
+    ],
   },
 ];
 
