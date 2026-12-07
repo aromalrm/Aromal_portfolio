@@ -138,7 +138,7 @@ export const PROJECTS: Project[] = [
     id: "gymcat",
     name: "GymCat",
     url: "https://gymcat.vercel.app/",
-    description: "all in one workout planner",
+    description: "All in one workout planner",
     video: "/videos/gymcat.mp4",
     poster: "/videos/gymcat-poster.webp",
     techStack: [],
