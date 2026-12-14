@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximem: memory for AI agents</title>
+<meta name="claude:search" content="A landing page concept for Maximem, a memory and context layer for AI agents, with its Synap developer SDK and Vity personal memory extension. Visitors play with a pixel-art memory scene, watch a benchmark race, estimate monthly cost with a credits calculator and copy install commands. Dark charcoal page with an orange accent, in the style of a developer-tool homepage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600&family=Funnel+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1b19;--deep:#0c0c0b;--surf:#141412;--el:#222220;--el2:#2a2925;--line:#ffffff17;--line2:#ffffff2a;--ink:#f4f4f5;--mut:#a1a1aa;--acc:#f26522;--acc2:#ff9459;--ok:#34d399;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--hd:"Funnel Display",ui-sans-serif,system-ui,sans-serif;--bd:"Funnel Sans",ui-sans-serif,system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--bd);overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px;scroll-behavior:smooth}
+a{color:inherit}
+h1,h2,h3{font-family:var(--hd);font-weight:500;letter-spacing:-.025em;margin:0}
+h4{font-family:var(--hd);font-weight:500;font-size:19px;margin:0}
+h1{font-size:clamp(40px,6.4vw,76px);line-height:1;letter-spacing:-.035em}
+h2{font-size:clamp(32px,4.4vw,52px);line-height:1.05}
+h3{font-size:clamp(22px,2.4vw,30px);line-height:1.1}
+p{margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.mut{color:var(--mut)}
+.mono{font-family:var(--mono)}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px;border:1px solid var(--line2);background:var(--el);color:var(--ink);font:500 15px var(--bd);text-decoration:none;cursor:pointer;border-radius:8px}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#140a04}
+.btn.pri:hover{background:var(--acc2)}
+.lnk{color:var(--acc2);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+section{padding:clamp(64px,9vw,120px) 0;border-top:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(32px,5vw,56px)}
+.head p{max-width:560px;margin-top:14px;font-size:18px}
+
+/* header */
+header{position:absolute;inset:0 0 auto;z-index:5}
+header .w{display:flex;align-items:center;gap:28px;height:84px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font:600 24px var(--hd);letter-spacing:-.02em}
+.logo svg{width:34px;height:30px}
+nav{display:flex;gap:26px;margin-left:auto;align-items:center}
+nav a{text-decoration:underline;text-underline-offset:5px;text-decoration-color:#ffffff55;font-size:15px}
+nav a:hover{text-decoration-color:var(--acc)}
+@media(max-width:820px){nav .hide{display:none}}
+
+/* hero */
+.hero{position:relative;background:var(--deep);padding:0;border:0;overflow:hidden}
+.hero .copy{position:relative;z-index:2;padding-top:140px;max-width:1040px}
+.hero .copy h1{max-width:20ch}
+.hero .sub{font-size:clamp(17px,1.6vw,20px);margin:22px 0 30px;max-width:620px;color:#d4d4d8}
+.tabs{display:flex}
+.tabs button{background:none;border:1px solid transparent;border-bottom:0;color:var(--mut);font:500 15px var(--bd);padding:11px 16px;cursor:pointer;border-radius:8px 8px 0 0}
+.tabs button[aria-selected=true]{background:var(--surf);border-color:var(--line2);color:var(--ink)}
+.cmd{display:flex;align-items:stretch;background:var(--surf);border:1px solid var(--line2);max-width:640px;border-radius:0 8px 8px 8px}
+.cmd code{flex:1;padding:15px 16px;font:14px var(--mono);color:#e4e4e7;white-space:nowrap;overflow-x:auto}
+.cmd code::before{content:"$ ";color:var(--acc)}
+.cmd.link code::before{content:"→ "}
+.cmd button{background:none;border:0;border-left:1px solid var(--line2);color:var(--ink);font:500 15px var(--bd);padding:0 18px;cursor:pointer;min-width:96px}
+.cmd button:hover{color:var(--acc2)}
+.meta{display:flex;justify-content:space-between;max-width:640px;margin-top:16px;font-size:15px;gap:16px;flex-wrap:wrap}
+.scene{position:relative;margin-top:-40px;height:clamp(420px,42vw,540px)}
+@media(max-width:600px){.hud{position:static!important;background:#0c0c0b!important}.scene{height:auto}.scene canvas{height:360px!important}}
+.scene canvas{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:pointer}
+.scene canvas:focus-visible{outline-offset:-4px}
+.hud{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px clamp(16px,4vw,40px);font:13px var(--mono);color:#d4d4d8;background:linear-gradient(transparent,#0c0c0bdd 45%)}
+.hud b{color:var(--acc2);font-weight:500}
+.keys{display:flex;gap:8px;flex-wrap:wrap}
+.keys button{font:13px var(--mono);background:#0c0c0bcc;color:var(--ink);border:1px solid var(--line2);padding:8px 12px;border-radius:6px;cursor:pointer;min-height:36px}
+.keys button:hover{border-color:var(--acc)}
+
+/* stats */
+.stats{padding:0;background:var(--surf)}
+.stats .w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{padding:30px 0 30px 24px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font:500 clamp(30px,3.6vw,46px)/1 var(--hd);letter-spacing:-.03em}
+.stat:first-child b{color:var(--acc)}
+.stat span{display:block;margin-top:8px;color:var(--mut);font-size:14px}
+@media(max-width:700px){.stats .w{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0;padding-left:0}.stat{border-top:1px solid var(--line)}}
+
+/* demo cards */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+@media(max-width:900px){.cards{grid-template-columns:1fr}}
+.pane{height:230px;background:var(--deep);border:1px solid var(--line);border-bottom:0;position:relative;overflow:hidden;font:13px var(--mono);padding:18px;border-radius:12px 12px 0 0;background-image:radial-gradient(#ffffff0d 1px,transparent 1px);background-size:8px 8px}
+.bar{display:flex;justify-content:space-between;align-items:center;background:var(--el);border:1px solid var(--line);padding:0 16px;min-height:50px;font-size:14px;border-radius:0 0 12px 12px}
+.bar button{background:none;border:0;color:var(--acc2);font:500 14px var(--bd);cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+.card h3{margin:24px 0 10px}
+.chip{display:inline-block;padding:5px 9px;border:1px solid var(--line2);background:var(--el);margin:3px;transition:all .5s;border-radius:6px}
+.chip.on{border-color:var(--acc);background:#f2652222;color:var(--acc2)}
+.ent{position:absolute;transition:all .7s cubic-bezier(.16,1,.3,1)}
+.q{color:var(--mut)}
+.ans{margin-top:10px;color:var(--ink);line-height:1.6;opacity:0;transition:opacity .5s}
+.ans.on{opacity:1}
+.cite{color:var(--acc2)}
+.tok{display:flex;align-items:end;gap:5px;height:120px;margin-top:14px}
+.tok i{flex:1;background:var(--el2);transition:height .7s cubic-bezier(.16,1,.3,1),background .7s}
+.tok i.k{background:var(--acc)}
+
+/* products */
+.prod{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,40px)}
+@media(max-width:800px){.prod{grid-template-columns:1fr}}
+.pc{background:var(--el);border:1px solid var(--line);padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;gap:16px;border-radius:16px}
+.pc .who{color:var(--mut);font-size:14px}
+.pc ul{margin:0;padding:0;list-style:none}
+.pc li{padding:10px 0;border-top:1px solid var(--line)}
+.pc li::before{content:"■ ";color:var(--acc);font-size:10px;vertical-align:2px;margin-right:6px}
+.pc .btn{align-self:start;margin-top:auto}
+
+/* race */
+.race{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(32px,5vw,72px)}
+@media(max-width:900px){.race{grid-template-columns:1fr}}
+.kv{margin-top:28px;border-top:1px solid var(--line)}
+.kv div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv div span:last-child{font-family:var(--mono);text-align:right}
+.ctl{display:flex;align-items:center;gap:16px;margin-top:28px}
+.ctl input{flex:1;accent-color:var(--acc);height:44px}
+.lane-h{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;padding-bottom:12px;border-bottom:1px solid var(--line2)}
+.lane{display:grid;grid-template-columns:28px 120px minmax(0,1fr) 76px;align-items:center;gap:12px;height:50px;font-size:15px}
+.lane .n{color:var(--mut);font-family:var(--mono)}
+.track{position:relative;height:22px;background:linear-gradient(90deg,#ffffff22 1px,transparent 1px) 0 50%/10px 2px repeat-x}
+.track .fin{position:absolute;right:0;top:0;bottom:0;width:3px;background:repeating-linear-gradient(#ffffff55 0 3px,transparent 3px 6px)}
+.runner{position:absolute;top:0;width:22px;height:22px;transform:translateX(-50%);image-rendering:pixelated}
+.lane .v{text-align:right;font-family:var(--mono)}
+.lane.me{color:var(--acc2)}
+.lane.dim{color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+@media(max-width:560px){.lane{grid-template-columns:20px 88px minmax(0,1fr) 62px;gap:8px;font-size:14px}}
+
+/* how */
+.how{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,72px);align-items:start}
+@media(max-width:900px){.how{grid-template-columns:1fr}}
+.steps{display:grid;gap:14px;margin-top:28px}
+.step{display:grid;grid-template-columns:56px 1fr;gap:16px;padding:18px;background:var(--el);border:1px solid var(--line);border-radius:12px}
+.step b{font:500 26px var(--mono);color:var(--acc)}
+.code{background:var(--deep);border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.code .top{display:flex;justify-content:space-between;align-items:center;padding:0 0 0 16px;border-bottom:1px solid var(--line);font:13px var(--mono);color:var(--mut)}
+.code .top button{background:none;border:0;border-left:1px solid var(--line);color:var(--ink);font:500 14px var(--bd);min-height:44px;padding:0 18px;cursor:pointer}
+.code pre{margin:0;padding:20px;font:13.5px/1.7 var(--mono);color:#d4d4d8}
+.c{color:#7c7c86}.s{color:var(--acc2)}.k{color:#93c5fd}
+.pipe{display:flex;gap:6px;margin-top:28px;flex-wrap:wrap}
+.pipe div{flex:1 1 120px;padding:14px;background:var(--el);border:1px solid var(--line);font-size:14px;border-radius:8px}
+.pipe div b{display:block;font-weight:500;color:var(--ink)}
+.pipe div span{color:var(--mut);font-size:13px}
+.pipe div:nth-child(4){border-color:var(--acc)}
+
+/* pricing */
+.seg{display:flex;flex-wrap:wrap;gap:4px;justify-content:end}
+.seg button{background:var(--el);border:1px solid var(--line);color:var(--ink);font:500 14px var(--mono);min-height:44px;min-width:52px;padding:0 12px;cursor:pointer;border-radius:6px}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#140a04}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px)}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row label,.row>span{font-size:15px}
+.big{font:500 clamp(48px,6vw,72px)/1 var(--hd);letter-spacing:-.03em;color:var(--acc)}
+.sum{padding:24px 0;border-bottom:1px solid var(--line)}
+.sum .f{font:14px var(--mono);color:var(--mut);margin-top:10px}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.plans .p{display:grid;grid-template-columns:96px minmax(0,1fr) 118px;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.plans .p .t{height:14px;background:var(--el2);border-radius:3px}
+.plans .p .t i{display:block;height:100%;background:repeating-linear-gradient(90deg,#a1a1aa 0 3px,transparent 3px 5px);border-radius:3px;transition:width .5s}
+.plans .p.best{color:var(--acc2)}
+.plans .p.best .t i{background:var(--acc)}
+.plans .p.no{color:#71717a}
+.plans .p .v{text-align:right;font-family:var(--mono)}
+.plans small{display:block;color:var(--mut);font-size:13px}
+details{margin-top:18px;color:var(--mut);font-size:14px}
+summary{cursor:pointer;color:var(--acc2);min-height:32px}
+
+/* vity */
+.vity{background:var(--surf)}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.app{padding:20px;background:var(--el);border:1px solid var(--line);border-radius:12px}
+.app b{display:block;font-weight:500;margin:6px 0 6px}
+.app span{font-size:12px;color:var(--acc2);font-family:var(--mono)}
+.app p{font-size:14px;color:var(--mut)}
+.where{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 40px}
+.where span{padding:9px 14px;border:1px solid var(--line2);border-radius:99px;font-size:14px}
+.where span.in{border-color:var(--acc);color:var(--acc2)}
+
+/* integrations */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.grid a{padding:20px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.grid a:hover{background:var(--el);color:var(--acc2)}
+.grid a i{font-style:normal;color:var(--mut);font:12px var(--mono)}
+
+/* proof */
+.logos{display:flex;flex-wrap:wrap;gap:12px 40px;font:500 20px var(--hd);color:#d4d4d8;letter-spacing:-.01em}
+.logos span{opacity:.85}
+.proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:48px}
+@media(max-width:800px){.proof{grid-template-columns:1fr}}
+.proof div{padding:22px;border:1px solid var(--line);background:var(--el);border-radius:12px}
+.proof b{display:block;font-weight:500;font-size:18px;margin-bottom:6px}
+
+/* cta */
+.cta{background:var(--deep);position:relative;overflow:hidden}
+.cta .w{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:900px){.cta .w{grid-template-columns:1fr}}
+.cta canvas{width:100%;height:320px;image-rendering:pixelated;display:block;border:1px solid var(--line);border-radius:12px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+
+/* footer */
+footer{background:var(--deep);border-top:1px solid var(--line);padding:56px 0 40px;font-size:14px}
+.fcols{display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr));gap:32px}
+@media(max-width:900px){.fcols{grid-template-columns:1fr 1fr}}
+.fcols h4{font-weight:500;font-size:14px;margin:0 0 12px;color:var(--ink)}
+.fcols a{display:block;color:var(--mut);text-decoration:none;padding:4px 0}
+.fcols a:hover{color:var(--acc2)}
+.fine{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:var(--mut)}
+.concept{font-size:12px;color:#71717a}
+
+/* v2 additions */
+.ann{position:relative;z-index:6;background:var(--acc);color:#160a03;font-size:14px}
+.ann .w{display:flex;gap:10px 22px;align-items:center;min-height:40px;flex-wrap:wrap;padding-block:8px}
+.ann a{color:inherit;font-weight:500}
+.ann span{opacity:.75}
+header{top:56px}
+@media(max-width:700px){header{top:76px}.ann .hide2{display:none}}
+.hero .copy{padding-top:160px}
+.kick{display:block;font:500 14px var(--bd);color:var(--acc2);margin-bottom:14px}
+.sym{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1000px){.sym{grid-template-columns:1fr 1fr}}@media(max-width:560px){.sym{grid-template-columns:1fr}}
+.symc{background:var(--el);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.symc .vis{height:120px;background:var(--deep);border-radius:10px;padding:12px;font:12.5px/1.5 var(--mono);display:flex;flex-direction:column;gap:6px;justify-content:center;background-image:radial-gradient(#ffffff0b 1px,transparent 1px);background-size:8px 8px}
+.bub{align-self:flex-start;background:var(--el2);padding:5px 9px;border-radius:8px}
+.bub.r{align-self:flex-end;background:#f2652222;color:var(--acc2)}
+.x{text-decoration:line-through;color:#71717a}
+.symc b{font:500 18px/1.25 var(--hd)}
+.symc small{color:var(--acc2);font-size:12.5px;margin-top:auto}
+.punch{margin-top:28px;font:500 clamp(20px,2vw,26px)/1.3 var(--hd);max-width:760px}
+.alt{border-top:1px solid var(--line2)}
+.alt .r{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr) 140px;gap:24px;padding:22px 0;border-bottom:1px solid var(--line);align-items:start}
+.alt .r b{font:500 20px var(--hd)}
+.alt .r a{color:var(--acc2);font-size:14px;text-align:right}
+@media(max-width:760px){.alt .r{grid-template-columns:1fr;gap:6px}.alt .r a{text-align:left}}
+.layers{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,5vw,64px);align-items:start}
+@media(max-width:900px){.layers{grid-template-columns:1fr}}
+.lay{border:1px solid var(--line);border-radius:14px;padding:22px;background:var(--el);margin-bottom:12px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:20px}
+.lay:nth-child(1){margin-inline:0;border-color:#f2652266}.lay:nth-child(2){margin-inline:4%}.lay:nth-child(3){margin-inline:8%}
+.lay .tag{font:12.5px var(--mono);color:var(--mut)}
+.lay .tag b{display:block;color:var(--acc2);font:500 13px var(--mono);margin-bottom:4px}
+.lay h4{margin-bottom:6px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pills span{font:12.5px var(--mono);padding:4px 8px;border-radius:6px;background:var(--deep);border:1px solid var(--line)}
+@media(max-width:560px){.lay{grid-template-columns:1fr;gap:8px}.lay:nth-child(n){margin-inline:0}}
+.kb{background:var(--deep);border:1px solid var(--line2);border-radius:14px;padding:22px;font-size:15px}
+.kb .q{font:12px var(--mono);margin:14px 0 4px}.kb .q:first-child{margin-top:0}
+.filter{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);gap:16px;align-items:center;margin-top:40px}
+@media(max-width:800px){.filter{grid-template-columns:1fr}}
+.fcol{display:grid;gap:10px}
+.fcol .m{background:var(--el);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;transition:all .5s}
+.fcol .m small{display:block;font:12px var(--mono);color:var(--mut)}
+.fcol .m.keep{border-color:var(--acc);background:#f2652214}
+.fcol .m.drop{opacity:.4}
+.fmid{text-align:center;font:13px var(--mono);color:var(--mut)}
+.fmid button{margin-top:10px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+@media(max-width:760px){.tiers{grid-template-columns:1fr}}
+.tier{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--el)}
+.tier .moon{display:flex;gap:4px;margin-bottom:14px}.tier .moon i{width:14px;height:14px;border-radius:3px;background:var(--el2)}.tier .moon i.on{background:var(--acc)}
+.tier small{font:12.5px var(--mono);color:var(--acc2)}
+.scope{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:48px;align-items:start}
+@media(max-width:860px){.scope{grid-template-columns:1fr}}
+.lvl{border:1px solid var(--line);background:var(--el);border-radius:12px;padding:16px 18px;display:flex;justify-content:space-between;gap:16px}
+.lvl b{font:500 18px var(--hd)}.lvl span{font:13px var(--mono);color:var(--mut)}
+.up{text-align:center;font:12.5px var(--mono);color:var(--acc2);padding:6px 0}
+.iso{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.iso div{border:1px dashed var(--line2);border-radius:12px;padding:14px;color:var(--mut);font-size:14px}
+.iso b{display:block;color:#f87171;font:500 13px var(--mono)}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:14px var(--mono);margin-top:12px}
+.chain span{padding:7px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--el)}
+.chain i{font-style:normal;color:var(--acc2)}
+.cats{display:grid;gap:10px;margin-top:20px}
+.cat{display:grid;grid-template-columns:190px minmax(0,1fr) 110px;gap:14px;align-items:center;font-size:15px}
+.cat .t{height:12px;background:var(--el2);border-radius:3px;position:relative}
+.cat .t i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:3px}
+.cat .t::after{content:"";position:absolute;top:-4px;bottom:-4px;left:78%;width:1px;background:#fff8}
+.cat .v{font:14px var(--mono);text-align:right}
+@media(max-width:560px){.cat{grid-template-columns:1fr 70px}.cat .t{grid-column:1/-1;order:3}}
+.evx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);margin-top:72px}
+@media(max-width:900px){.evx{grid-template-columns:1fr}}
+.spread{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.spread div{border:1px solid var(--line);border-radius:14px;padding:22px;background:var(--el)}
+.spread b{display:block;font:500 clamp(40px,5vw,60px)/1 var(--hd);letter-spacing:-.03em}
+.spread div:last-child b{color:var(--acc)}
+.pcards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:64px}
+@media(max-width:1100px){.pcards{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:640px){.pcards{grid-template-columns:1fr}}
+.plan{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--el);display:flex;flex-direction:column;gap:10px;position:relative}
+.plan.pop{border-color:var(--acc);box-shadow:0 0 32px #f2652226}
+.plan .badge{position:absolute;top:-11px;left:16px;font:500 12px var(--mono);background:var(--acc);color:#160a03;padding:3px 8px;border-radius:5px}
+.plan .pr{font:500 36px/1 var(--hd);letter-spacing:-.03em}.plan .pr s{font-size:18px;color:#71717a;margin-right:6px}.plan .pr small{font:14px var(--bd);color:var(--mut)}
+.plan ul{list-style:none;margin:0;padding:0;font-size:14px;color:#d4d4d8}
+.plan li{padding:6px 0;border-top:1px solid var(--line)}
+.plan .btn{margin-top:auto;justify-content:center}
+.incl{font-size:14px;color:var(--mut);padding:16px 18px;border:1px solid var(--line);border-radius:12px;margin-bottom:40px}
+.incl b{color:var(--ink);font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:13px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 14px var(--bd);color:var(--mut)}
+td:first-child{color:var(--mut)}
+.me{color:var(--acc2)}
+th.me{color:var(--acc2)}
+.roi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:72px;align-items:center}
+@media(max-width:860px){.roi{grid-template-columns:1fr}}
+.roibox{border:1px solid var(--line2);border-radius:14px;padding:24px;background:var(--deep)}
+.roibox .big{font-size:clamp(44px,5vw,64px)}
+.core{margin-top:72px;border:1px solid var(--line2);border-radius:16px;padding:clamp(24px,4vw,40px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:linear-gradient(90deg,var(--el),var(--surf))}
+@media(max-width:760px){.core{grid-template-columns:1fr}}
+.vsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 48px}
+@media(max-width:760px){.vsteps{grid-template-columns:1fr}}
+.vsteps div{border-top:2px solid var(--acc);padding-top:16px}
+.vsteps b{font:500 20px var(--hd);display:block;margin-bottom:6px}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:56px}
+@media(max-width:860px){.feat{grid-template-columns:1fr}}
+.feat dl{margin:16px 0 0;border-top:1px solid var(--line)}
+.feat dt{font:500 17px var(--hd);padding-top:14px}
+.feat dd{margin:4px 0 0;padding-bottom:14px;border-bottom:1px solid var(--line);color:var(--mut);font-size:15px}
+.uses{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:56px}
+@media(max-width:1000px){.uses{grid-template-columns:1fr 1fr}}@media(max-width:520px){.uses{grid-template-columns:1fr}}
+.use{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--el);text-decoration:none;display:flex;flex-direction:column;gap:8px}
+.use:hover{border-color:var(--acc)}
+.use b{font:500 19px var(--hd)}.use p{font-size:14px;color:var(--mut)}.use span{margin-top:auto;color:var(--acc2);font-size:14px}
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.posts{grid-template-columns:1fr}}
+.post{border:1px solid var(--line);border-radius:14px;padding:22px;background:var(--el);text-decoration:none;display:flex;flex-direction:column;gap:10px}
+.post:hover{border-color:var(--acc)}
+.post small{font:12.5px var(--mono);color:var(--acc2)}
+.post b{font:500 20px/1.25 var(--hd)}
+.post p{font-size:14.5px;color:var(--mut)}
+.faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(32px,5vw,72px)}
+@media(max-width:860px){.faq{grid-template-columns:1fr}}
+.faq details{margin:0;border-bottom:1px solid var(--line);color:var(--ink);font-size:16px}
+.faq details:first-child{border-top:1px solid var(--line)}
+.faq summary{color:var(--ink);font:500 18px var(--hd);padding:18px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";color:var(--acc2)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{padding:0 0 18px;color:var(--mut);max-width:680px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="ann"><div class="w"><a href="https://www.maximem.ai/synap/knowledge">New: Synap Knowledge, memory and documents in one call →</a><span class="hide2">·</span><a class="hide2" href="https://www.maximem.ai/blog/synap-core-the-synap-memory-engine-open-source-and-self-hosted">Synap Core is open source</a><span class="hide2">·</span><a class="hide2" href="https://www.maximem.ai/blog/agentic-context-management-paper">Read the Agentic Context Management paper</a></div></div>
+
+<header>
+  <div class="w">
+    <a class="logo" href="#top" aria-label="Maximem home"><svg viewBox="0 0 634 551" aria-hidden="true"><path fill="#fff" d="M2.17 279.65c-2.9-2.25-2.9-6.66 0-8.91C42.53 239.32 77.62 199.75 104.77 152.73 131.91 105.71 148.64 55.53 155.67 4.87c.5-3.64 4.32-5.84 7.72-4.46C210.78 19.66 262.59 30.26 316.89 30.26c54.29 0 106.11-10.6 153.49-29.84 3.4-1.38 7.22.82 7.72 4.46 7.03 50.66 23.76 100.83 50.9 147.85 27.15 47.02 62.24 86.59 102.6 118.01 2.9 2.26 2.9 6.66 0 8.92-40.36 31.42-75.45 70.99-102.6 118.01-27.14 47.02-43.87 97.2-50.9 147.85-.5 3.64-4.32 5.84-7.72 4.46-47.38-19.24-99.2-29.84-153.5-29.84-54.29 0-106.11 10.6-153.49 29.84-3.4 1.38-7.22-.82-7.72-4.46-7.03-50.66-23.76-100.83-50.9-147.85C77.62 350.64 42.53 311.07 2.17 279.65ZM161.13 268.14c-2.85 2.31-2.84 6.72.03 9.01 19.29 15.46 36.11 34.67 49.29 57.32 13.18 22.65 21.57 46.76 25.49 71.17.58 3.62 4.4 5.81 7.82 4.48 23.04-8.98 48.08-13.94 74.28-14.03 26.2-.09 51.28 4.7 74.38 13.52 3.43 1.31 7.24-.91 7.8-4.54 3.74-24.44 11.97-48.61 24.99-71.35 13.02-22.74 29.71-42.06 48.89-57.66 2.85-2.32 2.83-6.72-.03-9.02-19.29-15.46-36.11-34.67-49.29-57.32-13.18-22.65-21.57-46.76-25.49-71.17-.58-3.63-4.4-5.82-7.83-4.48-23.03 8.98-48.08 13.94-74.28 14.03-26.2.09-51.28-4.7-74.38-13.52-3.43-1.31-7.24.91-7.8 4.54-3.74 24.44-11.97 48.61-24.99 71.35-13.02 22.74-29.71 42.06-48.89 57.66Z"/></svg>Maximem</a>
+    <nav aria-label="Main">
+      <a class="hide" href="#synap">Synap</a>
+      <a class="hide" href="#use-cases">Use cases</a>
+      <a class="hide" href="#vity">Vity</a>
+      <a class="hide" href="#evals">Evals</a>
+      <a href="#pricing">Pricing</a>
+      <a class="hide" href="https://docs.maximem.ai/">Docs</a>
+      <a class="btn" href="https://synap.maximem.ai/" style="text-decoration:none">Dashboard →</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero" aria-label="Introduction">
+  <div class="w">
+    <div class="copy">
+      <h1>Build AI that remembers, learns and gets better over time</h1>
+      <p class="sub">Persistent, structured memory and active context management for AI agents. Every interaction makes them more personal and accurate, while the token bill goes down.</p>
+      <div class="tabs" role="tablist" aria-label="Get started">
+        <button role="tab" aria-selected="true" data-i="0">Python</button>
+        <button role="tab" aria-selected="false" data-i="1">TypeScript</button>
+        <button role="tab" aria-selected="false" data-i="2">Self-host</button>
+        <button role="tab" aria-selected="false" data-i="3">Vity</button>
+      </div>
+      <div class="cmd" id="cmd" role="tabpanel"><code id="cmdText">pip install maximem-synap</code><button id="copy" type="button">Copy</button></div>
+      <div class="meta"><span class="mut">#9 Product of the Day on <a class="lnk" href="https://www.producthunt.com/products/maximem-synap">Product Hunt</a></span><a class="lnk" href="#scene">▷ Try the demo</a></div>
+    </div>
+  </div>
+  <div class="scene" id="scene">
+    <canvas id="sky" tabindex="0" aria-label="Memory demo. Enter records a message from the selected agent. F fetches context. Arrow keys choose an agent."></canvas>
+    <div class="hud">
+      <span id="log" aria-live="polite"><b>agent-3</b> idle · 14 memories stored</span>
+      <div class="keys"><button data-k="ArrowLeft" aria-label="Previous agent">←</button><button data-k="ArrowRight" aria-label="Next agent">→</button><button data-k="Enter">Enter · record</button><button data-k="f">F · fetch</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="stats" aria-label="Key numbers">
+  <div class="w">
+    <div class="stat"><b>95.6%</b><span>LongMemEval accuracy, #1</span></div>
+    <div class="stat"><b>93.2%</b><span>LoCoMo accuracy</span></div>
+    <div class="stat"><b>&lt;15ms</b><span>P75 in-conversation retrieval</span></div>
+    <div class="stat"><b>23</b><span>native framework integrations</span></div>
+  </div>
+</section>
+
+
+<section id="problem" aria-label="The problem">
+  <div class="w">
+    <div class="head"><div><span class="kick">The problem</span><h2>What it looks like when your agent forgets</h2><p class="mut">Memory failure is not a small UX issue. It shows up as repeated questions, broken promises, bloated prompts and lost trust.</p></div></div>
+    <div class="sym">
+      <div class="symc"><div class="vis"><span class="bub">What stack are you using?</span><span class="bub r">Python, FastAPI, Postgres.</span><span class="bub">What stack are you using?</span></div><b>It re-asks for what the user already gave</b><small>Frustration and session drop-off</small></div>
+      <div class="symc"><div class="vis"><span><span class="x">AWS</span> rejected</span><span><span class="x">GCP</span> rejected</span><span class="bub">Have you considered AWS?</span></div><b>It recommends what the user already rejected</b><small>Lost trust and churn</small></div>
+      <div class="symc"><div class="vis"><span class="bub">Sure, refunds within 30 days.</span><span class="q">· next session ·</span><span class="bub">Refunds are not available.</span></div><b>It contradicts itself across sessions</b><small>Reopened tickets and escalations</small></div>
+      <div class="symc"><div class="vis"><span class="q">system prompt + full history</span><span style="font:500 30px var(--hd);color:var(--acc2)">50,000+</span><span class="q">tokens, every turn</span></div><b>It stuffs everything into the prompt</b><small>Blown token budget and slow replies</small></div>
+    </div>
+    <p class="punch">Memory failure is not an interface nitpick. It is tickets, refunds and churn.</p>
+  </div>
+</section>
+
+<section id="alternatives" aria-label="The alternatives">
+  <div class="w">
+    <div class="head"><div><span class="kick">The alternatives</span><h2>Every workaround has been tried</h2><p class="mut">Teams try bigger context windows, vector databases, skills and summarising. Each stops short, because each is a workaround for a missing layer.</p></div><a class="lnk" href="https://www.maximem.ai/the-memory-problem">The case for memory →</a></div>
+    <div class="alt">
+      <div class="r"><b>A bigger context window</b><p class="mut">Attention is U-shaped, so models lose the middle. Quality falls as the window fills, and cost grows because you replay the history every turn.</p><a href="https://www.maximem.ai/memory-vs-context-windows">The three curves →</a></div>
+      <div class="r"><b>A vector database and RAG</b><p class="mut">Similarity finds text that looks alike. It has no view on what is current, no record of where a fact came from, and no idea that "Acme" and "Acme Corp" are one company.</p><a href="https://www.maximem.ai/memory-vs-vector-rag">The five gaps →</a></div>
+      <div class="r"><b>Agent skills</b><p class="mut">A skill steadies a procedure; it does not supply a fact. Across 528 matched runs the skill was steadying the procedure 65.7% of the time and supplying a missing fact 4.5%.</p><a href="https://www.maximem.ai/research/agent-skills">The study →</a></div>
+      <div class="r"><b>Summarising as you go</b><p class="mut">Each pass loses a little and the losses compound. Doing it properly means entity extraction, temporal reasoning and contradiction handling, at which point you have built a memory system.</p><a href="https://www.maximem.ai/how-agent-memory-works">What that takes →</a></div>
+      <div class="r"><b>Building it yourself</b><p class="mut">Retrieval is the easy part. The months go into deciding what to keep, resolving entities, handling contradictions and keeping tenants apart, then maintaining it forever.</p><a href="https://www.maximem.ai/build-vs-buy-agent-memory">The real cost →</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="what" aria-label="What Maximem does">
+  <div class="w">
+    <div class="head"><div><span class="kick">What you get</span><h2>What changes when your agent remembers</h2><p class="mut">Memory failure shows up as repeated questions, contradictions and blown token budgets. Synap fixes it at the layer below your prompt.</p></div></div>
+    <div class="cards">
+      <article class="card">
+        <div class="pane" id="p1">
+          <span class="ent chip" style="left:18px;top:22px">Sarah</span>
+          <span class="ent chip" style="left:44%;top:70px">Sarah Chen</span>
+          <span class="ent chip" style="left:24px;top:132px">SC</span>
+          <span class="ent chip" style="left:56%;top:160px">"prefers detail"</span>
+          <span class="ent chip" style="left:58%;top:18px">"uses Slack"</span>
+        </div>
+        <div class="bar"><span class="mut">3 names, 1 person</span><button id="b1" type="button">Resolve entities ＋</button></div>
+        <h3>Remembers every user</h3>
+        <p class="mut">Recall across sessions, channels and months. "Sarah", "Sarah Chen" and "SC" resolve to one person automatically.</p>
+      </article>
+      <article class="card">
+        <div class="pane" id="p2">
+          <div class="q">QUESTION</div>
+          <div>How long do customers have to return an item?</div>
+          <div class="ans" id="a2">Customers can return any item within 30 days of delivery for a full refund <span class="cite">[1]</span><br><span class="q">[1] returns-policy · v1 · Returns policy › Refunds</span></div>
+        </div>
+        <div class="bar"><span class="mut">Synap Knowledge</span><button id="b2" type="button">Ask the docs ↻</button></div>
+        <h3>Answers from your documents</h3>
+        <p class="mut">Memories and cited document passages, ranked together in one call. Acme's pricing stays Acme's.</p>
+      </article>
+      <article class="card">
+        <div class="pane" id="p3">
+          <div class="q" id="t3">CONTEXT PER TURN · replaying history</div>
+          <div class="tok" id="tok"></div>
+        </div>
+        <div class="bar"><span class="mut" id="l3">50,000+ tokens</span><button id="b3" type="button">Compact ▷</button></div>
+        <h3>Lean context, fast enough for voice</h3>
+        <p class="mut">Validated compaction keeps the signal and drops the noise. Context is pre-fetched before your agent asks, under 15ms at P75.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="synap" aria-label="Products">
+  <div class="w">
+    <div class="head"><div><span class="kick">Our products</span><h2>Two products, one memory layer</h2><p class="mut">Synap so the agents you build can remember. Vity so the AI you use can too.</p></div></div>
+    <div class="prod">
+      <div class="pc">
+        <div class="who">For organizations and development teams</div>
+        <h3>Maximem Synap</h3>
+        <p class="mut">The context management stack for the AI agents you build.</p>
+        <ul>
+          <li>Persistent memory and anticipatory retrieval</li>
+          <li>Entity resolution and Synap Knowledge</li>
+          <li>Answers from your conversations and your documents</li>
+          <li>Open-source core, Apache 2.0, self-host with docker compose</li>
+        </ul>
+        <a class="btn pri" href="https://synap.maximem.ai/">Get started free →</a>
+      </div>
+      <div class="pc">
+        <div class="who">For power users and AI enthusiasts</div>
+        <h3>Maximem Vity</h3>
+        <p class="mut">A secure personal context layer that follows you to every AI you use.</p>
+        <ul>
+          <li>Private cloud vault, encrypted by default</li>
+          <li>Remembers preferences, work history and tasks</li>
+          <li>Carries context across ChatGPT, Claude, Gemini and Perplexity</li>
+          <li>Works with your agents through Vity MCP</li>
+        </ul>
+        <a class="btn" href="#vity">Explore Vity →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section id="layers" aria-label="Memory layers">
+  <div class="w">
+    <div class="head"><div><span class="kick">The three layers</span><h2>Memory is three layers, not one bucket</h2><p class="mut">Most memory tools give you the session. The value is in the two layers above it.</p></div></div>
+    <div class="layers">
+      <div>
+        <div class="lay"><div class="tag"><b>Layer 1</b>multi-tenant</div><div><h4>Organisational: Synap Knowledge</h4><p class="mut">Shared across your users and tenants. Your policies, product facts and pricing.</p><div class="pills"><span>Company docs</span><span>RBAC policies</span><span>Fleet rules</span></div></div></div>
+        <div class="lay"><div class="tag"><b>Layer 2</b>per user</div><div><h4>Long-term</h4><p class="mut">Persists across sessions, per person. The layer a user means by "it remembers me".</p><div class="pills"><span>User persona</span><span>Negative prefs</span><span>Habit graph</span></div></div></div>
+        <div class="lay"><div class="tag"><b>Layer 3</b>real-time</div><div><h4>Short-term</h4><p class="mut">The current session. Working memory, retrieved in under 15ms at P75.</p><div class="pills"><span>Active turn #4</span><span>&lt;15ms P75</span></div></div></div>
+      </div>
+      <div class="kb">
+        <div class="q">QUESTION</div><div>How long do customers have to return an item?</div>
+        <div class="q">ANSWER</div><div>Customers can return any item within 30 days of delivery for a full refund <span class="cite">[1]</span>.</div>
+        <div class="q">CITATION [1]</div><div class="mono" style="font-size:13px;color:var(--mut)">Document: returns-policy · Version: 1 · Section: Returns policy › Refunds</div>
+        <p class="mut" style="margin-top:18px;font-size:14px">Synap Knowledge knows what your company wrote down, not just what your users said. One call returns both, with citations. Example from the Knowledge-Base Assistant recipe in the docs.</p>
+        <a class="lnk" href="https://www.maximem.ai/synap/knowledge" style="display:inline-block;margin-top:12px;font-size:15px">Synap Knowledge →</a>
+      </div>
+    </div>
+    <div class="scope">
+      <div>
+        <span class="kick">Scoping and isolation</span>
+        <h3>The right memories reach the right tenant, automatically</h3>
+        <p class="mut" style="margin:14px 0 22px">A request sees its own level and every level above it. Never below. Never sideways.</p>
+        <div class="lvl"><div><b>Client</b><p class="mut" style="font-size:14px">Shared product knowledge, visible to everyone</p></div><span>your app</span></div>
+        <div class="up">↑ inherits client context</div>
+        <div class="lvl"><div><b>Customer</b><p class="mut" style="font-size:14px">Policies, team and shared projects for this tenant</p></div><span>Acme</span></div>
+        <div class="up">↑ inherits customer context</div>
+        <div class="lvl" style="border-color:var(--acc)"><div><b>User</b><p class="mut" style="font-size:14px">Facts, preferences and episodes about this person</p></div><span>Alice</span></div>
+        <div class="iso"><div><b>Other users · no access</b>One person's memory never reaches another's session.</div><div><b>Other tenants · isolated</b>One tenant's memory never reaches another tenant's.</div></div>
+      </div>
+      <div>
+        <span class="kick">Flexible hierarchies</span>
+        <h3>Your hierarchy, not ours</h3>
+        <p class="mut" style="margin:14px 0 18px">When three levels is not your shape, define your own at any depth, with the names you already use.</p>
+        <p class="mut" style="font-size:14px">Out of the box</p>
+        <div class="chain"><span>Client</span><i>→</i><span>Customer</span><i>→</i><span>User</span></div>
+        <p class="mut" style="font-size:14px;margin-top:22px">Or your own shape</p>
+        <div class="chain"><span>Hospital</span><i>→</i><span>Department</span><i>→</i><span>Clinician</span><i>→</i><span>Patient</span></div>
+        <div class="kb" style="margin-top:28px"><div class="q">IT STAYS YOURS</div><p>Isolated by default, follows your PII posture, with on-premise, self-hosted and air-gapped options.</p><a class="lnk" href="https://www.maximem.ai/synap/security" style="display:inline-block;margin-top:10px;font-size:15px">Security →</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="evals" aria-label="Benchmark">
+  <div class="w race">
+    <div>
+      <span class="kick">Benchmarks</span><h2>#1 on LongMemEval</h2>
+      <p class="mut" style="margin-top:16px;font-size:18px">Published scores from each vendor, raced to their finish. Synap gets there with about 7.4K tokens of context per question.</p>
+      <div class="kv">
+        <div><span>Synap accuracy</span><span style="color:var(--acc2)">95.6% · 478/500</span></div>
+        <div><span>Answer model</span><span>Gemini 3.8 Flash</span></div>
+        <div><span>Judge</span><span>gpt-4o</span></div>
+        <div><span>Scores checked</span><span>28 Oct 2026</span></div>
+      </div>
+      <a class="lnk" href="https://www.maximem.ai/evals" style="display:inline-block;margin-top:20px">All conditions on /evals →</a>
+      <div class="ctl"><button class="btn" id="play" type="button">▶ Play</button><input id="clock" type="range" min="0" max="100" value="0" aria-label="Race progress"></div>
+    </div>
+    <div>
+      <div class="lane-h"><span>LongMemEval_S · 500 questions · higher wins</span><span>Accuracy</span></div>
+      <div id="lanes"></div>
+      <p class="note">Track runs from 80% to 100%. Letta has not published a LongMemEval score. Every row except Synap is the vendor's own figure.</p>
+    </div>
+  </div>
+  <div class="w evx">
+    <div>
+      <h3>By category</h3>
+      <p class="mut" style="margin-top:8px">LongMemEval_S, all 500 questions. The hairline marks the 95.6% overall figure.</p>
+      <div class="cats" id="cats"></div>
+      <p class="note">Retrieval: the evidence was in Synap's top 20 for 461 of 470 answerable questions (98.1% Recall@20). LoCoMo, categories 1 to 4: 93.2%.</p>
+    </div>
+    <div>
+      <h3>What the answer model is worth</h3>
+      <p class="mut" style="margin-top:8px">Swap the answer model and see how far the score moves, with the memory layer held fixed. A layer that holds accuracy on a cheap model costs less on every turn.</p>
+      <div class="spread"><div><b>+10.6</b><p class="mut" style="margin-top:10px">points of spread for Mastra across gpt-4o, Gemini 3 Pro and gpt-5-mini (their own figures)</p></div><div><b>+0.4</b><p class="mut" style="margin-top:10px">points of spread for Synap across gpt-5.4 (95.2%) and Gemini 3.8 Flash (95.6%)</p></div></div>
+      <p class="note">The eval harness is open source, so you can run it against any system you are evaluating.</p>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-label="How it works">
+  <div class="w"><span class="kick">How it works</span></div>
+  <div class="w how">
+    <div>
+      <h2>Synap, in two calls</h2>
+      <p class="mut" style="margin-top:16px;font-size:18px">No vector database to run, no extraction pipeline to build, no ranker to tune. Those are the product.</p>
+      <div class="steps">
+        <div class="step"><b>W</b><div><strong style="font-weight:500">Write</strong><p class="mut">Send the conversation as it happens. Writes return immediately and never block your agent.</p></div></div>
+        <div class="step"><b>R</b><div><strong style="font-weight:500">Read</strong><p class="mut">Ask what is relevant before your agent replies. Get ranked memories and cited passages.</p></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="code">
+        <div class="top"><span>quickstart.py</span><button id="copyCode" type="button">Copy</button></div>
+<pre id="codeText"><span class="k">from</span> maximem_synap <span class="k">import</span> MaximemSynapSDK
+
+sdk = MaximemSynapSDK(api_key=<span class="s">"your-api-key"</span>)
+<span class="k">await</span> sdk.initialize()
+
+<span class="c"># Monday: send the conversation as it happens</span>
+<span class="k">await</span> sdk.conversation.record_message(
+    conversation_id=<span class="s">"mon-standup"</span>, user_id=<span class="s">"alice"</span>, role=<span class="s">"user"</span>,
+    content=<span class="s">"I'm migrating our auth service to OAuth2 this sprint."</span>,
+)
+
+<span class="c"># Friday: ask what is known, before your agent replies</span>
+context = <span class="k">await</span> sdk.fetch(
+    conversation_id=<span class="s">"fri-review"</span>, user_id=<span class="s">"alice"</span>,
+    search_query=[<span class="s">"what is alice working on?"</span>],
+)
+print(context.formatted_context)</pre>
+      </div>
+      <div class="pipe" aria-label="Pipeline">
+        <div><b>Ingest</b><span>async write</span></div>
+        <div><b>Extract</b><span>structure, not raw text</span></div>
+        <div><b>Store</b><span>vector · graph · file</span></div>
+        <div><b>Retrieve</b><span>anticipatory, &lt;15ms P75</span></div>
+        <div><b>Consolidate</b><span>conscious forgetting</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="w" style="margin-top:96px">
+    <div class="head" style="margin-bottom:0"><div><span class="kick">Ingestion pipeline</span><h3 style="font-size:clamp(28px,3.4vw,40px)">Deciding what is signal and what is noise</h3><p class="mut">Not every word belongs in permanent memory. Synap separates pleasantries from actionable constraints, and the write returns before any of it runs.</p></div></div>
+    <div class="filter">
+      <div class="fcol" id="fin">
+        <div class="m">Sounds great, thanks!<small>conversation · turn 12</small></div>
+        <div class="m">I work on the East Coast and need meetings before 2 PM.<small>conversation · turn 13</small></div>
+        <div class="m">Can you share the deck?<small>conversation · turn 14</small></div>
+      </div>
+      <div class="fmid">ingestion filter<br>→<br><button class="btn" id="runF" type="button">Run filter</button></div>
+      <div class="fcol" id="fout">
+        <div class="m">Pleasantry<small>not stored</small></div>
+        <div class="m">User availability: East Coast, before 2 PM<small>actionable fact · stored</small></div>
+        <div class="m">Deck request<small>general request · not stored</small></div>
+      </div>
+    </div>
+    <div class="head" style="margin:96px 0 0"><div><span class="kick">Three-tier consolidation</span><h3 style="font-size:clamp(28px,3.4vw,40px)">Memory that is maintained, not just stored</h3><p class="mut">Three scheduled passes, from a light pass every few hours to deep consolidation and conscious forgetting in your quiet hours.</p></div><a class="lnk" href="https://www.maximem.ai/synap/how-it-works">Full architecture →</a></div>
+    <div class="tiers">
+      <div class="tier"><div class="moon"><i class="on"></i><i></i><i></i></div><small>short-term</small><h4 style="margin:6px 0">Meditation</h4><p class="mut">Every few hours, a light pass over recent memory.</p></div>
+      <div class="tier"><div class="moon"><i class="on"></i><i class="on"></i><i></i></div><small>mid-term</small><h4 style="margin:6px 0">Nap</h4><p class="mut">Once a day, deeper consolidation across the stores.</p></div>
+      <div class="tier"><div class="moon"><i class="on"></i><i class="on"></i><i class="on"></i></div><small>long-term</small><h4 style="margin:6px 0">Sleep</h4><p class="mut">Your quiet hours: deep consolidation and conscious forgetting of what stopped being true.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" aria-label="Pricing">
+  <div class="w">
+    <div class="head"><div><span class="kick">Developer pricing</span><h2>Full product from day one</h2><p class="mut">Every plan gets every capability. Tiers differ on volume and service level. Trial is free while the launch offer runs, no card required.</p></div><a class="lnk" href="https://www.maximem.ai/synap/pricing">See all plans →</a></div>
+    
+    <div class="pcards">
+      <div class="plan"><small class="mut">For indie developers</small><h4>Trial</h4><div class="pr"><s>$10</s>Free</div><ul><li>12,500 credits / month</li><li>1 agent</li><li>Hard cap, no overage</li><li>Docs support · 7-day audit</li></ul><a class="btn" href="https://synap.maximem.ai/">Start free</a></div>
+      <div class="plan"><small class="mut">Projects going to production</small><h4>Starter</h4><div class="pr"><s>$49</s>$19<small> /mo</small></div><ul><li>62,500 credits / month</li><li>3 agents</li><li>Email support, 48h</li><li>$1.00 per 1K overage · 30-day audit</li></ul><a class="btn" href="https://synap.maximem.ai/">Start building</a></div>
+      <div class="plan pop"><span class="badge">Most popular</span><small class="mut">For growing startups</small><h4>Pro</h4><div class="pr">$249<small> /mo</small></div><ul><li>375,000 credits / month</li><li>10 agents · BYOK</li><li>Email support, 24h</li><li>$0.88 per 1K overage · 90-day audit</li></ul><a class="btn pri" href="https://synap.maximem.ai/">Go Pro</a></div>
+      <div class="plan"><small class="mut">For scaled applications</small><h4>Scale</h4><div class="pr">$999<small> /mo</small></div><ul><li>1,875,000 credits / month</li><li>50 agents · multi-provider BYOK</li><li>Slack support, 4h SLA</li><li>$0.75 per 1K overage · 180-day audit</li></ul><a class="btn" href="https://synap.maximem.ai/">Scale up</a></div>
+      <div class="plan"><small class="mut">For organizations at scale</small><h4>Enterprise</h4><div class="pr">Custom</div><ul><li>Volume-based credits</li><li>Unlimited agents · any BYOK</li><li>Dedicated CSM</li><li>On-prem and air-gapped options</li></ul><a class="btn" href="https://cal.com/gaurav-dadhich-maximem-ai/30min">Talk to us</a></div>
+    </div>
+    <div class="incl"><b>Every plan includes</b> all retrieval modes (fast, hybrid, accurate) · full memory architecture and customization · agentic compaction · anticipatory retrieval · consolidation · A2A protocol · REST and WebSocket APIs · webhooks and event streams · custom memory schemas. Annual billing saves 17%.</div>
+    <h3 style="margin-bottom:24px">Estimate your bill</h3>
+    <div class="calc">
+      <div>
+        <div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><label for="conv">Conversations per month</label><span class="mono" id="convV" style="color:var(--acc2)">2,100</span></div><input id="conv" type="range" min="0" max="100" value="54"></div>
+        <div class="row"><span>Reads per conversation</span><div class="seg" data-g="reads"><button>5</button><button aria-pressed="true">10</button><button>20</button><button>50</button></div></div>
+        <div class="row"><span>Retrieval mode</span><div class="seg" data-g="mode"><button aria-pressed="true">fast</button><button>hybrid</button><button>accurate</button></div></div>
+        <div class="row"><span>Documents ingested</span><div class="seg" data-g="docs"><button aria-pressed="true">0</button><button>100</button><button>1k</button><button>10k</button></div></div>
+        <div class="row"><span>Agents</span><div class="seg" data-g="agents"><button aria-pressed="true">1</button><button>3</button><button>10</button><button>50</button></div></div>
+        <div class="sum"><span class="big" id="cost">$19</span> <span style="font-size:18px" id="costL">per month on Starter</span><div class="f" id="formula"></div></div>
+      </div>
+      <div>
+        <h3 style="font-size:clamp(26px,3vw,36px)">Monthly cost by plan</h3>
+        <p class="mut" style="margin:8px 0 18px">For the workload on the left. Cheapest plan that fits is highlighted.</p>
+        <div class="plans" id="plans"></div>
+        <details><summary>Assumptions and rates</summary><p style="margin-top:8px">Fast retrieval 1 credit, hybrid 2, accurate 3. Ingestion is 2 to 25 credits per document by length; this uses 10. Cached reads cost a fraction of a credit and are counted here as full reads, so real usage is usually lower. Overage per 1,000 credits: Starter $1.00, Pro $0.88, Scale $0.75. Annual billing saves 17%. Starter shows the $19 launch price (regular $49).</p></details>
+      </div>
+    </div>
+    <div style="margin-top:80px">
+      <h3>Why Synap Starter at $19</h3>
+      <p class="mut" style="margin:10px 0 24px;max-width:680px">Against the first paid tier of each major alternative. You get the capabilities others charge $249 for; you just get less volume.</p>
+      <div class="scroll"><table style="min-width:820px">
+        <thead><tr><th>Capability</th><th class="me">Synap Starter · $19</th><th>Mem0 Starter · $19</th><th>Supermemory Pro · $19</th><th>Zep Flex · $125</th><th>Letta Pro · ~$20</th></tr></thead>
+        <tbody>
+          <tr><td>Graph memory</td><td class="me">Full</td><td>Pro only ($249)</td><td>Semantic graph</td><td>Temporal graph</td><td>None</td></tr>
+          <tr><td>Retrieval modes</td><td class="me">All: fast, hybrid, accurate</td><td>Basic only</td><td>Hybrid search</td><td>Graph search</td><td>Agent-controlled</td></tr>
+          <tr><td>Custom architecture</td><td class="me">Full</td><td>Pro only ($249)</td><td>No</td><td>Custom types</td><td>Block schemas</td></tr>
+          <tr><td>Anticipatory retrieval</td><td class="me">Yes, native</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+          <tr><td>Agentic compaction</td><td class="me">Full</td><td>No</td><td>No</td><td>No</td><td>MemGPT (limited)</td></tr>
+          <tr><td>Extraction model</td><td class="me">GPT-4o</td><td>gpt-4.1-nano</td><td>Mini-class</td><td>Mini-class</td><td>Standard</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Competitor tiers as listed on maximem.ai/synap/pricing.</p>
+    </div>
+    <div class="roi">
+      <div><span class="kick">ROI</span><h3>Synap pays for itself</h3><p class="mut" style="margin-top:12px">Anticipatory retrieval and agentic compaction roughly halve the context tokens per turn, which on a typical bill is about 20% of total LLM spend.</p>
+        <div class="row" style="display:block;margin-top:18px"><div style="display:flex;justify-content:space-between"><label for="spend">Your monthly LLM spend</label><span class="mono" id="spendV" style="color:var(--acc2)">$5,000</span></div><input id="spend" type="range" min="500" max="100000" step="500" value="5000"></div></div>
+      <div class="roibox"><p class="mut">Estimated back each month</p><span class="big" id="roiV">$1,000</span><p class="note">About 20% of spend, the figure Maximem publishes for a typical bill. <a class="lnk" href="https://www.maximem.ai/tco">Run your own numbers →</a></p></div>
+    </div>
+    <div class="core">
+      <div><span class="kick">Prefer to run it yourself?</span><h3>Synap Core is open source</h3><p class="mut" style="margin-top:10px">The Synap memory engine, Apache 2.0, free to self-host with one docker compose up. Same API as Synap Cloud, so moving to a plan is a new base URL and an API key.</p></div>
+      <div class="btns" style="margin:0"><a class="btn" href="https://github.com/maximem-ai/maximem_synap_core">View on GitHub</a></div>
+    </div>
+
+  </div>
+</section>
+
+<section class="vity" id="vity" aria-label="Vity">
+  <div class="w">
+    <div class="head"><div><span class="kick">Maximem Vity · personal AI memory</span><h2>Different AI apps know you partially. Vity makes it whole.</h2><p class="mut">Tell one AI something once, and every AI you use knows it. Nothing is added to a chat unless you pick it.</p></div><a class="btn pri" href="https://www.maximem.ai/download-extension">Download extension, free</a></div>
+    <div class="where"><span class="in">ChatGPT</span><span class="in">Claude</span><span class="in">Gemini</span><span class="in">Perplexity</span><span>Import from Grok</span><span>Gmail</span><span>Google Calendar</span><span>WhatsApp</span><span>Any MCP agent</span></div>
+    
+    <div class="vsteps">
+      <div><b>Add your information</b><p class="mut">Share what is relevant, with your consent.</p></div>
+      <div><b>Import chat history</b><p class="mut">Months of past chats from ChatGPT, Claude, Gemini, Perplexity and Grok, plus what ChatGPT already saved about you.</p></div>
+      <div><b>Connect your tools</b><p class="mut">Link Gmail, Google Calendar and WhatsApp, or plug in your agents.</p></div>
+    </div>
+    <h3 style="margin-bottom:20px">One memory, many apps</h3>
+    <div class="apps" id="apps"></div>
+    <div class="feat">
+      <div><h3>In the Chrome extension</h3><dl>
+        <dt>Memory in the chat box</dt><dd>As you type, Vity finds memories that fit your prompt and shows them beside the input. Nothing is added unless you pick it.</dd>
+        <dt>Live capture</dt><dd>New conversations are saved to memory as you chat. One switch in settings turns it off.</dd>
+        <dt>Skills and bookmarks</dt><dd>Save prompt templates, and import Chrome and X bookmarks to read while the AI thinks.</dd></dl></div>
+      <div><h3>In the web dashboard</h3><dl>
+        <dt>Memories</dt><dd>See everything Vity remembers, then search, filter, add or delete. You decide what it holds.</dd>
+        <dt>Memory and knowledge graphs</dt><dd>A visual map of how your memories connect, and of the topics you actually know about.</dd>
+        <dt>Private by default</dt><dd>Encrypted vault. Maximem does not read your conversations or train on your data.</dd></dl></div>
+    </div>
+  </div>
+</section>
+
+<section id="integrations" aria-label="Integrations">
+  <div class="w">
+    <div class="head"><div><span class="kick">Integrations</span><h2>Works with the framework you already ship on</h2><p class="mut">Python and TypeScript SDKs, a REST API, a hosted MCP endpoint, a CLI, and native adapters for 23 agent frameworks.</p></div><a class="lnk" href="https://docs.maximem.ai/integrations/overview">Integration docs →</a></div>
+    <div class="grid" id="grid"></div>
+    <div id="use-cases" style="margin-top:96px"><span class="kick">Use cases</span><h3>Built for agents people come back to</h3></div>
+    <div class="uses" style="margin-top:28px">
+      <a class="use" href="https://www.maximem.ai/use-cases/synap/voice-ai"><b>Voice AI</b><p>Context pre-fetched under 15ms at P75, so a voice agent stays conversational instead of pausing.</p><span>Voice AI →</span></a>
+      <a class="use" href="https://www.maximem.ai/use-cases/synap/support"><b>Support</b><p>Answers from your policies with citations, and no contradicting itself across sessions.</p><span>Support →</span></a>
+      <a class="use" href="https://www.maximem.ai/use-cases/synap/sales"><b>Sales</b><p>Every account, contact and objection resolved to the right entity across months of threads.</p><span>Sales →</span></a>
+      <a class="use" href="https://www.maximem.ai/use-cases/synap/healthcare"><b>Healthcare</b><p>Custom hierarchies like hospital, department, clinician, patient, with strict isolation.</p><span>Healthcare →</span></a>
+      <a class="use" href="https://www.maximem.ai/use-cases/synap/multi-agent"><b>Multi-agent</b><p>Shared, scoped memory across crews and graphs, with A2A protocol support.</p><span>Multi-agent →</span></a>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Who uses Maximem">
+  <div class="w">
+    <p class="mut" style="margin-bottom:24px">Trusted by builders at</p>
+    <div class="logos" id="logos"></div>
+    <div class="proof">
+      <div><b>Product Hunt</b><p class="mut">Top 10 launch, #9 Product of the Day.</p></div>
+      <div><b>In the press</b><p class="mut">Featured in <a class="lnk" href="https://www.financialexpress.com/business/digital-transformation/why-ai-fails-at-memory-and-how-tech-firms-plan-to-change-that/4049983/">Financial Express</a> and <a class="lnk" href="https://timesofindia.indiatimes.com/scaler-school-of-technology-launches-deep-tech-innovation-lab-to-foster-robotics-ai-and-autonomous-startups/articleshow/124614236.cms">Times of India</a>.</p></div>
+      <div><b>Open eval harness</b><p class="mut">Run the same benchmark against any memory system you are evaluating.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="research" aria-label="Research">
+  <div class="w">
+    <div class="head"><div><span class="kick">Research and deep-dives</span><h2>Learn context engineering</h2><p class="mut">In-depth guides and research on AI context and memory, for builders who think long-term.</p></div><a class="lnk" href="https://www.maximem.ai/blog">All articles →</a></div>
+    <div class="posts">
+      <a class="post" href="https://www.maximem.ai/blog/agentic-context-management-paper"><small>Paper</small><b>Agentic Context Management</b><p>Agent memory is an architecture problem, not merely storage and retrieval.</p></a>
+      <a class="post" href="https://www.maximem.ai/blog/synap-number-one-longmemeval"><small>Benchmark</small><b>How Synap reached #1 on LongMemEval</b><p>95.6% on all 500 questions, every answer and verdict published.</p></a>
+      <a class="post" href="https://www.maximem.ai/blog/synap-core-the-synap-memory-engine-open-source-and-self-hosted"><small>Open source</small><b>Synap Core: the memory engine, self-hosted</b><p>Apache 2.0, same API as Synap Cloud, one docker compose up.</p></a>
+      <a class="post" href="https://www.maximem.ai/blog/per-user-oauth-ai-agents"><small>14 Dec 2026</small><b>Per-user OAuth for AI agents</b><p>Run every tool call as the right user, with the narrowest scope, and prove it afterwards.</p></a>
+      <a class="post" href="https://www.maximem.ai/blog/switch-embedding-model-agent-memory"><small>14 Dec 2026</small><b>Switching embedding models without downtime</b><p>Migrate a live agent memory store and serve queries mid-migration.</p></a>
+      <a class="post" href="https://www.maximem.ai/blog/llm-routing-ai-agents"><small>14 Dec 2026</small><b>LLM routing for AI agents</b><p>Send each request to the cheapest model that finishes it, built from your own traces.</p></a>
+    </div>
+  </div>
+</section>
+
+<section id="faq" aria-label="Questions">
+  <div class="w faq">
+    <div><span class="kick">Questions</span><h2>Frequently asked</h2><p class="mut" style="margin-top:14px">Still weighing it against building in-house? Read the <a class="lnk" href="https://www.maximem.ai/build-vs-buy-agent-memory">build vs buy analysis</a>.</p></div>
+    <div>
+      <details open><summary>What does one credit buy?</summary><p>A fast-path retrieval costs one credit, hybrid two, accurate three. Reads served from context already in your process cost a fraction of one. Compaction is 2 to 8 credits per call; ingestion is 2 to 25 per document, by length.</p></details>
+      <details><summary>What happens when I use my monthly credits?</summary><p>On Trial, requests stop until the cycle resets; there is no overage. On Starter, Pro and Scale, overage is billed per 1,000 credits at $1.00, $0.88 and $0.75.</p></details>
+      <details><summary>Can I self-host Synap?</summary><p>Yes. Synap Core is open source under Apache 2.0 and speaks the same API as Synap Cloud. Supported on-premise or air-gapped deployments with an SLA are part of Enterprise.</p></details>
+      <details><summary>Which models does it work with?</summary><p>Synap is model-agnostic: OpenAI, Anthropic, Google, Mistral, Llama and any provider through the standard API. On Pro and above you can bring your own keys.</p></details>
+      <details><summary>I am on Mem0, Zep, Letta or Supermemory. Can I move?</summary><p>Yes. The docs have a Migrate to Synap guide that maps and backfills your existing data.</p></details>
+      <details><summary>How is Vity different from ChatGPT's own memory?</summary><p>Each assistant's memory stops at its own edge. Vity sits across all of them, and reaches your agents through Vity MCP, OpenClaw and Hermes.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta" aria-label="Get started">
+  <div class="w">
+    <div>
+      <h2>The difference between a demo and a product is memory</h2>
+      <p class="mut" style="margin-top:16px;font-size:18px">Start on the free tier, or set Synap up by pasting one prompt into your coding agent.</p>
+      <div class="cmd" style="margin-top:28px;border-radius:8px"><code id="cmd2">pip install maximem-synap</code><button id="copy2" type="button">Copy</button></div>
+      <div class="btns"><a class="btn pri" href="https://synap.maximem.ai/">Get started free</a><a class="btn" href="https://cal.com/gaurav-dadhich-maximem-ai/30min">Talk to the founder</a></div>
+    </div>
+    <canvas id="graph" aria-label="Memory graph animation, click to add a memory"></canvas>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="w">
+    <div class="fcols">
+      <div><a class="logo" href="#top" style="color:var(--ink);font-size:20px;padding:0">Maximem</a><p class="mut" style="margin-top:12px;max-width:280px">Memory infrastructure for the agents you build and the AI you use.</p></div>
+      <div><h4>Synap</h4><a href="https://www.maximem.ai/synap/how-it-works">How it works</a><a href="https://www.maximem.ai/synap/pricing">Pricing</a><a href="https://www.maximem.ai/synap/knowledge">Synap Knowledge</a><a href="https://www.maximem.ai/synap/security">Security</a><a href="https://github.com/maximem-ai/maximem_synap_core">Synap Core on GitHub</a></div>
+      <div><h4>Vity</h4><a href="https://www.maximem.ai/vity">Overview</a><a href="https://www.maximem.ai/vity/apps">Apps</a><a href="https://www.maximem.ai/vity/integrations/mcp">Vity MCP</a><a href="https://www.maximem.ai/vity/pricing">Pricing</a></div>
+      <div><h4>Compare</h4><a href="https://www.maximem.ai/compare/maximem-synap-vs-mem0">Synap vs Mem0</a><a href="https://www.maximem.ai/compare/maximem-synap-vs-zep">Synap vs Zep</a><a href="https://www.maximem.ai/compare/maximem-synap-vs-letta">Synap vs Letta</a><a href="https://www.maximem.ai/compare/maximem-synap-vs-supermemory">Synap vs Supermemory</a><a href="https://www.maximem.ai/compare/maximem-synap-vs-cognee">Synap vs Cognee</a></div>
+      <div><h4>Resources</h4><a href="https://docs.maximem.ai/">Docs</a><a href="https://www.maximem.ai/evals">Evals</a><a href="https://www.maximem.ai/blog">Blog</a><a href="https://www.maximem.ai/about">About</a><a href="https://x.com/maximem_ai">X</a><a href="https://www.linkedin.com/company/maximem-ai/">LinkedIn</a></div>
+    </div>
+    <div class="fine"><span>© 2026 Maximem</span><span><a href="https://www.maximem.ai/privacy" style="color:inherit">Privacy</a> · <a href="https://www.maximem.ai/terms" style="color:inherit">Terms</a></span></div>
+    <p class="concept" style="margin-top:12px">Redesign concept. Numbers, pricing and copy taken from maximem.ai on 14 Dec 2026.</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* install tabs */
+const cmds=[
+  ['pip install maximem-synap',0],
+  ['npm install @maximem/synap-js-sdk',0],
+  ['git clone https://github.com/maximem-ai/maximem_synap_core && cd maximem_synap_core && docker compose up',0],
+  ['Add Maximem Vity to Chrome: maximem.ai/download-extension',1]];
+$$('.tabs button').forEach(b=>b.onclick=()=>{
+  $$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  const [t,l]=cmds[b.dataset.i];$('#cmdText').textContent=t;$('#cmd').classList.toggle('link',!!l);
+  $('#copy').textContent=l?'Open':'Copy';
+});
+const copy=(btn,get)=>btn.onclick=async()=>{
+  if(btn.textContent==='Open'){location.href='https://www.maximem.ai/download-extension';return}
+  try{await navigator.clipboard.writeText(get());btn.textContent='Copied'}catch(e){btn.textContent='Select ↖'}
+  setTimeout(()=>btn.textContent='Copy',1600)};
+copy($('#copy'),()=>$('#cmdText').textContent);
+copy($('#copy2'),()=>$('#cmd2').textContent);
+copy($('#copyCode'),()=>$('#codeText').textContent);
+
+/* ---------- hero pixel scene ---------- */
+const cv=$('#sky'),cx=cv.getContext('2d');
+const P=4; let W=0,H=0;
+const pal={sky:['#0c0c0b','#121210','#181815','#1f1d1a','#2a221b','#3a2618'],m1:'#232320',m2:'#1a1a18',m3:'#121211',acc:'#f26522',acc2:'#ff9459',glow:'#ffb27a'};
+let stars=[],hills=[],agents=[],mems=[],sparks=[],sel=2,t=0,beacon={x:0,y:0};
+const facts=['prefers meetings before 2 PM','works East Coast hours','migrating auth to OAuth2','rejected AWS, chose GCP','"SC" = Sarah Chen','refunds within 30 days','likes detailed answers','uses Slack for updates','deck due Friday','on the growth team'];
+let fi=0;
+function rnd(a){let s=a;return()=>(s=(s*16807)%2147483647)/2147483647}
+function layout(){
+  const r=cv.getBoundingClientRect();W=Math.max(80,Math.floor(r.width/P));H=Math.max(60,Math.floor(r.height/P));cv.width=W;cv.height=H;
+  const R=rnd(7);stars=Array.from({length:Math.floor(W*H/90)},()=>({x:Math.floor(R()*W),y:Math.floor(R()*H*.55),p:R()*6}));
+  hills=[0,1,2].map(k=>{const a=[];const R2=rnd(11+k*5);let y=H*(.62+k*.07);for(let x=0;x<W;x++){y+=(R2()-.5)*(2.4-k*.6);y=Math.min(H*(.8+k*.03),Math.max(H*(.5+k*.08),y));a.push(Math.floor(y))}return a});
+  beacon={x:Math.floor(W*.5),y:Math.floor(H*.5)};
+  const n=W<140?3:5;agents=Array.from({length:n},(_,i)=>({x:Math.floor(W*(i+.5)/n),y:Math.floor(H*.86)}));
+  sel=Math.min(sel,n-1);
+  if(!mems.length){const R3=rnd(3);for(let i=0;i<14;i++)mems.push(newMem(R3))}
+  else mems.forEach(m=>{m.x=Math.min(W-3,m.x);m.y=Math.min(H*.42,m.y)});
+}
+function newMem(R=Math.random){const a=R()*Math.PI*2,d=8+R()*Math.min(W*.42,H*.38);return{x:Math.floor(beacon.x+Math.cos(a)*d*1.6),y:Math.floor(Math.max(4,Math.min(H*.44,beacon.y-12+Math.sin(a)*d*.55))),b:0,f:facts[Math.floor(R()*facts.length)]}}
+function px(x,y,c){cx.fillStyle=c;cx.fillRect(x|0,y|0,1,1)}
+function draw(){
+  t++;
+  const bands=pal.sky.length;
+  for(let i=0;i<bands;i++){cx.fillStyle=pal.sky[i];cx.fillRect(0,Math.floor(H*.72*i/bands),W,Math.ceil(H*.72/bands)+1)}
+  // dithered band edges
+  for(let i=1;i<bands;i++){const y=Math.floor(H*.72*i/bands);cx.fillStyle=pal.sky[i-1];for(let x=(i%2);x<W;x+=2)cx.fillRect(x,y,1,1)}
+  stars.forEach(s=>{const v=Math.sin(t*.05+s.p);if(v>.2)px(s.x,s.y,v>.85?'#ffffff':'#6b6b70')});
+  // sun glow behind beacon
+  for(let r=26;r>0;r-=3){cx.fillStyle=`rgba(242,101,34,${.05})`;cx.beginPath();cx.arc(beacon.x,beacon.y+6,r*Math.min(1.6,W/120),0,7);cx.fill()}
+  // memory links
+  cx.globalAlpha=.35;
+  mems.forEach((m,i)=>{const n=mems[(i*7+3)%mems.length];line(m.x,m.y,n.x,n.y,'#8a5a3c',3)});
+  cx.globalAlpha=1;
+  mems.forEach(m=>{m.b=Math.max(0,m.b-.015);const c=m.b>.05?pal.glow:'#d6d3cf';px(m.x,m.y,c);if(m.b>.05){px(m.x+1,m.y,pal.acc);px(m.x-1,m.y,pal.acc);px(m.x,m.y+1,pal.acc);px(m.x,m.y-1,pal.acc)}});
+  // hills
+  [pal.m1,pal.m2,pal.m3].forEach((c,k)=>{cx.fillStyle=c;hills[k].forEach((y,x)=>cx.fillRect(x,y,1,H-y))});
+  // beacon (4-point star mark) on hill
+  const bx=beacon.x,by=Math.floor(H*.64);
+  cx.fillStyle='#2a2925';cx.fillRect(bx-1,by,3,H*.2);
+  const pulse=1+Math.round((Math.sin(t*.08)+1));
+  const mark=[[0,-4],[0,-3],[-1,-2],[0,-2],[1,-2],[-3,-1],[-2,-1],[-1,-1],[1,-1],[2,-1],[3,-1],[-4,0],[-3,0],[-2,0],[2,0],[3,0],[4,0],[-3,1],[-2,1],[-1,1],[1,1],[2,1],[3,1],[-1,2],[0,2],[1,2],[0,3],[0,4]];
+  mark.forEach(([dx,dy])=>px(bx+dx,by-6+dy,pal.acc2));
+  px(bx,by-6,'#fff');
+  for(let i=0;i<pulse;i++)px(bx,by-12-i*2,pal.acc);
+  beacon.y=by-6;
+  // water
+  const wy=Math.floor(H*.8);cx.fillStyle='#0f0f0e';cx.fillRect(0,wy,W,H-wy);
+  for(let y=wy+1;y<H;y+=2)for(let x=(y+t>>3)%4;x<W;x+=6+((y*7)%5))if(Math.abs(x-bx)<W*.12*(1-(y-wy)/(H-wy)+.3))px(x,y,'#5a2d17');
+  // agents (little terminals)
+  agents.forEach((a,i)=>{const on=i===sel;
+    cx.fillStyle=on?pal.acc:'#3f3f46';cx.fillRect(a.x-4,a.y-4,9,6);
+    cx.fillStyle='#0c0c0b';cx.fillRect(a.x-3,a.y-3,7,4);
+    cx.fillStyle=on?pal.acc2:'#71717a';if((t>>4)%2||!on)cx.fillRect(a.x-2,a.y-2,2,1);
+    cx.fillStyle='#3f3f46';cx.fillRect(a.x-1,a.y+2,3,1);cx.fillRect(a.x-3,a.y+3,7,1);
+    if(on){px(a.x,a.y-7,pal.acc2);px(a.x-1,a.y-8,pal.acc);px(a.x+1,a.y-8,pal.acc)}
+  });
+  // sparks
+  sparks=sparks.filter(s=>{s.k+=s.v;const k=Math.min(1,s.k);const x=s.x0+(s.x1-s.x0)*k,y=s.y0+(s.y1-s.y0)*k-Math.sin(k*Math.PI)*H*.12;
+    px(x,y,'#fff');px(x-1,y,pal.acc);px(x,y+1,pal.acc);
+    if(s.k>=1){s.done&&s.done();return false}return true});
+  if(!RM||t<3)requestAnimationFrame(draw);
+}
+function line(x0,y0,x1,y1,c,step){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i+=step)px(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c)}
+const log=$('#log');
+function say(h){log.innerHTML=h}
+function record(){const a=agents[sel];const f=facts[fi++%facts.length];
+  sparks.push({x0:a.x,y0:a.y-5,x1:beacon.x,y1:beacon.y,k:0,v:.03,done:()=>{const m=newMem();m.f=f;m.b=1;mems.push(m);if(mems.length>40)mems.shift();
+    sparks.push({x0:beacon.x,y0:beacon.y,x1:m.x,y1:m.y,k:0,v:.05});say(`<b>agent-${sel+1}</b> stored "${f}" · ${mems.length} memories`)}});
+  say(`<b>agent-${sel+1}</b> write → returned in 0 ms, extracting…`);if(RM)draw()}
+function fetchCtx(){const a=agents[sel];const pick=[...mems].sort(()=>Math.random()-.5).slice(0,3);
+  pick.forEach((m,i)=>{m.b=1;sparks.push({x0:m.x,y0:m.y,x1:a.x,y1:a.y-5,k:-i*.15,v:.04})});
+  say(`<b>agent-${sel+1}</b> fetched in 11 ms: ${pick.map(m=>'"'+m.f+'"').join(', ')}`);if(RM)draw()}
+function key(k){
+  if(k==='ArrowLeft')sel=(sel+agents.length-1)%agents.length;
+  else if(k==='ArrowRight')sel=(sel+1)%agents.length;
+  else if(k==='Enter'||k===' ')record();
+  else if(k==='f'||k==='F')fetchCtx();else return false;
+  if(k.startsWith('Arrow'))say(`<b>agent-${sel+1}</b> selected · Enter to record, F to fetch`);
+  if(RM)draw();return true}
+cv.addEventListener('keydown',e=>{if(key(e.key))e.preventDefault()});
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W;let b=0;agents.forEach((a,i)=>{if(Math.abs(a.x-x)<Math.abs(agents[b].x-x))b=i});
+  if((e.clientY-r.top)/r.height>.75){sel=b;record()}else fetchCtx()});
+$$('.keys button').forEach(b=>b.onclick=()=>{key(b.dataset.k);cv.focus({preventScroll:true})});
+const ro1=new ResizeObserver(()=>{layout();if(RM)draw()});ro1.observe(cv);
+layout();draw();
+
+/* ---------- demo cards ---------- */
+let r1=false;$('#b1').onclick=()=>{r1=!r1;const c=$$('#p1 .chip');
+  const home=[[18,22],['44%',70],[24,132],['56%',160],['58%',18]],merged=[['8%',96],['30%',96],['54%',96],['10%',150],['48%',150]];
+  c.forEach((e,i)=>{const [l,tp]=(r1?merged:home)[i];e.style.left=typeof l==='number'?l+'px':l;e.style.top=tp+'px';e.classList.toggle('on',r1&&i<3)});
+  $('#b1').textContent=r1?'Reset ↺':'Resolve entities ＋';$('#b1').previousElementSibling.textContent=r1?'1 person · Sarah Chen':'3 names, 1 person'};
+$('#b2').onclick=()=>{const a=$('#a2');a.classList.remove('on');setTimeout(()=>a.classList.add('on'),RM?0:350)};
+setTimeout(()=>$('#a2').classList.add('on'),600);
+const tok=$('#tok');tok.innerHTML=Array.from({length:14},()=>'<i></i>').join('');
+let comp=false;const setTok=()=>{$$('#tok i').forEach((e,i)=>{const h=comp?(i%4===1?70:i%3?14:22):Math.min(100,18+i*6.5);e.style.height=h+'%';e.classList.toggle('k',comp&&i%4===1)});
+  $('#l3').textContent=comp?'~7.4K tokens · <15ms P75':'50,000+ tokens';$('#t3').textContent=comp?'CONTEXT PER TURN · with Synap':'CONTEXT PER TURN · replaying history';$('#b3').textContent=comp?'Replay ↺':'Compact ▷'};
+setTok();$('#b3').onclick=()=>{comp=!comp;setTok()};
+
+/* ---------- race ---------- */
+const sys=[['Synap',95.6,'7.4K'],['Mastra',94.87,'30K'],['Hindsight',94.6,'43.6K'],['Mem0',94.4,'6.8K'],['Honcho',90.4,'11.6K'],['Zep',90.2,'4.4K'],['Supermemory',85.2,'n/a'],['Letta',null,'']];
+const sprite=me=>`<svg class="runner" viewBox="0 0 9 9" shape-rendering="crispEdges"><g fill="${me?'#ff9459':'#a1a1aa'}"><rect x="4" y="0" width="1" height="9"/><rect x="0" y="4" width="9" height="1"/><rect x="2" y="2" width="5" height="5" fill-opacity=".9"/></g><rect x="4" y="4" width="1" height="1" fill="#fff"/></svg>`;
+$('#lanes').innerHTML=sys.map((s,i)=>`<div class="lane ${i===0?'me':''} ${s[1]==null?'dim':''}"><span class="n">${s[1]==null?'–':i+1}</span><span>${s[0]}</span><div class="track"><div class="fin"></div>${s[1]==null?'':sprite(i===0)}</div><span class="v">${s[1]==null?'none':'–'}</span></div>`).join('');
+const runners=$$('#lanes .runner'),vals=$$('#lanes .v');
+let rt=RM?100:0,playing=false,last=0,hold=0;
+function race(ts){const dt=Math.min(50,last?ts-last:16);last=ts;if(playing){if(rt<100)rt=Math.min(100,rt+dt/60);else if((hold+=dt)>2600){rt=0;hold=0}}
+  $('#clock').value=rt;
+  sys.forEach((s,i)=>{if(s[1]==null)return;const ease=1-(1-Math.min(1,rt/100))**3;
+    const cur=80+(s[1]-80)*ease;runners[i].style.left=((cur-80)/20*100)+'%';vals[i].textContent=(rt>=100?s[1].toFixed(s[1]%1&&String(s[1]).split('.')[1].length>1?2:1):cur.toFixed(1))+'%'});
+  if(!RM)requestAnimationFrame(race)}
+requestAnimationFrame(race);
+const io=new IntersectionObserver(es=>{if(es[0].isIntersecting&&!RM){playing=true;rt=0;$('#play').textContent='❚❚ Pause';io.disconnect()}},{threshold:.35});io.observe($('#lanes'));
+$('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'❚❚ Pause':'▶ Play';if(playing&&rt>=100)rt=0;if(RM)requestAnimationFrame(race)};
+$('#clock').oninput=e=>{rt=+e.target.value;playing=false;$('#play').textContent='▶ Play';if(RM)requestAnimationFrame(race)};
+
+/* ---------- pricing ---------- */
+const plans=[{n:'Trial',b:0,c:12500,a:1,o:null},{n:'Starter',b:19,c:62500,a:3,o:1},{n:'Pro',b:249,c:375000,a:10,o:.88},{n:'Scale',b:999,c:1875000,a:50,o:.75},{n:'Enterprise',b:null,c:Infinity,a:Infinity}];
+const st={reads:10,mode:'fast',docs:0,agents:1};
+const convFrom=v=>{const x=Math.round(10**(1+v/100*4.3));return x<1000?Math.round(x/10)*10:x<10000?Math.round(x/100)*100:Math.round(x/1000)*1000};
+const fmt=n=>n.toLocaleString('en-US'),usd=n=>'$'+(n>=100?Math.round(n).toLocaleString('en-US'):n.toFixed(n%1?2:0));
+$$('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>{b.type='button';b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const v=b.textContent;st[g.dataset.g]=g.dataset.g==='mode'?v:v==='1k'?1000:v==='10k'?10000:+v;calc()}}));
+$('#conv').oninput=calc;
+function calc(){const conv=convFrom(+$('#conv').value);$('#convV').textContent=fmt(conv);
+  const per={fast:1,hybrid:2,accurate:3}[st.mode];const cr=conv*st.reads*per+st.docs*10;
+  const rows=plans.map(p=>{if(p.b==null)return{...p,cost:null,ok:true};if(p.a<st.agents)return{...p,cost:null,ok:false,why:`${p.a} agent${p.a>1?'s':''} max`};
+    if(p.o==null)return cr<=p.c?{...p,cost:0,ok:true}:{...p,cost:null,ok:false,why:'over hard cap'};
+    return{...p,cost:p.b+Math.max(0,cr-p.c)/1000*p.o,ok:true}});
+  const fit=rows.filter(r=>r.ok&&r.cost!=null);const best=fit.sort((a,b)=>a.cost-b.cost)[0];
+  const max=Math.max(...rows.filter(r=>r.cost!=null).map(r=>r.cost),1);
+  $('#plans').innerHTML=rows.map(r=>`<div class="p ${best&&r.n===best.n?'best':''} ${r.ok?'':'no'}"><span>${r.n}<small>${r.c===Infinity?'volume':fmt(r.c)+' cr'}</small></span><div class="t"><i style="width:${r.cost==null?0:Math.max(1.5,r.cost/max*100)}%"></i></div><span class="v">${r.b==null?'Custom':r.cost==null?'–':r.cost===0?'Free':usd(r.cost)}<small>${r.why||''}</small></span></div>`).join('');
+  if(best){$('#cost').textContent=best.cost===0?'Free':usd(best.cost);$('#costL').textContent=best.cost===0?'on Trial, no card':'per month on '+best.n}
+  else{$('#cost').textContent='Custom';$('#costL').textContent='talk to us about Enterprise'}
+  $('#formula').textContent=`${fmt(conv)} × ${st.reads} reads × ${per} cr${st.docs?` + ${fmt(st.docs)} docs × 10 cr`:''} = ${fmt(cr)} credits`}
+calc();
+
+/* ---------- vity apps, integrations, logos ---------- */
+const apps=[['SHARING','Echo','Answers the questions people keep asking you, in your voice, with sources.'],['WRITING','Sound Like Me','Turns a rough draft into one that sounds like you, for that exact app.'],['READING','WaitPro','Shows you something worth reading while your AI is thinking.'],['READING','Summarize For Me','Summaries written for you, every claim checked against the source.'],['MEETINGS','Meeting Memory','Ask about any meeting and get answers that point to who said it.'],['WRITING','Social Enhancer','Drafts replies on X, LinkedIn, Reddit and HN, grounded in what you know.'],['AGENTS','Vity MCP','Paste one URL into any MCP-ready agent and it can use your memory.'],['AGENTS','OpenClaw and Hermes','Your self-hosted agents remember you across every session.']];
+$('#apps').innerHTML=apps.map(a=>`<div class="app"><span>${a[0].toLowerCase()}</span><b>${a[1]}</b><p>${a[2]}</p></div>`).join('');
+const ints='LangChain,LangGraph,LlamaIndex,OpenAI Agents,Pydantic AI,CrewAI,AutoGen,Google ADK,Haystack,Agno,Semantic Kernel,Microsoft Agent Framework,NeMo Agent Toolkit,LiveKit Agents,Pipecat,Claude Agent SDK,Mastra,Vercel AI SDK,Vercel eve,Strands Agents,CAMEL-AI,Smolagents,deepagents'.split(',');
+const ts=new Set(['Mastra','Vercel AI SDK','Vercel eve']);
+$('#grid').innerHTML=ints.map(n=>`<a href="https://docs.maximem.ai/integrations/overview">${n}<i>${ts.has(n)?'ts':'py'}</i></a>`).join('')+`<a href="https://docs.maximem.ai/sdk-reference/overview">REST, MCP, CLI<i>any</i></a>`;
+$('#logos').innerHTML='IIT Delhi,Loopdesk,Aiden,Warrant,TruCommerce,Praxel,IIT Roorkee,Uncypher,BITS Pilani,Mindloop,HandaUncle,Supatest,helllo,Unpaved'.split(',').map(n=>`<span>${n}</span>`).join('');
+
+/* ---------- v2: categories, filter, roi ---------- */
+const cats=[['Temporal reasoning',97.7,'130/133'],['Knowledge update',97.4,'76/78'],['Single-session preference',96.7,'29/30'],['Single-session assistant',96.4,'54/56'],['Single-session user',95.7,'67/70'],['Multi-session',91.7,'122/133']];
+$('#cats').innerHTML=cats.map(c=>`<div class="cat"><span>${c[0]}</span><div class="t"><i style="width:${(c[1]-80)/20*100}%"></i></div><span class="v">${c[1]}% · ${c[2]}</span></div>`).join('');
+$$('.cat .t').forEach(t=>t.style.setProperty('--h','78%'));
+let fOn=false;$('#runF').onclick=()=>{fOn=!fOn;const o=$$('#fout .m'),i=$$('#fin .m');
+  [0,2].forEach(k=>{o[k].classList.toggle('drop',fOn);i[k].classList.toggle('drop',fOn)});o[1].classList.toggle('keep',fOn);i[1].classList.toggle('keep',fOn);$('#runF').textContent=fOn?'Reset':'Run filter'};
+const roi=()=>{const v=+$('#spend').value;$('#spendV').textContent='$'+v.toLocaleString('en-US');$('#roiV').textContent='$'+Math.round(v*.2).toLocaleString('en-US')};
+$('#spend').oninput=roi;roi();
+
+/* ---------- cta graph ---------- */
+const g=$('#graph'),gx=g.getContext('2d');let gn=[],gt=0;
+function gl(){const r=g.getBoundingClientRect();g.width=Math.max(60,Math.floor(r.width/4));g.height=Math.max(40,Math.floor(r.height/4));
+  if(!gn.length)for(let i=0;i<26;i++)gn.push({x:Math.random()*g.width,y:Math.random()*g.height,vx:(Math.random()-.5)*.08,vy:(Math.random()-.5)*.08,h:i<4})}
+function gd(){gt++;gx.fillStyle='#0c0c0b';gx.fillRect(0,0,g.width,g.height);
+  gn.forEach(n=>{n.x+=n.vx;n.y+=n.vy;if(n.x<2||n.x>g.width-2)n.vx*=-1;if(n.y<2||n.y>g.height-2)n.vy*=-1});
+  gn.forEach((a,i)=>gn.forEach((b,j)=>{if(j<=i)return;const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<g.width*.2){const n=Math.floor(d);for(let k=0;k<n;k+=2){gx.fillStyle=a.h||b.h?'#7a3a1a':'#2a2925';gx.fillRect(Math.floor(a.x+(b.x-a.x)*k/n),Math.floor(a.y+(b.y-a.y)*k/n),1,1)}}}));
+  gn.forEach(n=>{gx.fillStyle=n.h?'#f26522':'#a1a1aa';gx.fillRect(Math.floor(n.x)-1,Math.floor(n.y),3,1);gx.fillRect(Math.floor(n.x),Math.floor(n.y)-1,1,3);if(n.h&&(gt>>4)%2){gx.fillStyle='#fff';gx.fillRect(Math.floor(n.x),Math.floor(n.y),1,1)}});
+  if(!RM)requestAnimationFrame(gd)}
+g.onclick=e=>{const r=g.getBoundingClientRect();gn.push({x:(e.clientX-r.left)/r.width*g.width,y:(e.clientY-r.top)/r.height*g.height,vx:(Math.random()-.5)*.08,vy:(Math.random()-.5)*.08,h:true});if(gn.length>60)gn.shift();if(RM)gd()};
+const ro2=new ResizeObserver(()=>{gl();if(RM)gd()});ro2.observe(g);gl();gd();
+}
+</script>
+</body>
+</html>
