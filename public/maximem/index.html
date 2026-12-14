@@ -209,6 +209,7 @@ footer{background:var(--deep);border-top:1px solid var(--line);padding:56px 0 40
 .concept{font-size:12px;color:#71717a}
 
 /* v2 additions */
+.lay3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.lay3 .lay{margin:0!important;grid-template-columns:1fr;gap:10px;align-content:start}
 .ann{position:relative;z-index:6;background:var(--acc);color:#160a03;font-size:14px}
 .ann .w{display:flex;gap:10px 22px;align-items:center;min-height:40px;flex-wrap:wrap;padding-block:8px}
 .ann a{color:inherit;font-weight:500}
@@ -403,19 +404,6 @@ th.me{color:var(--acc2)}
   </div>
 </section>
 
-<section id="alternatives" aria-label="The alternatives">
-  <div class="w">
-    <div class="head"><div><span class="kick">The alternatives</span><h2>Every workaround has been tried</h2><p class="mut">Teams try bigger context windows, vector databases, skills and summarising. Each stops short, because each is a workaround for a missing layer.</p></div><a class="lnk" href="https://www.maximem.ai/the-memory-problem">The case for memory →</a></div>
-    <div class="alt">
-      <div class="r"><b>A bigger context window</b><p class="mut">Attention is U-shaped, so models lose the middle. Quality falls as the window fills, and cost grows because you replay the history every turn.</p><a href="https://www.maximem.ai/memory-vs-context-windows">The three curves →</a></div>
-      <div class="r"><b>A vector database and RAG</b><p class="mut">Similarity finds text that looks alike. It has no view on what is current, no record of where a fact came from, and no idea that "Acme" and "Acme Corp" are one company.</p><a href="https://www.maximem.ai/memory-vs-vector-rag">The five gaps →</a></div>
-      <div class="r"><b>Agent skills</b><p class="mut">A skill steadies a procedure; it does not supply a fact. Across 528 matched runs the skill was steadying the procedure 65.7% of the time and supplying a missing fact 4.5%.</p><a href="https://www.maximem.ai/research/agent-skills">The study →</a></div>
-      <div class="r"><b>Summarising as you go</b><p class="mut">Each pass loses a little and the losses compound. Doing it properly means entity extraction, temporal reasoning and contradiction handling, at which point you have built a memory system.</p><a href="https://www.maximem.ai/how-agent-memory-works">What that takes →</a></div>
-      <div class="r"><b>Building it yourself</b><p class="mut">Retrieval is the easy part. The months go into deciding what to keep, resolving entities, handling contradictions and keeping tenants apart, then maintaining it forever.</p><a href="https://www.maximem.ai/build-vs-buy-agent-memory">The real cost →</a></div>
-    </div>
-  </div>
-</section>
-
 <section id="what" aria-label="What Maximem does">
   <div class="w">
     <div class="head"><div><span class="kick">What you get</span><h2>What changes when your agent remembers</h2><p class="mut">Memory failure shows up as repeated questions, contradictions and blown token budgets. Synap fixes it at the layer below your prompt.</p></div></div>
@@ -491,42 +479,10 @@ th.me{color:var(--acc2)}
 <section id="layers" aria-label="Memory layers">
   <div class="w">
     <div class="head"><div><span class="kick">The three layers</span><h2>Memory is three layers, not one bucket</h2><p class="mut">Most memory tools give you the session. The value is in the two layers above it.</p></div></div>
-    <div class="layers">
-      <div>
+    <div class="lay3">
         <div class="lay"><div class="tag"><b>Layer 1</b>multi-tenant</div><div><h4>Organisational: Synap Knowledge</h4><p class="mut">Shared across your users and tenants. Your policies, product facts and pricing.</p><div class="pills"><span>Company docs</span><span>RBAC policies</span><span>Fleet rules</span></div></div></div>
         <div class="lay"><div class="tag"><b>Layer 2</b>per user</div><div><h4>Long-term</h4><p class="mut">Persists across sessions, per person. The layer a user means by "it remembers me".</p><div class="pills"><span>User persona</span><span>Negative prefs</span><span>Habit graph</span></div></div></div>
         <div class="lay"><div class="tag"><b>Layer 3</b>real-time</div><div><h4>Short-term</h4><p class="mut">The current session. Working memory, retrieved in under 15ms at P75.</p><div class="pills"><span>Active turn #4</span><span>&lt;15ms P75</span></div></div></div>
-      </div>
-      <div class="kb">
-        <div class="q">QUESTION</div><div>How long do customers have to return an item?</div>
-        <div class="q">ANSWER</div><div>Customers can return any item within 30 days of delivery for a full refund <span class="cite">[1]</span>.</div>
-        <div class="q">CITATION [1]</div><div class="mono" style="font-size:13px;color:var(--mut)">Document: returns-policy · Version: 1 · Section: Returns policy › Refunds</div>
-        <p class="mut" style="margin-top:18px;font-size:14px">Synap Knowledge knows what your company wrote down, not just what your users said. One call returns both, with citations. Example from the Knowledge-Base Assistant recipe in the docs.</p>
-        <a class="lnk" href="https://www.maximem.ai/synap/knowledge" style="display:inline-block;margin-top:12px;font-size:15px">Synap Knowledge →</a>
-      </div>
-    </div>
-    <div class="scope">
-      <div>
-        <span class="kick">Scoping and isolation</span>
-        <h3>The right memories reach the right tenant, automatically</h3>
-        <p class="mut" style="margin:14px 0 22px">A request sees its own level and every level above it. Never below. Never sideways.</p>
-        <div class="lvl"><div><b>Client</b><p class="mut" style="font-size:14px">Shared product knowledge, visible to everyone</p></div><span>your app</span></div>
-        <div class="up">↑ inherits client context</div>
-        <div class="lvl"><div><b>Customer</b><p class="mut" style="font-size:14px">Policies, team and shared projects for this tenant</p></div><span>Acme</span></div>
-        <div class="up">↑ inherits customer context</div>
-        <div class="lvl" style="border-color:var(--acc)"><div><b>User</b><p class="mut" style="font-size:14px">Facts, preferences and episodes about this person</p></div><span>Alice</span></div>
-        <div class="iso"><div><b>Other users · no access</b>One person's memory never reaches another's session.</div><div><b>Other tenants · isolated</b>One tenant's memory never reaches another tenant's.</div></div>
-      </div>
-      <div>
-        <span class="kick">Flexible hierarchies</span>
-        <h3>Your hierarchy, not ours</h3>
-        <p class="mut" style="margin:14px 0 18px">When three levels is not your shape, define your own at any depth, with the names you already use.</p>
-        <p class="mut" style="font-size:14px">Out of the box</p>
-        <div class="chain"><span>Client</span><i>→</i><span>Customer</span><i>→</i><span>User</span></div>
-        <p class="mut" style="font-size:14px;margin-top:22px">Or your own shape</p>
-        <div class="chain"><span>Hospital</span><i>→</i><span>Department</span><i>→</i><span>Clinician</span><i>→</i><span>Patient</span></div>
-        <div class="kb" style="margin-top:28px"><div class="q">IT STAYS YOURS</div><p>Isolated by default, follows your PII posture, with on-premise, self-hosted and air-gapped options.</p><a class="lnk" href="https://www.maximem.ai/synap/security" style="display:inline-block;margin-top:10px;font-size:15px">Security →</a></div>
-      </div>
     </div>
   </div>
 </section>
@@ -549,20 +505,6 @@ th.me{color:var(--acc2)}
       <div class="lane-h"><span>LongMemEval_S · 500 questions · higher wins</span><span>Accuracy</span></div>
       <div id="lanes"></div>
       <p class="note">Track runs from 80% to 100%. Letta has not published a LongMemEval score. Every row except Synap is the vendor's own figure.</p>
-    </div>
-  </div>
-  <div class="w evx">
-    <div>
-      <h3>By category</h3>
-      <p class="mut" style="margin-top:8px">LongMemEval_S, all 500 questions. The hairline marks the 95.6% overall figure.</p>
-      <div class="cats" id="cats"></div>
-      <p class="note">Retrieval: the evidence was in Synap's top 20 for 461 of 470 answerable questions (98.1% Recall@20). LoCoMo, categories 1 to 4: 93.2%.</p>
-    </div>
-    <div>
-      <h3>What the answer model is worth</h3>
-      <p class="mut" style="margin-top:8px">Swap the answer model and see how far the score moves, with the memory layer held fixed. A layer that holds accuracy on a cheap model costs less on every turn.</p>
-      <div class="spread"><div><b>+10.6</b><p class="mut" style="margin-top:10px">points of spread for Mastra across gpt-4o, Gemini 3 Pro and gpt-5-mini (their own figures)</p></div><div><b>+0.4</b><p class="mut" style="margin-top:10px">points of spread for Synap across gpt-5.4 (95.2%) and Gemini 3.8 Flash (95.6%)</p></div></div>
-      <p class="note">The eval harness is open source, so you can run it against any system you are evaluating.</p>
     </div>
   </div>
 </section>
@@ -608,28 +550,6 @@ print(context.formatted_context)</pre>
       </div>
     </div>
   </div>
-  <div class="w" style="margin-top:96px">
-    <div class="head" style="margin-bottom:0"><div><span class="kick">Ingestion pipeline</span><h3 style="font-size:clamp(28px,3.4vw,40px)">Deciding what is signal and what is noise</h3><p class="mut">Not every word belongs in permanent memory. Synap separates pleasantries from actionable constraints, and the write returns before any of it runs.</p></div></div>
-    <div class="filter">
-      <div class="fcol" id="fin">
-        <div class="m">Sounds great, thanks!<small>conversation · turn 12</small></div>
-        <div class="m">I work on the East Coast and need meetings before 2 PM.<small>conversation · turn 13</small></div>
-        <div class="m">Can you share the deck?<small>conversation · turn 14</small></div>
-      </div>
-      <div class="fmid">ingestion filter<br>→<br><button class="btn" id="runF" type="button">Run filter</button></div>
-      <div class="fcol" id="fout">
-        <div class="m">Pleasantry<small>not stored</small></div>
-        <div class="m">User availability: East Coast, before 2 PM<small>actionable fact · stored</small></div>
-        <div class="m">Deck request<small>general request · not stored</small></div>
-      </div>
-    </div>
-    <div class="head" style="margin:96px 0 0"><div><span class="kick">Three-tier consolidation</span><h3 style="font-size:clamp(28px,3.4vw,40px)">Memory that is maintained, not just stored</h3><p class="mut">Three scheduled passes, from a light pass every few hours to deep consolidation and conscious forgetting in your quiet hours.</p></div><a class="lnk" href="https://www.maximem.ai/synap/how-it-works">Full architecture →</a></div>
-    <div class="tiers">
-      <div class="tier"><div class="moon"><i class="on"></i><i></i><i></i></div><small>short-term</small><h4 style="margin:6px 0">Meditation</h4><p class="mut">Every few hours, a light pass over recent memory.</p></div>
-      <div class="tier"><div class="moon"><i class="on"></i><i class="on"></i><i></i></div><small>mid-term</small><h4 style="margin:6px 0">Nap</h4><p class="mut">Once a day, deeper consolidation across the stores.</p></div>
-      <div class="tier"><div class="moon"><i class="on"></i><i class="on"></i><i class="on"></i></div><small>long-term</small><h4 style="margin:6px 0">Sleep</h4><p class="mut">Your quiet hours: deep consolidation and conscious forgetting of what stopped being true.</p></div>
-    </div>
-  </div>
 </section>
 
 <section id="pricing" aria-label="Pricing">
@@ -661,31 +581,7 @@ print(context.formatted_context)</pre>
         <details><summary>Assumptions and rates</summary><p style="margin-top:8px">Fast retrieval 1 credit, hybrid 2, accurate 3. Ingestion is 2 to 25 credits per document by length; this uses 10. Cached reads cost a fraction of a credit and are counted here as full reads, so real usage is usually lower. Overage per 1,000 credits: Starter $1.00, Pro $0.88, Scale $0.75. Annual billing saves 17%. Starter shows the $19 launch price (regular $49).</p></details>
       </div>
     </div>
-    <div style="margin-top:80px">
-      <h3>Why Synap Starter at $19</h3>
-      <p class="mut" style="margin:10px 0 24px;max-width:680px">Against the first paid tier of each major alternative. You get the capabilities others charge $249 for; you just get less volume.</p>
-      <div class="scroll"><table style="min-width:820px">
-        <thead><tr><th>Capability</th><th class="me">Synap Starter · $19</th><th>Mem0 Starter · $19</th><th>Supermemory Pro · $19</th><th>Zep Flex · $125</th><th>Letta Pro · ~$20</th></tr></thead>
-        <tbody>
-          <tr><td>Graph memory</td><td class="me">Full</td><td>Pro only ($249)</td><td>Semantic graph</td><td>Temporal graph</td><td>None</td></tr>
-          <tr><td>Retrieval modes</td><td class="me">All: fast, hybrid, accurate</td><td>Basic only</td><td>Hybrid search</td><td>Graph search</td><td>Agent-controlled</td></tr>
-          <tr><td>Custom architecture</td><td class="me">Full</td><td>Pro only ($249)</td><td>No</td><td>Custom types</td><td>Block schemas</td></tr>
-          <tr><td>Anticipatory retrieval</td><td class="me">Yes, native</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
-          <tr><td>Agentic compaction</td><td class="me">Full</td><td>No</td><td>No</td><td>No</td><td>MemGPT (limited)</td></tr>
-          <tr><td>Extraction model</td><td class="me">GPT-4o</td><td>gpt-4.1-nano</td><td>Mini-class</td><td>Mini-class</td><td>Standard</td></tr>
-        </tbody>
-      </table></div>
-      <p class="note">Competitor tiers as listed on maximem.ai/synap/pricing.</p>
-    </div>
-    <div class="roi">
-      <div><span class="kick">ROI</span><h3>Synap pays for itself</h3><p class="mut" style="margin-top:12px">Anticipatory retrieval and agentic compaction roughly halve the context tokens per turn, which on a typical bill is about 20% of total LLM spend.</p>
-        <div class="row" style="display:block;margin-top:18px"><div style="display:flex;justify-content:space-between"><label for="spend">Your monthly LLM spend</label><span class="mono" id="spendV" style="color:var(--acc2)">$5,000</span></div><input id="spend" type="range" min="500" max="100000" step="500" value="5000"></div></div>
-      <div class="roibox"><p class="mut">Estimated back each month</p><span class="big" id="roiV">$1,000</span><p class="note">About 20% of spend, the figure Maximem publishes for a typical bill. <a class="lnk" href="https://www.maximem.ai/tco">Run your own numbers →</a></p></div>
-    </div>
-    <div class="core">
-      <div><span class="kick">Prefer to run it yourself?</span><h3>Synap Core is open source</h3><p class="mut" style="margin-top:10px">The Synap memory engine, Apache 2.0, free to self-host with one docker compose up. Same API as Synap Cloud, so moving to a plan is a new base URL and an API key.</p></div>
-      <div class="btns" style="margin:0"><a class="btn" href="https://github.com/maximem-ai/maximem_synap_core">View on GitHub</a></div>
-    </div>
+    <p class="mut" style="margin-top:40px">Prefer to run it yourself? <a class="lnk" href="https://github.com/maximem-ai/maximem_synap_core">Synap Core</a> is open source under Apache 2.0, with the same API as Synap Cloud.</p>
 
   </div>
 </section>
@@ -695,23 +591,8 @@ print(context.formatted_context)</pre>
     <div class="head"><div><span class="kick">Maximem Vity · personal AI memory</span><h2>Different AI apps know you partially. Vity makes it whole.</h2><p class="mut">Tell one AI something once, and every AI you use knows it. Nothing is added to a chat unless you pick it.</p></div><a class="btn pri" href="https://www.maximem.ai/download-extension">Download extension, free</a></div>
     <div class="where"><span class="in">ChatGPT</span><span class="in">Claude</span><span class="in">Gemini</span><span class="in">Perplexity</span><span>Import from Grok</span><span>Gmail</span><span>Google Calendar</span><span>WhatsApp</span><span>Any MCP agent</span></div>
     
-    <div class="vsteps">
-      <div><b>Add your information</b><p class="mut">Share what is relevant, with your consent.</p></div>
-      <div><b>Import chat history</b><p class="mut">Months of past chats from ChatGPT, Claude, Gemini, Perplexity and Grok, plus what ChatGPT already saved about you.</p></div>
-      <div><b>Connect your tools</b><p class="mut">Link Gmail, Google Calendar and WhatsApp, or plug in your agents.</p></div>
-    </div>
     <h3 style="margin-bottom:20px">One memory, many apps</h3>
     <div class="apps" id="apps"></div>
-    <div class="feat">
-      <div><h3>In the Chrome extension</h3><dl>
-        <dt>Memory in the chat box</dt><dd>As you type, Vity finds memories that fit your prompt and shows them beside the input. Nothing is added unless you pick it.</dd>
-        <dt>Live capture</dt><dd>New conversations are saved to memory as you chat. One switch in settings turns it off.</dd>
-        <dt>Skills and bookmarks</dt><dd>Save prompt templates, and import Chrome and X bookmarks to read while the AI thinks.</dd></dl></div>
-      <div><h3>In the web dashboard</h3><dl>
-        <dt>Memories</dt><dd>See everything Vity remembers, then search, filter, add or delete. You decide what it holds.</dd>
-        <dt>Memory and knowledge graphs</dt><dd>A visual map of how your memories connect, and of the topics you actually know about.</dd>
-        <dt>Private by default</dt><dd>Encrypted vault. Maximem does not read your conversations or train on your data.</dd></dl></div>
-    </div>
   </div>
 </section>
 
@@ -750,9 +631,6 @@ print(context.formatted_context)</pre>
       <a class="post" href="https://www.maximem.ai/blog/agentic-context-management-paper"><small>Paper</small><b>Agentic Context Management</b><p>Agent memory is an architecture problem, not merely storage and retrieval.</p></a>
       <a class="post" href="https://www.maximem.ai/blog/synap-number-one-longmemeval"><small>Benchmark</small><b>How Synap reached #1 on LongMemEval</b><p>95.6% on all 500 questions, every answer and verdict published.</p></a>
       <a class="post" href="https://www.maximem.ai/blog/synap-core-the-synap-memory-engine-open-source-and-self-hosted"><small>Open source</small><b>Synap Core: the memory engine, self-hosted</b><p>Apache 2.0, same API as Synap Cloud, one docker compose up.</p></a>
-      <a class="post" href="https://www.maximem.ai/blog/per-user-oauth-ai-agents"><small>14 Dec 2026</small><b>Per-user OAuth for AI agents</b><p>Run every tool call as the right user, with the narrowest scope, and prove it afterwards.</p></a>
-      <a class="post" href="https://www.maximem.ai/blog/switch-embedding-model-agent-memory"><small>14 Dec 2026</small><b>Switching embedding models without downtime</b><p>Migrate a live agent memory store and serve queries mid-migration.</p></a>
-      <a class="post" href="https://www.maximem.ai/blog/llm-routing-ai-agents"><small>14 Dec 2026</small><b>LLM routing for AI agents</b><p>Send each request to the cheapest model that finishes it, built from your own traces.</p></a>
     </div>
   </div>
 </section>
@@ -764,9 +642,7 @@ print(context.formatted_context)</pre>
       <details open><summary>What does one credit buy?</summary><p>A fast-path retrieval costs one credit, hybrid two, accurate three. Reads served from context already in your process cost a fraction of one. Compaction is 2 to 8 credits per call; ingestion is 2 to 25 per document, by length.</p></details>
       <details><summary>What happens when I use my monthly credits?</summary><p>On Trial, requests stop until the cycle resets; there is no overage. On Starter, Pro and Scale, overage is billed per 1,000 credits at $1.00, $0.88 and $0.75.</p></details>
       <details><summary>Can I self-host Synap?</summary><p>Yes. Synap Core is open source under Apache 2.0 and speaks the same API as Synap Cloud. Supported on-premise or air-gapped deployments with an SLA are part of Enterprise.</p></details>
-      <details><summary>Which models does it work with?</summary><p>Synap is model-agnostic: OpenAI, Anthropic, Google, Mistral, Llama and any provider through the standard API. On Pro and above you can bring your own keys.</p></details>
       <details><summary>I am on Mem0, Zep, Letta or Supermemory. Can I move?</summary><p>Yes. The docs have a Migrate to Synap guide that maps and backfills your existing data.</p></details>
-      <details><summary>How is Vity different from ChatGPT's own memory?</summary><p>Each assistant's memory stops at its own edge. Vity sits across all of them, and reaches your agents through Vity MCP, OpenClaw and Hermes.</p></details>
     </div>
   </div>
 </section>
@@ -965,14 +841,7 @@ const ts=new Set(['Mastra','Vercel AI SDK','Vercel eve']);
 $('#grid').innerHTML=ints.map(n=>`<a href="https://docs.maximem.ai/integrations/overview">${n}<i>${ts.has(n)?'ts':'py'}</i></a>`).join('')+`<a href="https://docs.maximem.ai/sdk-reference/overview">REST, MCP, CLI<i>any</i></a>`;
 $('#logos').innerHTML='IIT Delhi,Loopdesk,Aiden,Warrant,TruCommerce,Praxel,IIT Roorkee,Uncypher,BITS Pilani,Mindloop,HandaUncle,Supatest,helllo,Unpaved'.split(',').map(n=>`<span>${n}</span>`).join('');
 
-/* ---------- v2: categories, filter, roi ---------- */
-const cats=[['Temporal reasoning',97.7,'130/133'],['Knowledge update',97.4,'76/78'],['Single-session preference',96.7,'29/30'],['Single-session assistant',96.4,'54/56'],['Single-session user',95.7,'67/70'],['Multi-session',91.7,'122/133']];
-$('#cats').innerHTML=cats.map(c=>`<div class="cat"><span>${c[0]}</span><div class="t"><i style="width:${(c[1]-80)/20*100}%"></i></div><span class="v">${c[1]}% · ${c[2]}</span></div>`).join('');
-$$('.cat .t').forEach(t=>t.style.setProperty('--h','78%'));
-let fOn=false;$('#runF').onclick=()=>{fOn=!fOn;const o=$$('#fout .m'),i=$$('#fin .m');
-  [0,2].forEach(k=>{o[k].classList.toggle('drop',fOn);i[k].classList.toggle('drop',fOn)});o[1].classList.toggle('keep',fOn);i[1].classList.toggle('keep',fOn);$('#runF').textContent=fOn?'Reset':'Run filter'};
-const roi=()=>{const v=+$('#spend').value;$('#spendV').textContent='$'+v.toLocaleString('en-US');$('#roiV').textContent='$'+Math.round(v*.2).toLocaleString('en-US')};
-$('#spend').oninput=roi;roi();
+
 
 /* ---------- cta graph ---------- */
 const g=$('#graph'),gx=g.getContext('2d');let gn=[],gt=0;
