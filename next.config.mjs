@@ -6,9 +6,12 @@ const nextConfig = {
       { protocol: "https", hostname: "i.scdn.co" }, // Spotify album art
     ],
   },
-  // Standalone HTML case study served at /maximem
+  // Standalone HTML case studies served at /maximem and /nometria
   async rewrites() {
-    return [{ source: "/maximem", destination: "/maximem/index.html" }];
+    return [
+      { source: "/maximem", destination: "/maximem/index.html" },
+      { source: "/nometria", destination: "/nometria/index.html" },
+    ];
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
