@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maximem: memory for AI agents</title>
-<meta name="claude:search" content="A landing page concept for Maximem, a memory and context layer for AI agents, with its Synap developer SDK and Vity personal memory extension. Visitors play with a pixel-art memory scene, watch a benchmark race, estimate monthly cost with a credits calculator and copy install commands. Dark charcoal page with an orange accent, in the style of a developer-tool homepage.">
+<meta name="claude:search" content="A landing page concept for Maximem, a memory and context layer for AI agents, with its Synap developer SDK and Vity personal memory extension. A launch offer bar sits at the top. Visitors play with a pixel-art memory scene, watch a benchmark race, estimate monthly cost with a credits calculator and copy install commands. Dark charcoal page with an orange accent, in the style of a developer-tool homepage.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600&family=Funnel+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -210,12 +210,18 @@ footer{background:var(--deep);border-top:1px solid var(--line);padding:56px 0 40
 
 /* v2 additions */
 .lay3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.lay3 .lay{margin:0!important;grid-template-columns:1fr;gap:10px;align-content:start}
-.ann{position:relative;z-index:6;background:var(--acc);color:#160a03;font-size:14px}
-.ann .w{display:flex;gap:10px 22px;align-items:center;min-height:40px;flex-wrap:wrap;padding-block:8px}
-.ann a{color:inherit;font-weight:500}
-.ann span{opacity:.75}
-header{top:56px}
-@media(max-width:700px){header{top:76px}.ann .hide2{display:none}}
+.sale{position:relative;z-index:6;display:flex;align-items:center;justify-content:center;gap:18px;height:60px;overflow:hidden;color:#f6ecd0;text-decoration:none;background:repeating-linear-gradient(90deg,#0d5c35 0 90px,#0a4a2a 90px 180px)}
+.sale .msg{display:flex;align-items:center;gap:12px;font:400 19px var(--bd);white-space:nowrap;color:#d8dcbc}
+.sale .msg b{font-weight:600;color:#f6ecd0}.sale .msg svg{width:22px;height:22px;flex:none}
+.sale .go{font-size:22px;transition:transform .2s}.sale:hover .go{transform:translateX(4px)}
+.orn{position:absolute;top:0;width:190px;height:60px;pointer-events:none}.orn.l{left:36px}.orn.r{right:36px;transform:scaleX(-1)}
+.orn g{transform-box:fill-box;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite alternate}.orn g:nth-child(even){animation-delay:-1.8s}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.orn g{animation:none}}
+header{top:76px}
+@media(max-width:1000px){.orn{display:none}}
+@media(max-width:700px){.sale{height:52px;gap:14px;background-size:auto}.sale .msg{font-size:14px;gap:7px}.sale .msg svg{width:17px;height:17px}.sale .go{display:none}header{top:60px}}
+@media(max-width:350px){.sale .msg svg{display:none}}
 .hero .copy{padding-top:160px}
 .kick{display:block;font:500 14px var(--bd);color:var(--acc2);margin-bottom:14px}
 .sym{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -339,7 +345,10 @@ th.me{color:var(--acc2)}
 </style>
 </head>
 <body>
-<div class="ann"><div class="w"><a href="https://www.maximem.ai/synap/knowledge">New: Synap Knowledge, memory and documents in one call →</a><span class="hide2">·</span><a class="hide2" href="https://www.maximem.ai/blog/synap-core-the-synap-memory-engine-open-source-and-self-hosted">Synap Core is open source</a><span class="hide2">·</span><a class="hide2" href="https://www.maximem.ai/blog/agentic-context-management-paper">Read the Agentic Context Management paper</a></div></div>
+<a class="sale" id="sale" href="#pricing" aria-label="Launch offer, Starter 60% off. See pricing.">
+<svg class="orn l" viewBox="0 0 190 60" aria-hidden="true"><g><path d="M20 0V10" stroke="#e9dfba"/><rect x="17" y="9" width="6" height="4" fill="#d9b65c"/><circle cx="20" cy="22" r="10" fill="#f8f0d4"/><path d="M20 16v12M14 22h12M15.8 17.8l8.4 8.4M24.2 17.8l-8.4 8.4" stroke="#e8a12c" stroke-width="1.8"/></g><g><path d="M66 0V20" stroke="#e9dfba"/><rect x="63" y="19" width="6" height="4" fill="#d9b65c"/><path d="M66 22c7 3 9 8 8 12-1 5-5 8-8 13-3-5-7-8-8-13-1-4 1-9 8-12Z" fill="#dc3b2a"/><path d="M58.500 32l3.700 3 3.800-3 3.800 3 3.700-3" fill="none" stroke="#f8f0d4" stroke-width="1.600"/></g><g><path d="M122 0V6" stroke="#e9dfba"/><rect x="119" y="5" width="6" height="4" fill="#d9b65c"/><path d="M122 8c7 3 9 7 8 11-1 4-5 7-8 12-3-5-7-8-8-12-1-4 1-8 8-11Z" fill="#dc3b2a"/><path d="M114.500 17l3.700 3 3.800-3 3.800 3 3.700-3" fill="none" stroke="#f8f0d4" stroke-width="1.600"/></g><g><path d="M172 0V16" stroke="#e9dfba"/><rect x="169" y="15" width="6" height="4" fill="#d9b65c"/><circle cx="172" cy="28" r="10" fill="#f8f0d4"/><path d="M172 22v12M166 28h12M167.800 23.800l8.400 8.400M176.200 23.800l-8.400 8.400" stroke="#e8a12c" stroke-width="1.800"/></g></svg><svg class="orn r" viewBox="0 0 190 60" aria-hidden="true"><g><path d="M20 0V10" stroke="#e9dfba"/><rect x="17" y="9" width="6" height="4" fill="#d9b65c"/><circle cx="20" cy="22" r="10" fill="#f8f0d4"/><path d="M20 16v12M14 22h12M15.8 17.8l8.4 8.4M24.2 17.8l-8.4 8.4" stroke="#e8a12c" stroke-width="1.8"/></g><g><path d="M66 0V20" stroke="#e9dfba"/><rect x="63" y="19" width="6" height="4" fill="#d9b65c"/><path d="M66 22c7 3 9 8 8 12-1 5-5 8-8 13-3-5-7-8-8-13-1-4 1-9 8-12Z" fill="#dc3b2a"/><path d="M58.500 32l3.700 3 3.800-3 3.800 3 3.700-3" fill="none" stroke="#f8f0d4" stroke-width="1.600"/></g><g><path d="M122 0V6" stroke="#e9dfba"/><rect x="119" y="5" width="6" height="4" fill="#d9b65c"/><path d="M122 8c7 3 9 7 8 11-1 4-5 7-8 12-3-5-7-8-8-12-1-4 1-8 8-11Z" fill="#dc3b2a"/><path d="M114.500 17l3.700 3 3.800-3 3.800 3 3.700-3" fill="none" stroke="#f8f0d4" stroke-width="1.600"/></g><g><path d="M172 0V16" stroke="#e9dfba"/><rect x="169" y="15" width="6" height="4" fill="#d9b65c"/><circle cx="172" cy="28" r="10" fill="#f8f0d4"/><path d="M172 22v12M166 28h12M167.800 23.800l8.400 8.400M176.200 23.800l-8.400 8.400" stroke="#e8a12c" stroke-width="1.800"/></g></svg>
+<span class="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v4H3zM5 12h14v9H5zM12 8v13M12 8C9 8 7 7 7 5s3-3 5 3c2-6 5-5 5-3s-2 3-5 3Z"/></svg><span><b>Launch offer</b> · Starter 60% off</span></span>
+<span class="go" aria-hidden="true">→</span></a>
 
 <header>
   <div class="w">
