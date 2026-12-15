@@ -10,6 +10,7 @@ const nextConfig = {
   async rewrites() {
     return [
       { source: "/maximem", destination: "/maximem/index.html" },
+      { source: "/vobiz", destination: "/vobiz/index.html" },
       { source: "/nometria", destination: "/nometria/index.html" },
       { source: "/isomorph", destination: "/isomorph/index.html" },
       { source: "/rumik", destination: "/rumik/index.html" },

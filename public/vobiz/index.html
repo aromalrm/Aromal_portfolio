@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vobiz | Christmas is one call away</title>
+<meta name="description" content="A small Christmas village on one phone line. Call the houses, dial a carol, open the windows and send someone a Christmas call.">
+<meta name="theme-color" content="#8f2200">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -6 42 42'%3E%3Cpath d='M41.900 0C25 1 13 13 12 29.900H27.400C28 22 34 16 41.900 15.400Z' fill='%23E83C00'/%3E%3Cpath d='M0 0C8 .5 14 6 14.900 15.200H0Z' fill='%23E86A00'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<script>
+// show the ringing-phone opening once per tab, never for shared calls, deep links or reduced motion
+try { if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('vobiz-intro')) document.documentElement.classList.add('intro'); } catch {}
+</script>
+<style>
+:root{
+  --ink:#100703; --soft:#6a544a; --snow:#fffdfb; --drift:#fbefe8; --line:#ecd5c8;
+  --ember:#e83c00; --deep:#b32c00; --coal:#8f2200; --night:#2b0d05; --pine:#12372a; --gold:#ffc53d;
+  --display:"Instrument Sans",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--snow);color:var(--ink);font:400 17px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,p{margin:0}
+h1,h2{font-family:var(--display);font-weight:500;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(40px,5.200vw,68px);line-height:1.06}
+h2{font-size:clamp(32px,3.600vw,48px)}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+button,input,textarea{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+canvas{display:block;image-rendering:pixelated}
+.wrap{width:min(1248px,100% - 48px);margin-inline:auto}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:12px 16px;z-index:20}
+.skip:focus{left:12px;top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;background:var(--deep);color:#fff;font-weight:500;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--coal)}
+.btn.white{background:#fff;color:var(--deep)}
+.btn.white:hover{background:var(--drift)}
+.btn:disabled{opacity:.55;cursor:default}
+.link{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;font-weight:500;min-height:32px}
+.lead{color:var(--soft);font-size:19px;margin-top:14px;max-width:58ch}
+
+/* hero */
+.hero{position:relative;color:#fff;background:var(--deep);min-height:max(860px,100svh);padding-bottom:330px}
+#village{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.hero .wrap{position:relative;pointer-events:none}
+.hero .wrap>*{pointer-events:auto}
+.bar{display:flex;align-items:center;justify-content:space-between;padding-top:24px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand svg{display:block}
+.bar nav{display:flex;align-items:center;gap:30px;font-weight:500;font-size:16px}
+.call{margin-top:54px;max-width:860px}
+.call .sub{font-size:20px;line-height:1.4;font-weight:500;max-width:56ch;margin-top:18px}
+.dialer{margin-top:26px;width:min(660px,100%)}
+.tabs{display:flex}
+.tabs button{padding:12px 13px;font-weight:500;font-size:16px;border:1px solid transparent;border-bottom:0;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--night);border-color:#e9a182}
+.tabs button.lit::after{content:"";display:inline-block;width:8px;height:8px;background:var(--gold);margin-left:7px;vertical-align:1px}
+.row{display:flex;align-items:center;justify-content:space-between;background:var(--night);border:1px solid #e9a182;min-height:58px}
+.row code{font:500 17px var(--mono);padding-left:16px;white-space:nowrap}
+.row button{align-self:stretch;margin:8px 0;padding:0 24px;border-left:1px solid #e9a182;font-weight:600;min-width:122px;display:flex;align-items:center;justify-content:center;gap:9px}
+.row button:hover{text-decoration:underline;text-underline-offset:4px}
+.under{display:flex;align-items:center;white-space:nowrap;justify-content:space-between;gap:16px;margin-top:10px;font-weight:500;font-size:16px}
+.say{position:absolute;background:#fff;color:var(--ink);font-weight:500;font-size:16px;line-height:1.3;padding:9px 13px;width:max-content;max-width:230px;transform:translate(-50%,-100%);pointer-events:none;opacity:0;visibility:hidden}
+.say.on{opacity:1;visibility:visible}
+.say::after{content:"";position:absolute;left:calc(50% - 4px);bottom:-8px;width:8px;height:8px;background:#fff}
+
+/* carol */
+section.pad{padding:104px 0}
+.panel{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);margin-top:36px}
+.pad-side{background:var(--drift);padding:28px 32px 32px}
+.songs{display:flex;flex-wrap:wrap;gap:4px 22px;font-weight:500}
+.songs button{padding:6px 0;color:var(--soft);border-bottom:2px solid transparent}
+.songs button[aria-pressed=true]{color:var(--deep);border-color:var(--deep)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0}
+.keys button{height:62px;background:#fff;font:500 24px var(--display);border-bottom:4px solid var(--line);touch-action:manipulation;user-select:none}
+.keys button:hover{background:#fff6f0}
+.keys button.next{background:var(--gold);border-color:#d99a12}
+.keys button.down{background:var(--ember);border-color:var(--coal);color:#fff;transform:translateY(2px)}
+.play{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.stage{position:relative;background:var(--night);min-height:400px;display:flex;flex-direction:column}
+#choir{width:100%;flex:1;min-height:0;height:0}
+.stage p{background:var(--coal);color:#fff;padding:14px 20px;font-weight:500;display:flex;justify-content:space-between;gap:16px}
+
+/* calendar */
+.cal{background:var(--drift)}
+.house{margin-top:36px}
+#roof{width:100%;height:120px}
+.wall{background:#6b1c05;padding:26px 30px 34px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.door{position:relative;height:184px;text-align:left;background:#ffe9b8;color:var(--ink);perspective:900px;overflow:hidden;border:5px solid #fff3e6;box-shadow:0 7px 0 #fffdfb}
+.door .in{position:absolute;inset:0;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;visibility:hidden}
+.door .in b{font:500 34px/1 var(--display);letter-spacing:-.03em;color:var(--deep)}
+.door .in span{font-size:16px;line-height:1.35}
+.leaf{position:absolute;inset:0;transform-origin:left;transition:transform .7s cubic-bezier(.6,0,.2,1),visibility 0s .7s;display:flex;align-items:flex-end;justify-content:space-between;padding:12px 16px;color:#fff;font:500 40px/1 var(--display);letter-spacing:-.03em}
+.leaf canvas{position:absolute;left:50%;top:50%;width:88px;height:88px;transform:translate(-50%,-50%)}
+.door:nth-child(3n+1) .leaf{background:var(--ember)}
+.door:nth-child(3n+2) .leaf{background:var(--pine)}
+.door:nth-child(3n) .leaf{background:#a32800}
+.door:hover .leaf{transform:rotateY(-14deg)}
+.door.open .leaf{transform:rotateY(-100deg);visibility:hidden}
+.door.open .in{visibility:visible}
+.calfoot{display:flex;justify-content:space-between;gap:16px;margin-top:20px;font-weight:500}
+
+/* send */
+.send{background:var(--deep);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center}
+.send .lead{color:#ffe9dd}
+form{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+label{font-weight:500;display:grid;gap:7px}
+label.full,.acts{grid-column:1/-1}
+input,textarea{background:#fff;color:var(--ink);border:0;padding:13px 14px;width:100%;resize:none}
+.acts{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.note{grid-column:1/-1;min-height:26px;font-weight:500}
+.handset{justify-self:center;width:min(330px,100%);background:var(--night);border:8px solid #190702;color:#fff;padding:34px 24px 26px;text-align:center;min-height:450px;display:flex;flex-direction:column;align-items:center}
+.handset .from{font:500 31px/1.15 var(--display);letter-spacing:-.02em;overflow-wrap:anywhere}
+.handset .state{color:#ffc9ae;margin-top:8px}
+.handset canvas{width:198px;height:198px;margin:6px 0}
+.handset .words{flex:1;font-size:18px;line-height:1.45;overflow-wrap:anywhere;width:100%}
+.ans{display:flex;gap:12px;width:100%;margin-top:20px}
+.ans button{flex:1;min-height:52px;font-weight:600;color:#fff}
+.yes{background:#1d7a50}.yes:hover{background:#166340}
+.no{background:#c42a00}.no:hover{background:#a32300}
+dialog{border:0;padding:0;background:none;max-width:calc(100vw - 32px);margin:auto}
+dialog::backdrop{background:rgba(43,13,5,.88)}
+dialog .handset{width:330px;max-width:100%}
+
+/* closing */
+.end{position:relative;background:var(--night);color:#fff;min-height:660px;padding-top:96px;overflow:hidden}
+#night{position:absolute;inset:0;width:100%;height:100%}
+.end .wrap{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:40px;flex-wrap:wrap}
+.end .lead{color:#ffdcc8}
+.end .right{display:flex;gap:26px;align-items:center;padding-top:8px}
+.foot{background:var(--deep);color:#fff;font:500 15px var(--mono)}
+.foot .wrap{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding:10px 0}
+.concept{flex-basis:100%;font:400 14px/1.45 var(--body)}
+.foot nav{display:flex;gap:20px;flex-wrap:wrap}
+
+/* opening */
+#intro{display:none;position:absolute;z-index:3;left:0;right:0;top:calc(40svh + 112px);text-align:center;font-size:20px;font-weight:500}
+#intro .btn{margin-top:20px;min-width:168px;font-size:18px;min-height:54px}
+.hero .wrap{transition:opacity .9s}
+.intro .hero,.drawing .hero{background:#1a0703}
+.intro #intro{display:block}
+.intro .hero .wrap,.drawing .hero .wrap{opacity:0;visibility:hidden}
+
+/* phone cord: sits over section backgrounds, under their content */
+main{position:relative}
+main .wrap{position:relative;z-index:2}
+.say{z-index:2}
+#cord,#plug{position:absolute;left:0;top:0;z-index:1;pointer-events:none}
+#plug{visibility:hidden}
+.stage canvas,.wall,.handset>*{transition:filter .5s steps(4),opacity .5s steps(4)}
+.stage.off canvas{filter:brightness(.28) saturate(.6)}
+.wall.off{filter:brightness(.6) saturate(.8)}
+.handset.off>*{opacity:.3}
+
+@media(max-width:900px){
+  .panel,.two{grid-template-columns:minmax(0,1fr)}
+  .stage{min-height:340px}
+  .wall{grid-template-columns:repeat(3,1fr);gap:16px;padding:20px 18px 28px}
+  .two{gap:48px}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .wrap{width:calc(100% - 40px)}
+  .bar nav a:not(.btn){display:none}
+  .bar nav{gap:18px}
+  .bar nav .btn{min-height:44px;padding:0 16px}
+  .hero{min-height:0;padding-bottom:290px}
+  .call{margin-top:40px}.call .sub{font-size:18px}
+  .tabs button{flex:1;padding:12px 6px}
+  .row code{font-size:15px;padding-left:12px}.row button{min-width:98px;padding:0 12px}
+  section.pad{padding:72px 0}
+  .pad-side{padding:22px 18px 24px}
+  .wall{grid-template-columns:repeat(2,1fr);gap:16px 12px;padding:18px 12px 24px}
+  .door{height:204px}.door .in{padding:12px}.door .in b{font-size:24px}.leaf{padding:10px 12px;font-size:32px}.leaf canvas{width:77px;height:77px;top:42%}.door .in span{font-size:15px;line-height:1.3}
+  .end{min-height:640px;padding-top:72px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.leaf{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#carol">Skip to the carols</a>
+
+<main>
+<canvas id="cord" aria-hidden="true"></canvas><canvas id="plug" aria-hidden="true"></canvas>
+<section class="hero" id="top">
+  <canvas id="village" aria-hidden="true"></canvas>
+  <div id="intro"><p>The village is calling</p><button class="btn white" id="pickup">Answer</button></div>
+  <p class="say" id="say" aria-hidden="true"></p>
+  <div class="wrap">
+    <header class="bar">
+      <a class="brand" href="https://www.vobiz.ai/" aria-label="Vobiz home">
+        <svg width="50" height="36" viewBox="0 0 41.914 29.915" aria-hidden="true"><path d="M41.9135 1.17449C41.9135.513 41.377-.026 40.716.001 37.193.142 33.720.904 30.457 2.256 26.824 3.760 23.524 5.966 20.744 8.746 17.964 11.526 15.759 14.826 14.254 18.458 12.903 21.721 12.140 25.195 11.999 28.717 11.973 29.378 12.511 29.915 13.173 29.915H26.207C26.869 29.915 27.400 29.378 27.454 28.719 27.578 27.223 27.933 25.753 28.509 24.363 29.238 22.602 30.307 21.003 31.654 19.656 33.002 18.309 34.601 17.240 36.361 16.511 37.752 15.935 39.222 15.579 40.717 15.456 41.377 15.401 41.914 14.870 41.914 14.209Z" fill="#fff"/><path d="M0 1.174C0 .513.537-.028 1.196.026 2.752.153 4.282.528 5.728 1.139 7.545 1.907 9.195 3.031 10.585 4.449 11.975 5.867 13.077 7.550 13.830 9.402 14.432 10.885 14.800 12.453 14.923 14.049 14.974 14.708 14.433 15.245 13.772 15.245H1.198C.536 15.245 0 14.709 0 14.048Z" fill="#ffc53d"/></svg>
+        <svg width="82" height="27" viewBox="0 0 60.179 19.760" fill="#fff" aria-hidden="true"><path d="M48.503 19.760V16.893L55.896 7.928H48.503V5.090H60.179V7.872L52.540 16.893H60.179V19.760Z"/><path d="M43.712 5.090H47.305V19.760H43.712Z"/><path d="M44.119 3.156C44.407 3.447 44.870 3.593 45.508 3.593 46.131 3.593 46.586 3.447 46.874 3.156 47.161 2.864 47.305 2.492 47.305 2.039V1.554C47.305 1.100 47.161.728 46.874.437 46.586.146 46.131 0 45.508 0 44.870 0 44.407.146 44.119.437 43.848.728 43.712 1.100 43.712 1.554V2.039C43.712 2.492 43.848 2.864 44.119 3.156Z"/><path fill-rule="evenodd" d="M28.746 0H32.331V7.741C32.592 6.929 33.199 6.289 33.927 5.820 34.656 5.333 35.505 5.089 36.476 5.089 38.343 5.089 39.763 5.730 40.733 7.011 41.723 8.273 42.218 9.921 42.218 12.284 42.218 14.666 41.723 16.557 40.733 17.838 39.763 19.118 38.343 19.759 36.476 19.759 35.505 19.759 34.656 19.515 33.927 19.028 33.218 18.541 32.723 17.892 32.443 17.080H32.331V19.759H28.746ZM35.328 16.891C36.261 16.891 37.018 16.593 37.597 15.998 38.175 15.402 38.465 14.305 38.465 13.294V11.259C38.465 10.249 38.175 9.446 37.597 8.851 37.018 8.237 36.261 7.931 35.328 7.931 34.469 7.931 33.750 8.138 33.171 8.553 32.611 8.968 32.331 9.518 32.331 10.204V14.591C32.331 15.330 32.611 15.898 33.171 16.295 33.750 16.692 34.469 16.891 35.328 16.891Z"/><path fill-rule="evenodd" d="M20.495 19.760C19.458 19.760 18.523 19.589 17.689 19.249 16.875 18.909 16.171 18.416 15.578 17.771 15.004 17.127 14.560 16.356 14.245 15.461 13.930 14.547 13.773 13.526 13.773 12.398 13.773 11.270 13.930 10.258 14.245 9.362 14.560 8.466 15.004 7.705 15.578 7.078 16.171 6.433 16.875 5.941 17.689 5.600 18.523 5.260 19.458 5.090 20.495 5.090 21.532 5.090 22.467 5.260 23.301 5.600 24.134 5.941 24.838 6.433 25.412 7.078 26.004 7.705 26.458 8.466 26.773 9.362 27.088 10.258 27.245 11.270 27.245 12.398 27.245 13.526 27.088 14.547 26.773 15.461 26.458 16.356 26.004 17.127 25.412 17.771 24.838 18.416 24.134 18.909 23.301 19.249 22.467 19.589 21.532 19.760 20.495 19.760ZM20.495 16.992C21.439 16.992 22.180 16.715 22.717 16.159 23.254 15.604 23.523 14.789 23.523 13.714V11.108C23.523 10.052 23.254 9.246 22.717 8.690 22.180 8.135 21.439 7.857 20.495 7.857 19.569 7.857 18.838 8.135 18.301 8.690 17.764 9.246 17.495 10.052 17.495 11.108V13.714C17.495 14.789 17.764 15.604 18.301 16.159 18.838 16.715 19.569 16.992 20.495 16.992Z"/><path d="M4.887 19.760 0 5.090H3.539L5.589 11.413 7.022 16.640H7.218L8.650 11.413 10.645 5.090H14.071L9.156 19.760Z"/></svg>
+      </a>
+      <nav aria-label="Main">
+        <a href="#carol">Carols</a><a href="#calendar">Calendar</a>
+        <button class="link" id="sound" aria-pressed="true">Sound on</button>
+        <a class="btn white" href="#send">Send a call</a>
+      </nav>
+    </header>
+    <div class="call">
+      <h1>Christmas is one call away</h1>
+      <p class="sub">Pick a house and ring it. Every house that answers switches on its own string of lights, until the whole village is glowing.</p>
+      <div class="dialer">
+        <div class="tabs" role="tablist" aria-label="Houses to call" id="houses"></div>
+        <div class="row" role="tabpanel" aria-labelledby="h0" id="line"><code id="num"></code><button id="ring">Call</button></div>
+        <div class="under"><span id="count" role="status"></span><button class="link" id="all">Call everyone</button></div>
+        <p class="sr" id="heard" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pad" id="carol">
+  <div class="wrap">
+    <h2>Dial a carol</h2>
+    <p class="lead">Each key on the phone belongs to one singer. Follow the gold key, or just press things.</p>
+    <div class="panel">
+      <div class="pad-side">
+        <div class="songs" id="songs" role="group" aria-label="Choose a carol"></div>
+        <div class="keys" id="keys"></div>
+        <div class="play"><button class="btn" id="auto">Play it for me</button><button class="link" id="again">Start over</button></div>
+      </div>
+      <div class="stage">
+        <canvas id="choir" aria-hidden="true"></canvas>
+        <p><span id="cue" role="status"></span><span id="step"></span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pad cal" id="calendar">
+  <div class="wrap">
+    <h2>Someone is home behind every window</h2>
+    <p class="lead">Twelve windows, twelve small things about the phone line this village runs on. Open them in any order.</p>
+    <div class="house">
+      <canvas id="roof" aria-hidden="true"></canvas>
+      <div class="wall" id="wall"></div>
+    </div>
+    <div class="calfoot"><span id="opened" role="status"></span><button class="link" id="shut">Close all windows</button></div>
+  </div>
+</section>
+
+<section class="pad send" id="send">
+  <div class="wrap two">
+    <div>
+      <h2>Send someone a Christmas call</h2>
+      <p class="lead">Write a few words. They get a link that opens as an incoming call, and a voice reads your message out when they answer.</p>
+      <form id="form">
+        <label>Their name<input id="to" maxlength="30" autocomplete="off" placeholder="Meera" required></label>
+        <label>Your name<input id="by" maxlength="30" autocomplete="off" placeholder="Arjun" required></label>
+        <label class="full">What you want to say<textarea id="msg" rows="4" maxlength="220" required>Merry Christmas! Put the laptop away and save me some plum cake.</textarea></label>
+        <div class="acts"><button class="btn white">Copy the call link</button><button class="link" type="button" id="hear">Hear it first</button></div>
+        <p class="note" id="note" role="status"></p>
+      </form>
+    </div>
+    <div class="handset" id="preview">
+      <p class="from"></p><p class="state">is calling</p>
+      <canvas width="33" height="33" aria-hidden="true"></canvas>
+      <p class="words"></p>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <canvas id="night" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div><h2>Merry Christmas from Vobiz</h2><p class="lead" id="days"></p></div>
+    <div class="right"><button class="btn white" id="relight">Light the village again</button><a href="https://www.vobiz.ai/">Visit vobiz.ai</a></div>
+  </div>
+</section>
+</main>
+<footer class="foot"><div class="wrap">
+  <nav aria-label="Footer"><a href="https://www.vobiz.ai/docs/introduction">Docs</a><a href="https://www.linkedin.com/company/vobizai/">LinkedIn</a><a href="https://x.com/vobiz_ai">X</a></nav>
+  <span id="clock"></span>
+  <p class="concept">A Christmas concept by Aromal, not Vobiz’s official site. Facts taken from vobiz.ai on 15 Dec 2026.</p>
+</div></footer>
+
+<dialog id="incoming" aria-label="Incoming Christmas call">
+  <div class="handset"><p class="from"></p><p class="state"></p><canvas width="33" height="33" aria-hidden="true"></canvas><p class="words" aria-live="polite"></p>
+  <div class="ans"><button class="no" id="decline">Decline</button><button class="yes" id="answer">Answer</button></div></div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+/* ---------- sound ---------- */
+let soundOn = true, ac = null;
+function audio(){
+  if (!soundOn) return null;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch { return null; }
+}
+function tone(freq, at, len, vol, type = 'sine'){
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at;
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + len + .02);
+}
+const bell = (f, at = 0) => { tone(f, at, 1.3, .16); tone(f * 2.01, at, .8, .05); tone(f * 3.98, at, .35, .025); };
+const ringTone = () => { for (let i = 0; i < 7; i++) { tone(1180, i * .05, .06, .05, 'triangle'); tone(1480, i * .05 + .025, .06, .05, 'triangle'); } };
+$('#sound').onclick = e => {
+  soundOn = !soundOn; e.target.textContent = soundOn ? 'Sound on' : 'Sound off'; e.target.setAttribute('aria-pressed', soundOn);
+  if (soundOn) bell(784); else if (window.speechSynthesis) speechSynthesis.cancel();
+};
+
+/* ---------- pixel kit ---------- */
+const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v + .5) / 16);
+const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
+const DUSK = ['#8f2200','#a92800','#c43100','#e83c00','#f26a32','#fb9c68','#ffcba6','#ffeedd'].map(hex);
+const DARK = ['#1a0703','#260b04','#371006','#511806','#742407','#9c350c','#c4521f','#ea8a55'].map(hex);
+const layer = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+function sprite(g, rows, x, y, pal, flip){
+  x = Math.round(x); y = Math.round(y);
+  rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = pal[r[i]]; if (c) { g.fillStyle = c; g.fillRect(x + (flip ? r.length - 1 - i : i), y + j, 1, 1); } } });
+}
+const px = (g, c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w, h); };
+
+const disc = (g, c, cx, cy, r) => { for (let y = -r; y <= r; y++) { const q = Math.sqrt(r * r + r * .6 - y * y) | 0; px(g, c, cx - q, cy + y, q * 2 + 1, 1); } };
+/* sky: banded, ordered-dither, brightest around (sunX) on the horizon. night 0..1 blends the palettes */
+function paintSky(g, w, hor, night, sunX, total){
+  const img = g.createImageData(w, total), d = img.data, r = rng(7), P = DUSK.map((c, i) => c.map((v, k) => v + (DARK[i][k] - v) * night));
+  const clouds = Array.from({ length: Math.round(w / 9) }, () => { const y = hor * (.3 + r() * .55); return [(sunX + (r() - .42) * w * .8) | 0, y | 0, 8 + r() * 26 | 0]; });
+  for (let y = 0; y < total; y++) for (let x = 0; x < w; x++) {
+    const b = BAYER[(y & 3) * 4 + (x & 3)], v = y / hor;
+    const dx = (x - sunX) / (w * .42), dy = (y - hor) / (hor * .62);
+    const glow = Math.exp(-(dx * dx + dy * dy) * 2.1);
+    const t = clamp(v * v * 3.1 + glow * 3.6, 0, 6.99);
+    const c = P[Math.min(7, (t | 0) + (t % 1 > b ? 1 : 0))], i = (y * w + x) * 4;
+    d[i] = c[0]; d[i+1] = c[1]; d[i+2] = c[2]; d[i+3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  g.globalAlpha = .55 * (1 - night * .8);
+  for (const [x, y, l] of clouds) { px(g, '#ffd9bd', x, y, l); px(g, '#ffb48a', x + 4, y + 1, l * .7 | 0); }
+  g.globalAlpha = 1;
+  if (night > .4) { g.globalAlpha = (night - .4) / .6; for (let i = 0; i < w / 4; i++) px(g, i % 5 ? '#d98a62' : '#fff1e0', r() * w, r() * hor * .75); g.globalAlpha = 1; }
+}
+function hills(g, w, base, amp, col, cap, seed){
+  const r = rng(seed), a = r() * 9, b = r() * 9;
+  for (let x = 0; x < w; x++) {
+    const h = amp * (.55 + .3 * Math.sin(x / 31 + a) + .22 * Math.sin(x / 13 + b) + .06 * Math.sin(x / 3)) | 0;
+    px(g, col, x, base - h, 1, h + 3); if (cap && h > amp * .55) px(g, cap, x, base - h, 1, 1 + (h - amp * .55) * .35);
+  }
+}
+function pine(g, cx, base, h, snow = '#fff6ee', dark = '#12372a', light = '#1f5640'){
+  px(g, '#2b0d05', cx - 1, base - 3, 2, 3);
+  const tiers = Math.max(3, Math.round(h / 9));
+  for (let y = 0; y < h - 3; y++) {
+    const p = y / (h - 3), tier = (p * tiers) % 1;
+    const half = Math.max(0, Math.round((p * .34 + .02) * h * (.62 + tier * .38)));
+    px(g, dark, cx - half, base - h + y, half * 2 + 1, 1);
+    px(g, light, cx - half, base - h + y, Math.max(1, half * .55 | 0), 1);
+    if (tier < .32 && p > .04) px(g, snow, cx - half, base - h + y, Math.max(1, half * (.95 - tier) | 0), 1);
+  }
+}
+function ground(g, w, top, total, night, seed){
+  const r = rng(seed), a = r() * 9;
+  for (let x = 0; x < w; x++) {
+    const s = top + Math.round(1.6 * Math.sin(x / 24 + a) + Math.sin(x / 9));
+    for (let y = s; y < total; y++) {
+      const b = BAYER[(y & 3) * 4 + (x & 3)], k = (y - s) / (total - s);
+      const shade = .5 + .22 * Math.sin(x / 17 + y / 5) - k * 1.3;
+      px(g, night > b && k < .82 - b * .3 ? (shade > b ? '#e2a485' : '#f0bda0') : (shade > b ? '#ffeadd' : '#fffdfb'), x, y);
+    }
+    px(g, night > .5 ? '#ffdfca' : '#fffdfb', x, s);
+  }
+}
+const WALLS = [['#7a2106','#5d1703'],['#4a1506','#360e03'],['#9c3009','#7a2306'],['#12372a','#0c281e'],['#6b1c05','#4f1403'],['#3a1006','#2a0b03']];
+function house(g, x, base, k, lit, t){
+  const [wall, side] = WALLS[k % 6], w = [26,30,28,24,30,26][k % 6], h = [13,12,15,14,12,15][k % 6], l = x - (w >> 1), top = base - h, rh = [10,8,11,12,8,10][k % 6];
+  px(g, '#b0451a', l + w - 8, top - rh, 4, 8); px(g, '#fffdfb', l + w - 9, top - rh - 1, 6, 2);
+  for (let i = 0; i < rh; i++) { const half = (w / 2 + 2) * (i + 1) / rh | 0; px(g, i > rh - 3 ? '#ffd9c2' : '#fffdfb', x - half, top - rh + i, half * 2, 1); px(g, '#ffd9c2', x + half * .35, top - rh + i, half * .65 | 0, 1); }
+  px(g, wall, l, top, w, h); px(g, side, l + w - 4, top, 4, h);
+  for (let i = l - 2; i < l + w + 2; i += 3) px(g, '#fffdfb', i, top, 2, 1 + (i * 7 % 3 + 3) % 3);
+  const on = lit ? '#ffc53d' : '#2b0d05', hi = lit ? '#fff0b8' : '#48190a';
+  px(g, '#fff3e6', x - 3, top + h - 9, 6, 9); px(g, k % 3 === 0 ? '#12372a' : '#e83c00', x - 2, top + h - 8, 4, 8); px(g, '#ffc53d', x + 1, top + h - 4);
+  for (const wx of [l + 3, l + w - 8]) { px(g, '#fff3e6', wx - 1, top + 3, 6, 6); px(g, on, wx, top + 4, 4, 4); px(g, hi, wx, top + 4, 2, 2); }
+  if (lit) { g.globalAlpha = .5; px(g, '#ffc53d', x - 3, base, 6, 2); g.globalAlpha = 1; if (t !== undefined) for (let i = 0; i < 4; i++) { const p = (t / 2600 + i / 4) % 1; g.globalAlpha = .6 * (1 - p); px(g, '#fff3e6', l + w - 7 + Math.sin(p * 6 + i) * 2 + p * 4, top - rh - 2 - p * 14, 2, 2); } g.globalAlpha = 1; }
+}
+const DEER = ['.....#.#','.....###','......##','######..','.#####..','.#...#..','#....#..'];
+const DEER2 = ['.....#.#','.....###','......##','######..','.#####..','..#.#...','..#.#...'];
+const SLEIGH = ['..GG...WW...','.GGGG..WRR..','.GGGG.RRRR..','OOOOOOOOOO.O','.OOOOOOOOO.O','.OOOOOOOO..O','..S....S..S.','SSSSSSSSSS..'];
+function santa(g, x, y, t){
+  sprite(g, SLEIGH, x, y, { G:'#1d7a50', W:'#fff', R:'#ffc53d', O:'#fff3e6', S:'#ffc53d' });
+  for (let i = 0; i < 4; i++) sprite(g, (t / 130 + i | 0) % 2 ? DEER : DEER2, x + 16 + i * 11, y - 1 - i + Math.round(Math.sin(t / 220 + i)), { '#': '#fff3e6' });
+  px(g, '#ffc53d', x + 11, y + 2, 38, 1);
+  for (let i = 0; i < 16; i++) px(g, i % 3 ? '#ffc53d' : '#fff', x - 3 - i * 3 - (t / 60 | 0) % 3, y + 4 + Math.sin(i * 1.7 + t / 160) * 3);
+}
+const BULB = ['#ffc53d', '#ffffff', '#5fd39a', '#ff8a5c'];
+
+/* Scene base class: sizes the backing store in art pixels, animates only while visible */
+function scene(cv, size, build, draw){
+  const g = cv.getContext('2d'), s = { cv, g, w: 0, h: 0, p: 4 };
+  let seen = false, raf = 0, last = 0;
+  s.fit = () => { const r = cv.getBoundingClientRect(); if (!r.width) return; s.p = size(); s.w = Math.ceil(r.width / s.p); s.h = Math.ceil(r.height / s.p); cv.width = s.w; cv.height = s.h; build(s); s.paint(); };
+  s.paint = (t = performance.now()) => { if (s.w) draw(s, g, t); };
+  const loop = t => { raf = 0; if (!seen) return; if (t - last > 48) { last = t; s.paint(t); } raf = requestAnimationFrame(loop); };
+  new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen && !raf) raf = requestAnimationFrame(loop); }).observe(cv);
+  new ResizeObserver(s.fit).observe(cv);
+  return s;
+}
+const flakes = Array.from({ length: 150 }, (_, i) => { const r = rng(i * 99 + 5); return [r(), r(), .4 + r() * .8, r() * 9]; });
+function snowfall(g, w, h, t, n, calmX = 0, calmY = 0){
+  if (still) t = 0;
+  for (let i = 0; i < n; i++) { const [x, y, v, a] = flakes[i], fx = ((x * w + Math.sin(t / 1400 + a) * 5 + t / 260 * v) % w + w) % w, fy = (y * h + t / 70 * v) % h, calm = fx < calmX && fy < calmY, z = v > 1.05 && !calm ? 2 : 1; g.globalAlpha = calm ? .28 : 1; px(g, '#fffdfb', fx, fy, z, z); } g.globalAlpha = 1;
+}
+
+/* ---------- village ---------- */
+const PEOPLE = [
+  ['Grandma', '+91 80 XXXX 2140', 'Merry Christmas! Have you eaten?'],
+  ['Bakery', '+91 22 XXXX 0712', 'The plum cake just came out of the oven.'],
+  ['Workshop', '1800 XXX 0142', 'All toys packed. Santa is warming up the sleigh.'],
+  ['Choir', '+91 44 XXXX 0831', 'We start at seven. Bring a scarf.'],
+  ['Neighbours', '+91 33 XXXX 1609', 'Come over, we made far too much food.'],
+  ['Night shift', '+91 40 XXXX 2412', 'All quiet here. Go and be with your family.']];
+let n = 6, picked = 0, lit = [], acts = [], calls = [], night = 0, sleighAt = 0, sayTimer = 0;
+const V = { poles: [], xs: [] };
+const village = scene($('#village'), () => innerWidth < 641 ? 3 : 4, s => {
+  const count = innerWidth < 641 ? 3 : innerWidth < 1000 ? 4 : 6;
+  if (count !== n || !lit.length) { n = count; lit = Array(n).fill(false); acts = []; calls = []; picked = 0; night = 0; sleighAt = 0; tabs(); }
+  V.ground = s.h - (s.p === 3 ? 34 : 38); V.hor = V.ground - 16;
+  V.treeH = s.p === 3 ? 62 : 92; V.treeX = Math.round(s.w * (s.p === 3 ? .86 : .885));
+  const end = V.treeX - V.treeH * .3, gap = end / n;
+  V.xs = Array.from({ length: n }, (_, i) => Math.round(gap * (i + .5)));
+  V.poles = Array.from({ length: n + 1 }, (_, i) => i === n ? [V.treeX, V.ground - V.treeH + 14] : [Math.max(1, Math.round(gap * i)), V.ground - 37]);
+  V.back = null; baseV(s);
+}, drawVillage);
+function baseV(s){
+  const c = layer(s.w, s.h), g = c.getContext('2d'), w = s.w;
+  paintSky(g, w, V.hor, night, w * .74, s.h);
+  hills(g, w, V.hor + 4, 24, night > .5 ? '#4a1506' : '#f08a5b', night > .5 ? '#b0654a' : '#fff0e4', 3);
+  hills(g, w, V.hor + 6, 13, night > .5 ? '#300d04' : '#d9541f', null, 11);
+  const r = rng(21);
+  for (let x = 0; x < w; x += 5 + r() * 9) pine(g, x | 0, V.hor + 8, 9 + r() * 11 | 0, night > .5 ? '#c9785a' : '#ffe3d0', night > .5 ? '#0c281e' : '#1b4a38', '#12372a');
+  ground(g, w, V.hor + 6, s.h, night, 5);
+  V.xs.forEach((x, i) => { if (i) pine(g, Math.round((x + V.xs[i - 1]) / 2) + (i % 2 ? 5 : -4), V.ground + 1 - i % 2, 20 + i * 5 % 9); });
+  pine(g, V.treeX, V.ground + 6, V.treeH);
+  V.back = c; V.night = night;
+}
+/* ---------- who lives there: each house plays a short scene when it answers, then stays awake ---------- */
+const TOYS = [
+  ['.KK.','.KK.','.SS.','RRRR','RYYR','RRRR','.KK.','.K.K'],
+  ['.GG....','.GG..Y.','GGGGGGG','GGGGGGG','.K.K.K.'],
+  ['B..B','BBBB','BSSB','.BB.','BBBB','.B.B']];
+const TPAL = { K: '#190702', S: '#ffdbac', R: '#e83c00', Y: '#ffc53d', G: '#1d7a50', B: '#8a4a1c' };
+function person(g, x, base, o){
+  x = Math.round(x); const st = o.step ? 1 : 0, up = o.jump ? 1 : 0, b = base - up;
+  px(g, '#190702', x - 1, b - 2, 1, 2 - st); px(g, '#190702', x + 1, b - 2, 1, 1 + st);
+  px(g, o.coat, x - 2, b - 7, 5, 5); px(g, o.trim || '#fff3e6', x - 1, b - 7, 3, 1);
+  px(g, o.skin, x - 1, b - 10, 3, 3); px(g, o.hat, x - 1, b - 11, 3, 1); if (o.tall) px(g, o.hat, x - 1, b - 13, 3, 2); else if (o.bun) px(g, o.hat, x, b - 12, 1, 1); else px(g, '#fff', x, b - 12, 1, 1);
+  if (o.mouth) px(g, '#7a0f00', x, b - 8, 1, 1);
+  if (o.wave) { const w = o.wave > 1 ? 1 : 0; px(g, o.coat, x + 3, b - 8, 1, 2); px(g, o.skin, x + 3 + w, b - 10, 1, 2); }
+}
+function tune(g, x, y, t, seed){
+  for (let k = 0; k < 3; k++) { const p = (t / 1500 + k / 3 + seed) % 1, nx = x + Math.sin(p * 7 + k) * 3 + (k - 1) * 4, ny = y - p * 22; g.globalAlpha = 1 - p * p; px(g, '#ffc53d', nx, ny + 3, 2, 2); px(g, '#ffc53d', nx + 1, ny, 1, 4); g.globalAlpha = 1; }
+}
+function drawActs(s, g, t){
+  const out = (a, from, to, ms, wait = 0) => from + (to - from) * clamp((a - wait) / ms, 0, 1), small = s.p === 3;
+  const age = i => !lit[i] || acts[i] === undefined ? -1 : still ? 1e6 : t - acts[i], beat = still ? 0 : t / 170 | 0, base = V.ground + 4;
+  for (let i = 0; i < n; i++) { const a = age(i); if (a >= 0 && a < 2600) { px(g, '#ffc53d', V.xs[i] - 2, V.ground + i % 2 - 7, 4, 8); g.globalAlpha = .45; px(g, '#ffe9b8', V.xs[i] - 5, V.ground + 2, 10, 3); g.globalAlpha = 1; } }
+  let a = age(0); // Grandma comes out with the cat and waves
+  if (a >= 0) { const x = V.xs[0], w = !still && (a < 6500 || t % 7000 < 1500); person(g, out(a, x, x + 9, 900), base, { coat: '#a8327a', trim: '#fff3e6', skin: '#c68642', hat: '#f2ece8', bun: 1, step: a < 900 && beat % 2, wave: a < 900 ? 0 : w ? 1 + beat % 2 : 0 });
+    const c = Math.round(out(a, x, x - 8, 1500, 900)); if (a > 900) { px(g, '#190702', c, base - 3, 4, 2); px(g, '#190702', c - 1, base - 5, 2, 3); px(g, '#190702', c + 4, base - 5 - (beat >> 1) % 2, 1, 3); px(g, '#ffc53d', c - 1, base - 4, 1, 1); } }
+  a = age(1); // the bakery steams and the baker shows off the plum cake
+  if (a >= 0) { const x = V.xs[1], big = a < 8000 ? 1 : .45; if (!still) for (let k = 0; k < 9; k++) { const p = (t / 2400 + k / 9) % 1, z = 2 + p * 5 * big | 0; g.globalAlpha = .85 * (1 - p); px(g, '#fff3e6', x + 9 + Math.sin(p * 5 + k * 2) * (2 + p * 5) + p * 7, V.ground - 23 - p * 30 * (.5 + big / 2), z, z); } g.globalAlpha = 1;
+    const bx = Math.round(out(a, x, x + 8, 900)); person(g, bx, base, { coat: '#fff3e6', trim: '#e83c00', skin: '#8d5524', hat: '#fffdfb', tall: 1, step: a < 900 && beat % 2 }); if (a > 700) { const cy = base - 6 - (a < 6000 && !still ? beat % 4 === 0 : 0); px(g, '#ffc53d', bx + 2, cy + 1, 7, 1); px(g, '#5a2410', bx + 3, cy - 2, 5, 3); px(g, '#fffdfb', bx + 3, cy - 3, 5, 1); px(g, '#e83c00', bx + 5, cy - 4, 1, 1); } }
+  a = age(3); // three singers step outside
+  if (a >= 0 && n > 3) { const x = V.xs[3], on = !still && (a < 8000 || t % 9000 < 2600); [[-9, '#e83c00', '#ffdbac', '#ffc53d'], [8, '#ffc53d', '#6f4020', '#e83c00'], [14, '#fff3e6', '#e0ac69', '#1d7a50']].forEach(([dx, coat, skin, hat], k) => { const here = a > 900, o = on && here && (beat + k) % 3 === 0; person(g, out(a, x, x + dx, 900), base + k % 2, { coat, skin, hat, trim: '#190702', step: !here && beat % 2, mouth: on && here && (beat + k) % 4 < 2, jump: o }); }); if (on && a > 900) tune(g, x + 4, V.ground - 12, t, .2); }
+  a = age(4); // the neighbours carry the table out
+  if (a >= 0 && n > 4) { const x = V.xs[4], y = base + 2, lift = a < 900 ? 2 : 0, w = !still && (a < 6500 || t % 8000 > 6600); px(g, '#fff3e6', x - 5, y - 5 - lift, 11, 1); px(g, '#e83c00', x - 5, y - 4 - lift, 11, 2); px(g, '#190702', x - 4, y - 2 - lift, 1, 2); px(g, '#190702', x + 4, y - 2 - lift, 1, 2); if (a > 1100) { px(g, '#8a4a1c', x - 4, y - 7, 4, 2); px(g, '#ffc53d', x - 3, y - 8, 2, 1); px(g, '#1d7a50', x + 1, y - 6, 2, 1); px(g, '#ffc53d', x + 4, y - 7, 1, 2); }
+    person(g, out(a, x - 2, x - 10, 900), y, { coat: '#1d7a50', skin: '#e0ac69', hat: '#e83c00', step: a < 900 && beat % 2 }); person(g, out(a, x + 2, x + 10, 900), y, { coat: '#ffc53d', skin: '#8d5524', hat: '#1d7a50', step: a < 900 && beat % 2, wave: w && a > 1100 ? 1 + beat % 2 : 0 }); }
+  a = age(5); // the night shift locks up and walks over to the neighbours
+  if (a >= 0 && n > 5) { const x = V.xs[5], to = V.xs[4] + 18, ms = (x - to) * 110, go = a > 1500 && a < 1500 + ms; person(g, out(a, x, to, ms, 1500), base + 3, { coat: '#3f5f8a', trim: '#e83c00', skin: '#c68642', hat: '#fff3e6', step: go && beat % 2, wave: !still && a > 1500 + ms && a < 5500 + ms ? 1 + beat % 2 : 0 }); if (a < 1500 + ms) px(g, '#190702', out(a, x, to, ms, 1500) + 3, base - 2, 3, 3); }
+  a = age(2); // toys march out of the workshop and line up under the tree
+  if (a >= 0) TOYS.forEach((toy, k) => { const x = V.xs[2], to = V.treeX - (small ? 25 : 38) - k * 8, d = Math.abs(to - x), b = a - 500 - k * 520; if (b < 0) return; const m = Math.min(d, b * .024), going = m < d; sprite(g, toy, x + Math.sign(to - x) * m - 2, base + 4 - toy.length - (going && (beat + k) % 2 ? 1 : 0), TPAL); });
+}
+const wirePt = (i, k) => { const [x1, y1] = V.poles[i], [x2, y2] = V.poles[i + 1]; return [x1 + (x2 - x1) * k, y1 + (y2 - y1) * k + Math.sin(k * Math.PI) * 7]; };
+function drawVillage(s, g, t){
+  if (!V.back) return;
+  const total = lit.filter(Boolean).length, goal = total / n;
+  if (night !== goal) { night = still || Math.abs(goal - night) < .03 ? goal : night + Math.sign(goal - night) * .025; baseV(s); }
+  g.drawImage(V.back, 0, 0);
+  // moving parts
+  if (sleighAt && t - sleighAt < 11000) { const p = (t - sleighAt) / 11000; santa(g, -60 + p * (s.w + 130), V.hor - (s.p === 3 ? 36 : 46) - p * p * 40 | 0, t); }
+  V.poles.forEach(([x, y], i) => { if (i === n) return; px(g, '#2b0d05', x, y, 2, V.ground - y + 2); px(g, '#2b0d05', x - 3, y + 2, 8, 1); px(g, '#fffdfb', x - 3, y + 1, 8, 1); });
+  for (let i = 0; i < n; i++) {
+    const len = V.poles[i + 1][0] - V.poles[i][0];
+    for (let q = 0; q <= len; q++) { const [x, y] = wirePt(i, q / len); px(g, '#2b0d05', x, y); if (q % 5 === 3) { const b = BULB[(q / 5 | 0) % 4], on = lit[i] && (still || ((t / 420 | 0) + (q / 5 | 0)) % 5); if (on) { g.globalAlpha = .28; px(g, b, x - 1, y, 4, 4); g.globalAlpha = 1; } px(g, on ? b : lit[i] ? '#b56a2a' : '#5d1703', x, y + 1, 2, 2); } }
+    const hx = V.xs[i], roof = V.ground - 24, c = calls.find(c => c.i === i), shake = c && c.rang && !lit[i] && !still ? Math.round(Math.sin(t / 22)) : 0;
+    const drop = wirePt(i, (hx - V.poles[i][0]) / len); px(g, '#2b0d05', hx, drop[1], 1, roof - drop[1] + 3);
+    house(g, hx + shake, V.ground + 1 + i % 2, i, lit[i], still ? undefined : t);
+    if (c && c.rang && !lit[i]) { const q = (t / 90 | 0) % 3; for (const d of [-1, 1]) { px(g, '#fff', hx + d * (18 + q * 3), V.ground - 18 - q, 1, 5 + q * 2); px(g, '#ffc53d', hx + d * (16 + q * 3), V.ground - 17, 1, 3); } }
+    if (i === picked && !lit[i] && !c) { const b = still ? 0 : (t / 360 | 0) % 2; px(g, '#fff', hx - 3, V.ground - 35 - b, 7, 1); px(g, '#fff', hx - 2, V.ground - 34 - b, 5, 1); px(g, '#fff', hx - 1, V.ground - 33 - b, 3, 1); px(g, '#fff', hx, V.ground - 32 - b); }
+  }
+  drawActs(s, g, t);
+  // the tree fills with lights as houses answer
+  const r = rng(77), dots = V.treeH * .62 | 0;
+  for (let i = 0; i < dots; i++) { const p = .12 + r() * .84, half = p * .25 * V.treeH, x = V.treeX + (r() * 2 - 1) * half, y = V.ground + 6 - V.treeH + p * (V.treeH - 4), on = i / dots < goal; if (on) px(g, (still || ((t / 500 | 0) + i) % 6) ? BULB[i % 4] : '#b56a2a', x, y, 2, 2); else if (i % 3 === 0) px(g, '#e83c00', x, y, 2, 2); }
+  const sy = V.ground + 6 - V.treeH, full = total === n;
+  if (full) { g.globalAlpha = still ? .3 : .22 + .12 * Math.sin(t / 300); disc(g, '#ffc53d', V.treeX, sy - 2, 11); disc(g, '#ffc53d', V.treeX, sy - 2, 7); g.globalAlpha = 1; }
+  const star = full ? '#ffc53d' : '#fff3e6'; px(g, star, V.treeX, sy - 6, 1, 9); px(g, star, V.treeX - 4, sy - 2, 9, 1); px(g, star, V.treeX - 1, sy - 4, 3, 5); px(g, star, V.treeX - 2, sy - 3, 5, 3);
+  // presents
+  [[-19,'#e83c00','#fff'],[-9,'#ffc53d','#8f2200'],[9,'#1d7a50','#ffc53d'],[17,'#a32800','#fff3e6']].forEach(([dx, c, rib], i) => { if (s.p === 3 && i > 2) return; const k = 7 - i % 2 * 2; px(g, c, V.treeX + dx, V.ground + 8 - k, 8, k); px(g, rib, V.treeX + dx + 3, V.ground + 8 - k, 2, k); px(g, rib, V.treeX + dx + 2, V.ground + 7 - k, 1); px(g, rib, V.treeX + dx + 5, V.ground + 7 - k, 1); });
+  // calls travelling down the line
+  for (const c of calls) {
+    const p = clamp((t - c.t0) / c.dur, 0, 1), far = V.xs[c.i] * p;
+    if (p < 1) for (let k = 0; k < 9; k++) { const x = far - k * 1.5; if (x < 0) break; let j = 0; while (j < n - 1 && V.poles[j + 1][0] < x) j++; const [a] = V.poles[j], [b] = V.poles[j + 1]; const y = wirePt(j, clamp((x - a) / (b - a), 0, 1))[1]; g.globalAlpha = 1 - k / 9; px(g, k ? '#ffc53d' : '#fff', x - 1, y - 1, 3, 3); } g.globalAlpha = 1;
+  }
+  snowfall(g, s.w, V.ground + 10, t, s.p === 3 ? 60 : 130, s.p === 3 ? s.w : s.w * .62, V.hor - 45);
+  if (opening) drawOpening(s, g, t);
+}
+/* ---------- opening: one phone rings in the dark, answering it draws the village outwards from the phone ---------- */
+let opening = document.documentElement.classList.contains('intro') ? 1 : 0, openAt = 0, veil = null;
+const DRAW_MS = 2800;
+function drawOpening(s, g, t){
+  const cx = s.w / 2 | 0, cy = innerHeight * .4 / s.p | 0;
+  if (opening === 1) {
+    px(g, '#1a0703', 0, 0, s.w, s.h); g.globalAlpha = .5; snowfall(g, s.w, s.h, t, 45, s.w, s.h);
+    const on = (t / 1500) % 1 < .62, j = on ? Math.round(Math.sin(t / 24)) : 0, q = t / 110 | 0;
+    g.globalAlpha = on ? .13 : .07; disc(g, '#ff8a4a', cx, cy, 44); disc(g, '#ff8a4a', cx, cy, 32); g.globalAlpha = 1;
+    const c = layer(13, 20), h = c.getContext('2d'); sprite(h, HAND.slice(6), 0, 8, { W: '#e83c00', G: '#fff3e6' }); sprite(h, HAND.slice(0, 6), 0, 2, { W: '#ff8a5c' });
+    g.imageSmoothingEnabled = false; g.drawImage(c, 0, 8, 13, 12, cx - 19, cy - 6, 39, 36); g.drawImage(c, 0, 2, 13, 6, cx - 19 + j * 2, cy - 22 - Math.abs(j) * 2, 39, 18);
+    if (on) for (const d of [-1, 1]) for (let k = 0; k < 2; k++) { const e = (q + k * 2) % 4; px(g, '#ffc53d', cx + d * (27 + k * 6 + e) - 1, cy - 10 - k * 3 - e, 2, 16 + k * 6 + e * 2); }
+    return;
+  }
+  const size = s.w * s.h;
+  if (!veil || veil.w !== s.w || veil.h !== s.h) {
+    const r = rng(3), far = Math.hypot(Math.max(cx, s.w - cx), Math.max(cy, s.h - cy)), c = layer(s.w, s.h); veil = { w: s.w, h: s.h, c, g: c.getContext('2d'), at: new Float32Array(size) };
+    const blot = Array.from({ length: Math.ceil(s.w / 6) * Math.ceil(s.h / 6) }, r), bw = Math.ceil(s.w / 6);
+    for (let i = 0; i < size; i++) { const x = i % s.w, y = i / s.w | 0; veil.at[i] = .66 * Math.hypot(x - cx, y - cy) / far + .2 * blot[(y / 6 | 0) * bw + (x / 6 | 0)] + .14 * r(); }
+    veil.img = veil.g.createImageData(s.w, s.h);
+  }
+  const p = (t - openAt) / DRAW_MS; if (p >= 1) { opening = 0; veil = null; return; }
+  const e = p * 1.04, d = veil.img.data;
+  for (let i = 0, k = 0; i < size; i++, k += 4) { const v = veil.at[i] - e; if (v < 0) d[k + 3] = 0; else if (v < .022) { d[k] = 255; d[k+1] = 197; d[k+2] = 61; d[k+3] = 255; } else { d[k] = 26; d[k+1] = 7; d[k+2] = 3; d[k+3] = 255; } }
+  veil.g.putImageData(veil.img, 0, 0); g.drawImage(veil.c, 0, 0);
+}
+function pickUp(){
+  if (opening !== 1) return;
+  const root = document.documentElement, byHand = document.activeElement === $('#pickup');
+  opening = 2; openAt = performance.now(); root.classList.replace('intro', 'drawing'); try { sessionStorage.setItem('vobiz-intro', 1); } catch {}
+  [523, 659, 784, 1047, 1319].forEach((f, k) => bell(f, .1 + k * .22));
+  setTimeout(() => { root.classList.remove('drawing'); if (byHand) $('#ring').focus({ preventScroll: true }); }, DRAW_MS * .62);
+}
+if (opening) {
+  $('#pickup').onclick = pickUp;
+  addEventListener('scroll', pickUp, { once: true, passive: true });
+  if (scrollY > 40) pickUp();
+}
+function tabs(){
+  const box = $('#houses'); box.replaceChildren(...PEOPLE.slice(0, n).map(([name], i) => { const b = document.createElement('button'); b.textContent = name; b.id = 'h' + i; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'line'); b.onclick = () => pick(i); return b; }));
+  box.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); pick((picked + d + n) % n); box.children[picked].focus(); } };
+  pick(picked); tally();
+}
+function pick(i){
+  picked = i; $('#num').textContent = PEOPLE[i][1]; $('#line').setAttribute('aria-labelledby', 'h' + i);
+  [...$('#houses').children].forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1; b.classList.toggle('lit', !!lit[j]); });
+  $('#ring').textContent = calls.some(c => c.i === i) ? 'Ringing' : lit[i] ? 'Call again' : 'Call';
+  if (still) village?.paint();
+}
+function tally(){
+  const k = lit.filter(Boolean).length;
+  $('#count').textContent = k === n ? 'The whole village is lit!' : `${k} of ${n} houses lit`;
+  $('#all').textContent = k === n ? 'Put the lights out' : 'Call everyone';
+}
+function speak(i){
+  const el = $('#say'), w = village.cv.clientWidth, half = 125; el.textContent = PEOPLE[i][2];
+  el.style.left = clamp(V.xs[i] * village.p, half, w - half) + 'px'; el.style.top = (V.ground - 40) * village.p + 'px'; el.classList.add('on');
+  $('#heard').textContent = `${PEOPLE[i][0]}: ${PEOPLE[i][2]}`;
+  clearTimeout(sayTimer); sayTimer = setTimeout(() => el.classList.remove('on'), 4200);
+}
+function ring(i){
+  if (calls.some(c => c.i === i)) return;
+  const c = { i, t0: performance.now(), dur: still ? 0 : 350 + i * 130 }; calls.push(c); lit[i] = false === lit[i] ? false : lit[i];
+  audio(); if (i === picked) pick(i);
+  setTimeout(() => {
+    if (!calls.includes(c)) return; c.rang = true; ringTone();
+    setTimeout(() => {
+      if (!calls.includes(c)) return;
+      calls = calls.filter(x => x !== c); const was = lit[i]; lit[i] = true; acts[i] = performance.now();
+      if (i === 3) [1047, 988, 880, 784, 698, 659, 587, 523].forEach((f, k) => bell(f, .7 + k * .24));
+      [523, 659, 784].forEach((f, k) => bell(f * (1 + i * .06), k * .09)); speak(i); tally();
+      if (!was && lit.every(Boolean)) { sleighAt = performance.now() + 900; [784, 988, 1175, 1568].forEach((f, k) => bell(f, .5 + k * .16)); }
+      const next = lit.findIndex((v, j) => !v && !calls.some(c => c.i === j));
+      pick(i === picked && next >= 0 ? next : picked);
+    }, still ? 250 : 850);
+  }, c.dur);
+}
+function darken(){ lit.fill(false); acts = []; calls = []; sleighAt = 0; $('#say').classList.remove('on'); picked = 0; pick(0); tally(); }
+function everyone(){ let k = 0; lit.forEach((v, i) => { if (!v) setTimeout(ring, k++ * 520, i); }); }
+$('#ring').onclick = () => ring(picked);
+$('#all').onclick = () => lit.every(Boolean) ? darken() : everyone();
+$('#relight').onclick = () => { darken(); scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); setTimeout(everyone, 900); };
+$('#village').onclick = e => {
+  if (opening) { pickUp(); return; }
+  const x = e.offsetX / village.p, y = e.offsetY / village.p; if (y < V.ground - 42) return;
+  const i = V.xs.findIndex(h => Math.abs(h - x) < 19); if (i >= 0) { pick(i); ring(i); }
+};
+
+/* ---------- carols ---------- */
+const KEYS = ['1','2','3','4','5','6','7','8','9','*','0','#'];
+const FREQ = [0,2,4,5,7,9,11,12,14,16,17,19].map(s => 523.25 * 2 ** (s / 12));
+// "key:beats", traditional melodies
+const SONGS = {
+  'Jingle Bells': '3 3 3:2 3 3 3:2 3 5 1:1.5 2:.5 3:4 4 4 4:1.5 4:.5 4 3 3 3:.5 3:.5 3 2 2 3 2:2 5:2 3 3 3:2 3 3 3:2 3 5 1:1.5 2:.5 3:4 4 4 4:1.5 4:.5 4 3 3 3:.5 3:.5 5 5 4 2 1:4',
+  'Joy to the World': '8:2 7:1.5 6:.5 5:3 4 3:2 2:2 1:3 5 6:3 6 7:3 7 8:4',
+  'Silent Night': '5:1.5 6:.5 5 3:3 5:1.5 6:.5 5 3:3 9:2 9 7:3 8:2 8 5:3 6:2 6 8:1.5 7:.5 6 5:1.5 6:.5 5 3:3 6:2 6 8:1.5 7:.5 6 5:1.5 6:.5 5 3:3 9:2 9 0:1.5 9:.5 7 8:3 *:3 8 5 3 5:1.5 4:.5 2 1:4'
+};
+let song = 'Jingle Bells', at = 0, playing = 0; const sang = Array(12).fill(-9999);
+const notes = () => SONGS[song].split(' ').map(x => { const [k, b] = x.split(':'); return [KEYS.indexOf(k), +(b || 1)]; });
+$('#keys').append(...KEYS.map((k, i) => { const b = document.createElement('button'); b.textContent = k; b.setAttribute('aria-label', { '*': 'Star', '#': 'Hash' }[k] || k); b.onpointerdown = e => { e.preventDefault(); b.focus({ preventScroll: true }); hit(i); }; b.onclick = e => { if (e.detail === 0) hit(i); }; return b; }));
+$('#songs').append(...Object.keys(SONGS).map(name => { const b = document.createElement('button'); b.textContent = name; b.onclick = () => { stop(); song = name; at = 0; cue(); }; return b; }));
+function cue(done){
+  const N = notes(), end = at >= N.length; if (end) { at = 0; }
+  [...$('#songs').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === song));
+  [...$('#keys').children].forEach((b, i) => b.classList.toggle('next', !playing && !end && N[at][0] === i));
+  $('#cue').textContent = end ? 'Lovely. One more?' : playing ? `Singing ${song}` : at ? 'Keep going' : 'The choir is ready';
+  $('#step').textContent = end ? '' : `${at} of ${N.length}`; $('#auto').textContent = playing ? 'Stop' : 'Play it for me';
+}
+function sing(i){ bell(FREQ[i]); sang[i] = performance.now(); const b = $('#keys').children[i]; b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 170); if (still) { choir.paint(); setTimeout(choir.paint, 420); } }
+function hit(i){ if (playing) stop(); sing(i); if (notes()[at][0] === i) { at++; cue(); } }
+function stop(){ clearTimeout(playing); playing = 0; cue(); }
+function auto(){ const N = notes(); if (at >= N.length) { playing = 0; cue(); return; } const [k, b] = N[at]; sing(k); at++; playing = setTimeout(auto, b * (song === 'Jingle Bells' ? 290 : 400)); if (at < N.length) cue(); else { $('#step').textContent = `${at} of ${N.length}`; } }
+$('#auto').onclick = () => { if (playing) stop(); else { at = 0; auto(); } };
+$('#again').onclick = () => { at = 0; stop(); };
+addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName) || $('#incoming').open) return; const i = KEYS.indexOf(e.key), r = $('#keys').getBoundingClientRect(); if (i >= 0 && r.bottom > 0 && r.top < innerHeight) hit(i); });
+
+const SKIN = ['#8d5524','#e0ac69','#c68642','#ffdbac','#6f4020'], COAT = ['#e83c00','#1d7a50','#ffc53d','#a32800','#fff3e6','#12372a'], HAT = ['#fff3e6','#ffc53d','#e83c00','#1d7a50'];
+const choir = scene($('#choir'), () => innerWidth < 641 ? 3 : 4, s => {
+  const c = layer(s.w, s.h), g = c.getContext('2d'), floor = s.h - 22;
+  paintSky(g, s.w, floor - 6, 1, s.w * .5, s.h); hills(g, s.w, floor, 17, '#4a1506', '#b0654a', 4);
+  const r = rng(8); for (let x = 2; x < s.w; x += 8 + r() * 8) pine(g, x | 0, floor + 3, 14 + r() * 16 | 0, '#e9a98a', '#0c281e', '#12372a');
+  ground(g, s.w, floor, s.h, .5, 9); s.back = c; s.floor = floor;
+}, (s, g, t) => {
+  g.drawImage(s.back, 0, 0);
+  const step = Math.min(17, (s.w - 14) / 6.5), x0 = s.w / 2 - step * 2.75;
+  for (const lx of [s.w / 2 - step * 3.6 | 0, s.w / 2 + step * 3.6 | 0]) if (lx > 4 && lx < s.w - 6) { g.globalAlpha = .16; disc(g, '#ffc53d', lx + 1, s.floor - 38, 13); disc(g, '#ffc53d', lx + 1, s.floor - 38, 9); g.globalAlpha = 1; px(g, '#190702', lx, s.floor - 34, 2, 42); px(g, '#190702', lx - 3, s.floor - 42, 8, 8); px(g, '#ffc53d', lx - 2, s.floor - 41, 6, 6); px(g, '#fffdfb', lx - 3, s.floor - 43, 8, 1); }
+  for (let i = 0; i < 12; i++) {
+    const front = i > 5, ago = t - sang[i], on = ago >= 0 && ago < 380, x = Math.round(x0 + (i % 6) * step + (front ? -step / 4 : step / 4)) - 5, y = s.floor - (front ? 12 : 27) - (on && !still ? 2 : 0);
+    const coat = COAT[(i * 5 + (front ? 1 : 0)) % 6], hat = HAT[(i * 3 + 1) % 4];
+    px(g, coat, x, y + 9, 11, front ? 12 : 16); px(g, '#190702', x + 5, y + 9, 1, front ? 12 : 16);
+    px(g, SKIN[i % 5], x + 2, y + 2, 7, 7); px(g, hat, x + 1, y - 1, 9, 3); px(g, hat, x + 3, y - 3, 5, 2); px(g, '#fff', x + 5, y - 5, 2, 2);
+    px(g, '#190702', x + 3, y + 4); px(g, '#190702', x + 7, y + 4); px(g, on ? '#7a0f00' : '#190702', x + 4, y + (on ? 6 : 7), 3, on ? 3 : 1);
+    px(g, HAT[(i + 2) % 4], x + 1, y + 9, 9, 2); px(g, '#fffdfb', x + 1, y + 13, 4, 4); px(g, '#ffdcc6', x + 6, y + 13, 4, 4); px(g, SKIN[i % 5], x, y + 15, 1, 2); px(g, SKIN[i % 5], x + 10, y + 15, 1, 2);
+    if (ago >= 0 && ago < 1500) { const p = ago / 1500, nx = x + 5 + Math.sin(p * 7 + i) * 3, ny = y - 10 - p * 30; g.globalAlpha = 1 - p * p; px(g, '#ffc53d', nx, ny + 4, 3, 2); px(g, '#ffc53d', nx + 2, ny, 1, 5); px(g, '#ffc53d', nx + 3, ny, 2, 2); g.globalAlpha = 1; }
+  }
+  snowfall(g, s.w, s.h, t, 40);
+});
+cue();
+
+/* ---------- calendar ---------- */
+const ICONS = {
+  bell: ['.....G.....','....GGG....','...GGGGG...','...GWGGG...','..GGWGGGG..','..GWGGGGG..','..GGGGGGG..','.GGGGGGGGG.','OOOOOOOOOOO','....WWW....','.....W.....'],
+  tree: ['.....G.....','....WDD....','...WDDDD...','....DDD....','...WDGDD...','..WDDDDDD..','...DDDGD...','..WGDDDDD..','.WDDDDGDDD.','....OOO....','....OOO....'],
+  gift: ['..GG...GG..','.G..G.G..G.','..GGGGGGG..','WWWWWGWWWWW','WWWWWGWWWWW','.WWWWGWWWW.','.WWWWGWWWW.','.GGGGGGGGG.','.WWWWGWWWW.','.WWWWGWWWW.','.WWWWGWWWW.'],
+  cane: ['....WWOO...','...WWOOWW..','..OO...OO..','..WW...WW..','.......OO..','.......WW..','.......OO..','.......WW..','.......OO..','.......WW..','.......OO..'],
+  flake: ['.....W.....','..W.WWW.W..','...W.W.W...','.W..WWW..W.','WWWW.W.WWWW','.W.WWWWW.W.','WWWW.W.WWWW','.W..WWW..W.','...W.W.W...','..W.WWW.W..','.....W.....'],
+  phone: ['..WWWWWWW..','.WWWWWWWWW.','WWW.....WWW','WWW.WWW.WWW','...WWWWW...','..WWGGGWW..','..WGWWWGW..','..WGWWWGW..','..WWGGGWW..','.WWWWWWWWW.','.WWWWWWWWW.']
+};
+const IPAL = { G: '#ffc53d', W: '#fffdfb', O: '#ff8a5c', D: '#5fb98d' };
+const DOORS = [
+  ['Under 80 ms', 'Average telephony latency. Quicker than a child on Christmas morning.', 'bell'],
+  ['130+', 'Countries you can get a number in, from one account.', 'phone'],
+  ['99.99%', 'Call initialization rate. When you dial, it dials.', 'flake'],
+  ['One hop', 'Media crosses a single internal relay. Santa should take notes.', 'gift'],
+  ['4.2+ MOS', 'Average call quality score, so carols still sound like carols.', 'cane'],
+  ['10 minutes', 'From API key to a live call. About one batch of cookies.', 'tree'],
+  ['43 fields', 'On every call record. Even Santa’s list is shorter.', 'phone'],
+  ['30%', 'Reduction in spam flag rate, so people pick up.', 'bell'],
+  ['99.95%', 'Platform uptime, holidays included.', 'gift'],
+  ['Under 60 min', 'Average support turnaround, from real helpers.', 'flake'],
+  ['140 and 160', 'India’s number series for promotional calls and for service calls.', 'tree'],
+  ['Ask the docs', 'AI assistants can read them through the Vobiz MCP server.', 'cane']];
+let opened = new Set(store.get('vobiz-windows') || []);
+$('#wall').append(...DOORS.map(([big, small, icon], i) => {
+  const b = document.createElement('button'); b.className = 'door'; b.type = 'button';
+  const inn = document.createElement('span'); inn.className = 'in'; const bb = document.createElement('b'), sp = document.createElement('span'); bb.textContent = big; sp.textContent = small; inn.append(bb, sp);
+  const leaf = document.createElement('span'); leaf.className = 'leaf'; leaf.append(String(i + 1)); const c = layer(11, 11); c.setAttribute('aria-hidden', 'true'); sprite(c.getContext('2d'), ICONS[icon], 0, 0, IPAL); leaf.append(c);
+  b.append(inn, leaf); b.onclick = () => { opened.has(i) ? opened.delete(i) : (opened.add(i), bell(FREQ[i % 8])); store.set('vobiz-windows', [...opened]); windows(); }; return b;
+}));
+function windows(){
+  [...$('#wall').children].forEach((b, i) => { const o = opened.has(i); b.classList.toggle('open', o); b.setAttribute('aria-expanded', o); b.setAttribute('aria-label', o ? `Window ${i + 1}: ${DOORS[i][0]}. ${DOORS[i][1]}` : `Open window ${i + 1}`); });
+  $('#opened').textContent = opened.size === 12 ? 'Every window is open. Good snooping.' : `${opened.size} of 12 open`; $('#shut').hidden = !opened.size;
+}
+$('#shut').onclick = () => { opened.clear(); store.set('vobiz-windows', []); windows(); };
+windows();
+scene($('#roof'), () => innerWidth < 641 ? 3 : 4, () => {}, (s, g, t) => {
+  g.clearRect(0, 0, s.w, s.h); const h = s.h - 6, slope = Math.min(s.w * .12, 46);
+  px(g, '#4f1403', s.w * .76 | 0, 2, 14, h - 4); px(g, '#fffdfb', (s.w * .76 | 0) - 1, 0, 16, 3);
+  for (let y = 12; y < h; y++) { const k = (h - y) / (h - 12) * slope | 0; px(g, '#fffdfb', k, y, s.w - k * 2, 1); for (let x = k; x < s.w - k; x++) if (BAYER[(y & 3) * 4 + (x & 3)] < (y / h - .25) * .8) px(g, '#ffd5bd', x, y); }
+  px(g, '#6b1c05', 0, h, s.w, 6);
+  for (let x = 0; x < s.w; x += 2) { const d = 2 + ((x * 13) % 7 + (x * 5) % 4) * .5 | 0; px(g, '#fffdfb', x, h - 1, 2, d); }
+  for (let x = 4, i = 0; x < s.w - 3; x += 9, i++) { const dead = $('#wall').classList.contains('off'), on = !dead && (still || ((t / 420 | 0) + i) % 5); px(g, on ? BULB[i % 4] : dead ? '#5d1703' : '#b56a2a', x, h - 5 + (i % 2), 3, 3); }
+});
+
+/* ---------- send a call ---------- */
+const HAND = ['...WWWWWWW...','..WWWWWWWWW..','.WWWWWWWWWWW.','WWWW.....WWWW','WWWW.....WWWW','WWW.WWWWW.WWW','...WWWWWWW...','..WWWGGGWWW..','..WWGWWWGWW..','..WWGWGWGWW..','..WWGWWWGWW..','..WWWGGGWWW..','.WWWWWWWWWWW.','.WWWWWWWWWWW.'];
+function phoneArt(cv, ringing){
+  const g = cv.getContext('2d'); let on = false;
+  const draw = t => { g.clearRect(0, 0, 33, 33); const j = ringing() && !still ? Math.round(Math.sin(t / 26)) * ((t / 700 | 0) % 2) : 0; sprite(g, HAND.slice(0, 6), 10 + j, 9 - Math.abs(j), { W: '#ff8a5c' }); sprite(g, HAND.slice(6), 10, 15, { W: '#e83c00', G: '#fff3e6' });
+    if (ringing()) for (const [x, d] of [[5, -1], [27, 1]]) { const q = still ? 1 : (t / 160 | 0) % 3; px(g, '#ffc53d', x + d * q, 12 - q, 1, 7 + q * 2); } };
+  new IntersectionObserver(e => { const was = on; on = e[e.length - 1].isIntersecting; if (on && !was) { const f = t => { if (!on) return; draw(t); if (!still) requestAnimationFrame(f); }; requestAnimationFrame(f); } }).observe(cv);
+}
+const prev = $('#preview'), inc = $('#incoming'); let live = false;
+phoneArt(prev.querySelector('canvas'), () => !prev.classList.contains('off')); phoneArt(inc.querySelector('canvas'), () => !live);
+const mirror = () => { prev.querySelector('.from').textContent = $('#by').value.trim() || 'Your name'; prev.querySelector('.state').textContent = `is calling ${$('#to').value.trim() || 'a friend'}`; prev.querySelector('.words').textContent = $('#msg').value; };
+['#to', '#by', '#msg'].forEach(q => $(q).addEventListener('input', mirror)); mirror();
+function say(text){
+  if (!soundOn || !window.speechSynthesis) return false;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = .96; u.lang = navigator.language || 'en-IN'; speechSynthesis.speak(u); return true;
+}
+$('#hear').onclick = () => { const m = $('#msg').value.trim(); $('#note').textContent = !m ? 'Write a message first.' : say(m) ? '' : soundOn ? 'This browser can’t read messages aloud. The link still shows the words.' : 'Turn the sound on at the top to hear it.'; };
+const pack = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unpack = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+$('#form').onsubmit = async e => {
+  e.preventDefault(); const v = q => $(q).value.trim(), miss = ['#to', '#by', '#msg'].find(q => !v(q));
+  if (miss) { $('#note').textContent = 'Fill in both names and a message.'; $(miss).focus(); return; }
+  const url = location.href.split('#')[0] + '#call=' + pack([v('#to'), v('#by'), v('#msg')]);
+  try { await navigator.clipboard.writeText(url); $('#note').textContent = `Copied. Send the link to ${v('#to')}.`; bell(784); bell(1047, .12); }
+  catch { $('#note').textContent = 'Copying was blocked. Select this link instead: '; const a = document.createElement('a'); a.href = url; a.textContent = 'your call link'; $('#note').append(a); }
+};
+let ringer = 0, card = null;
+function incoming(){
+  const m = location.hash.match(/^#call=([\w-]+)$/); if (!m) return;
+  try { const d = unpack(m[1]); if (!Array.isArray(d) || d.length !== 3 || d.some(x => typeof x !== 'string')) return; card = [d[0].slice(0, 30), d[1].slice(0, 30), d[2].slice(0, 220)]; } catch { return; }
+  live = false; inc.querySelector('.from').textContent = card[1]; inc.querySelector('.state').textContent = `is calling you, ${card[0]}`; inc.querySelector('.words').textContent = '';
+  $('#answer').hidden = false; $('#answer').textContent = 'Answer'; $('#decline').textContent = 'Decline'; if (!inc.open) inc.showModal(); $('#answer').focus();
+  clearInterval(ringer); ringer = setInterval(() => { if (ac && ac.state === 'running') ringTone(); }, 1400);
+}
+$('#answer').onclick = () => { live = true; clearInterval(ringer); inc.querySelector('.state').textContent = 'Connected'; inc.querySelector('.words').textContent = card[2]; $('#answer').textContent = 'Play again'; $('#decline').textContent = 'Hang up'; [523, 659, 784].forEach((f, i) => bell(f, i * .1)); setTimeout(say, 700, card[2]); };
+$('#decline').onclick = () => inc.close();
+inc.addEventListener('close', () => { clearInterval(ringer); if (window.speechSynthesis) speechSynthesis.cancel(); history.replaceState(null, '', location.pathname + location.search); });
+addEventListener('hashchange', incoming); incoming();
+
+/* ---------- closing night ---------- */
+let nightOn = 0;
+scene($('#night'), () => innerWidth < 641 ? 3 : 4, s => {
+  const c = layer(s.w, s.h), g = c.getContext('2d'), fl = s.h - 24, w = s.w; s.fl = fl;
+  paintSky(g, w, fl + 30, 1, w * .5, s.h); hills(g, w, fl, 26, '#4a1506', '#b0654a', 15);
+  const mx = w * .8 | 0, my = s.h * (s.w < 200 ? .6 : .48) | 0; g.globalAlpha = .14; for (const r of [20, 15]) { for (let y = -r; y <= r; y++) { const q = Math.sqrt(r * r - y * y) | 0; px(g, '#ffc53d', mx - q, my + y, q * 2 + 1, 1); } } g.globalAlpha = 1; for (let y = -10; y <= 10; y++) { const q = Math.sqrt(105 - y * y) | 0; px(g, '#fff3e6', mx - q, my + y, q * 2 + 1, 1); } px(g, '#ffdcc6', mx - 5, my - 4, 4, 3); px(g, '#ffdcc6', mx + 2, my + 3, 5, 3);
+  const r = rng(31); for (let x = 0; x < w; x += 7 + r() * 13) pine(g, x | 0, fl + 4, 14 + r() * 24 | 0, '#e9a98a', '#0c281e', '#12372a');
+  ground(g, w, fl, s.h, 1, 12); s.back = c;
+}, (s, g, t) => {
+  g.drawImage(s.back, 0, 0); const k = s.w < 200 ? 3 : Math.min(7, s.w / 52 | 0);
+  for (let i = 0; i < k; i++) house(g, Math.round(s.w * (i + .5) / k), s.fl + 8 + i % 3 * 3, i + 1, still || (nightOn && t - nightOn > Math.abs(i - (k >> 1)) * 320), still ? undefined : t);
+  const p = still ? .55 : t / 19000 % 1; santa(g, -70 + p * (s.w + 190) | 0, s.h * (s.w < 200 ? .68 : .56) - Math.sin(p * 3.1) * 14 | 0, t);
+  snowfall(g, s.w, s.h, t, 110, s.w, s.h * .42);
+});
+
+/* ---------- the phone cord: grows with the scroll and plugs into each section, which then switches on ---------- */
+(() => {
+  const main = $('main'), cv = $('#cord'), g = cv.getContext('2d'), tip = $('#plug'), FRONT = '#23955f', SHINE = '#5fd39a', BACK = '#0f4a33';
+  const ends = [['stage', () => $('.stage').classList.remove('off')], ['wall', () => $('#wall').classList.remove('off')], ['phone', () => prev.classList.remove('off')], ['night', () => { nightOn = nightOn || performance.now(); }]];
+  let P = 3, A = 3.4, pts = [], cur = 0, raf = 0, plugged = 0, last = 0;
+  if (!still) { $('.stage').classList.add('off'); $('#wall').classList.add('off'); prev.classList.add('off'); }
+  tip.width = 9; tip.height = 9;
+  const box = q => { const a = $(q).getBoundingClientRect(), m = main.getBoundingClientRect(); return { l: a.left - m.left, r: a.right - m.left, t: a.top - m.top, b: a.bottom - m.top, w: a.width, h: a.height }; };
+  function route(){
+    const W = main.clientWidth, wide = W >= 1000, hero = box('#top'), st = box('.stage'), ro = box('#roof'), wa = box('#wall'), ph = box('#preview'), cal = box('#calendar'), se = box('#send'), en = box('.end');
+    const gy = hero.b - (village.h - V.ground) * village.p, np = W < 641 ? 3 : 4, nw = Math.ceil(W / np), k = nw < 200 ? 3 : Math.min(7, nw / 52 | 0);
+    if (!wide) {
+      const x = W - Math.max(9, (W - wa.r) / 2), hx = W * (k - .5) / k, side = (y1, b, y2, x1) => [[x1 ?? x, y1], [x, y1 + 26], [x, (y1 + y2) / 2], [x, y2 - 24], [b, y2]];
+      return [side(hero.b - 60, st.r, st.t + st.h * .4), side(st.t + st.h * .6, wa.r, wa.t + 60, st.r), side(wa.b - 90, ph.r, ph.t + ph.h * .35, wa.r), side(ph.t + ph.h * .6, hx, en.b - 37 * np, ph.r)];
+    }
+    const gut = Math.min(wa.r + 60, (wa.r + W) / 2), pole = V.poles[n - 1][0] * village.p + 4, sx = st.l + st.w * .74, chim = ro.l + ((ro.w / 4) * .76 + 7) * 4, cx = (ph.l + ph.r) / 2, hx = W * ((k >> 1) + .5) / k;
+    return [
+      [[pole, gy], [pole + 14, gy + 50], [pole - 70, hero.b - 10], [sx - 190, hero.b + 62], [sx + 60, hero.b + 92], [sx, st.t]],
+      [[st.r, st.t + st.h * .62], [gut, st.t + st.h * .78], [gut, cal.t - 20], [wa.r - 90, cal.t + 84], [chim + 60, ro.t - 66], [chim, ro.t + 4]],
+      [[wa.r, wa.t + wa.h * .5], [gut, wa.t + wa.h * .62], [gut, wa.b - 40], [gut, se.t - 30], [wa.r - 70, se.t + 54], [cx + 10, ph.t - 60], [cx, ph.t]],
+      [[cx, ph.b], [cx - 16, ph.b + 54], [W * .6, en.t + 14], [W * .56, en.t + 150], [W * .6, en.t + en.h * .5], [hx, en.b - 37 * np]]];
+  }
+  function sample(list){
+    const out = [];
+    list.forEach((w, seg) => {
+      const q = w.map(a => [a[0] / P, a[1] / P]), raw = [];
+      for (let i = 0; i < q.length - 1; i++) { const a = q[i - 1] || q[i], b = q[i], c = q[i + 1], d = q[i + 2] || c; for (let j = 0; j < 60; j++) { const t = j / 60, f = m => .5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t * t + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t * t * t); raw.push([f(0), f(1)]); } }
+      raw.push(q[q.length - 1]);
+      const first = out.length; let left = 0; out.push({ x: raw[0][0], y: raw[0][1], seg });
+      for (let i = 1; i < raw.length; i++) { const [x0, y0] = raw[i - 1], [x1, y1] = raw[i], L = Math.hypot(x1 - x0, y1 - y0); let d = .5 - left; while (d <= L) { out.push({ x: x0 + (x1 - x0) * d / L, y: y0 + (y1 - y0) * d / L, seg }); d += .5; } left = L - (d - .5); }
+      for (let i = first; i < out.length; i++) { const a = out[Math.max(first, i - 4)], b = out[Math.min(out.length - 1, i + 4)], L = Math.hypot(b.x - a.x, b.y - a.y) || 1; out[i].dx = (b.x - a.x) / L; out[i].dy = (b.y - a.y) / L; out[i].k = Math.min(1, (i - first) / 14, (out.length - 1 - i) / 14); }
+      out[out.length - 1].end = true;
+    });
+    return out;
+  }
+  const PITCH = 6;
+  function coil(i, back){ // one step of the spiral; far side dark, near side bright
+    const p = pts[i]; for (let j = 0; j < 4; j++) { const th = (i / 2 + j / 8) * Math.PI * 2 / PITCH, c = Math.cos(th), s = Math.sin(th); if ((c < 0) !== back) continue; const a = A * p.k; px(g, back ? BACK : s > .35 ? SHINE : FRONT, Math.round(p.x - p.dy * s * a + p.dx * c * a * .12), Math.round(p.y + p.dx * s * a + p.dy * c * a * .12), P === 2 ? 1 : 2, P === 2 ? 1 : 2); }
+  }
+  function socket(p){ const v = Math.abs(p.dy) > Math.abs(p.dx), x = Math.round(p.x), y = Math.round(p.y); if (v) { px(g, '#8f2200', x - 4, y - 6, 9, 7); px(g, '#ffc53d', x - 3, y - 5, 7, 5); } else { px(g, '#8f2200', x - 2, y - 4, 7, 9); px(g, '#ffc53d', x - 1, y - 3, 5, 7); } }
+  function extend(to){
+    const from = Math.floor(cur); to = Math.min(pts.length - 1, Math.floor(to));
+    for (let i = from; i <= to; i++) { coil(i, true); if (i >= 6) coil(i - 6, false); if (pts[i].end) { for (let j = Math.max(0, i - 6); j <= i; j++) coil(j, false); socket(pts[i]); if (pts[i].seg >= plugged) { plugged = pts[i].seg + 1; ends[pts[i].seg][1](); } } }
+  }
+  function layout(){
+    const W = main.clientWidth, H = main.clientHeight; if (!village.w || !V.poles.length) return;
+    const part = pts.length ? cur / pts.length : 0; P = W < 1000 ? 2 : 3; A = P === 2 ? 2.4 : 3.4;
+    cv.width = Math.ceil(W / P); cv.height = Math.ceil(H / P); cv.style.width = cv.width * P + 'px'; cv.style.height = H + 'px'; cv.style.height = cv.height * P + 'px'; cv.style.clipPath = `inset(0 ${cv.width * P - W}px ${cv.height * P - H}px 0)`;
+    tip.style.width = tip.style.height = 9 * P + 'px';
+    pts = sample(route()); cur = 0; const to = still ? pts.length - 1 : part * pts.length; extend(to); cur = to; wake();
+  }
+  function target(){
+    const H = document.documentElement.scrollHeight - innerHeight, f = clamp(scrollY / H, 0, 1); if (f > .985) return pts.length - 1;
+    if (scrollY < 30) return Math.min(pts.length - 1, cur);
+    const y = (scrollY + innerHeight * (.7 + .26 * f)) / P; let i = Math.floor(cur); while (i < pts.length - 1 && pts[i].y <= y) i++; return i;
+  }
+  function frame(now){
+    raf = 0; if (!pts.length || opening === 1) return; const dt = Math.min(50, now - last || 16); last = now;
+    const goal = target(), gap = goal - cur; if (gap < 1) { last = 0; return; }
+    const next = Math.min(goal, cur + Math.max(1.2, gap * .07) * dt / 16); extend(next); cur = next;
+    const p = pts[Math.floor(cur)]; tip.style.visibility = p.end ? 'hidden' : 'visible'; tip.style.transform = `translate(${(p.x - 4) * P}px,${(p.y - 4) * P}px) rotate(${Math.round((Math.atan2(p.dy, p.dx) * 180 / Math.PI - 90) / 45) * 45}deg)`;
+    raf = requestAnimationFrame(frame);
+  }
+  const wake = () => { if (!raf && !still) raf = requestAnimationFrame(frame); };
+  const tg = tip.getContext('2d'); px(tg, '#8f2200', 1, 0, 7, 6); px(tg, '#ffc53d', 2, 1, 5, 4); px(tg, '#190702', 2, 6, 1, 3); px(tg, '#190702', 6, 6, 1, 3);
+  let lay = 0; const later = () => { clearTimeout(lay); lay = setTimeout(layout, 120); };
+  new ResizeObserver(later).observe(main); addEventListener('scroll', wake, { passive: true });
+  if (document.fonts) document.fonts.ready.then(later);
+})();
+
+/* ---------- time ---------- */
+function tick(){
+  const d = new Date(), y = d.getFullYear() + (d.getMonth() === 11 && d.getDate() > 25 ? 1 : 0), left = Math.round((new Date(y, 11, 25) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  $('#days').textContent = left === 0 ? 'It’s today. Go and ring someone you miss.' : `${left} ${left === 1 ? 'day' : 'days'} to go. Plenty of time to ring someone you miss.`;
+  $('#clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' where you are';
+}
+tick(); setInterval(tick, 20000);
+})();
+</script>
+</body>
+</html>
