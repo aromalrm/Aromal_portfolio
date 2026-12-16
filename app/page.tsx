@@ -1,6 +1,7 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
+import { KoiPond } from "@/components/sections/KoiPond";
 import { TechStack } from "@/components/sections/TechStack";
 import { Projects } from "@/components/sections/Projects";
 import { WorkExperience } from "@/components/sections/WorkExperience";
@@ -16,7 +17,7 @@ export default function HomePage() {
       <main>
         <Hero />
         <div className="divide-y divide-border">
-          {/* Slot for the new section that replaces the contribution graph */}
+          <KoiPond />
           <TechStack />
           <Projects />
           <WorkExperience />
