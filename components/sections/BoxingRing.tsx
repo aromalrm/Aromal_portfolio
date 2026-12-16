@@ -1,25 +1,22 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useTheme } from "next-themes";
 import { BoxingRing as Ring } from "@/lib/boxing-ring";
 
-// Buffer pixels are 2–3 CSS px, picked so the scene is ~55–70 px tall and the
-// boxers stay a readable size whatever the frame's width.
-const pixelSize = (cssHeight: number) => (cssHeight >= 150 ? 3 : 2);
+// One buffer pixel per this many CSS pixels: the chunky pixel-art look.
+const PIXEL = 2;
 
 /**
- * A small pixel-art boxing match under the hero. Red and blue walk out of
- * their corners, touch gloves and box in rounds while the crowd reacts;
- * clicking makes the crowd erupt and the fighters throw a flurry. Follows the
- * site theme, pauses off screen, and shows a still frame for visitors who ask
- * for reduced motion.
+ * A pixel-art fight night under the hero. Red and blue walk out of their
+ * corners, touch gloves and box in rounds under the lights, with a referee
+ * and the ringside crowd reacting; clicking gets the crowd going and the
+ * fighters let their hands go. The arena is dark in both themes. Pauses off
+ * screen, and shows a still frame for visitors who ask for reduced motion.
  */
 export function BoxingRing() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ringRef = useRef<Ring | null>(null);
-  const { resolvedTheme } = useTheme();
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -28,8 +25,7 @@ export function BoxingRing() {
 
     const size = () => {
       const rect = wrap.getBoundingClientRect();
-      const px = pixelSize(rect.height);
-      return { w: rect.width / px, h: rect.height / px };
+      return { w: rect.width / PIXEL, h: rect.height / PIXEL };
     };
 
     let ring: Ring;
@@ -40,7 +36,6 @@ export function BoxingRing() {
       return; // No canvas support: leave the empty frame.
     }
     ringRef.current = ring;
-    ring.setNight(document.documentElement.classList.contains("dark"));
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = true;
@@ -96,23 +91,17 @@ export function BoxingRing() {
     };
   }, []);
 
-  useEffect(() => {
-    const ring = ringRef.current;
-    if (!ring || (resolvedTheme !== "dark" && resolvedTheme !== "light")) return;
-    ring.setNight(resolvedTheme === "dark");
-    ring.draw();
-  }, [resolvedTheme]);
 
   return (
     <section className="px-5 py-5" aria-label="Boxing ring">
       <div
         ref={wrapRef}
-        className="relative mx-auto aspect-[5/2] max-h-[168px] w-full max-w-[640px] overflow-hidden rounded-xl border border-border bg-[#3a4052] dark:bg-[#0a0b12]"
+        className="relative mx-auto aspect-[2/1] w-full max-w-[720px] overflow-hidden rounded-xl border border-border bg-[#0b0c10] sm:aspect-[3/1]"
       >
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label="Pixel-art boxing match: a red and a blue boxer fight in a ring surrounded by a crowd. Click to make the crowd cheer."
+          aria-label="Pixel-art boxing match: a red and a blue boxer fight under the lights with a referee, watched by the ringside crowd. Click to get the crowd going."
           title="Click to get the crowd going"
           onPointerDown={() => ringRef.current?.cheer()}
           className="block h-full w-full cursor-pointer touch-manipulation [image-rendering:pixelated]"
