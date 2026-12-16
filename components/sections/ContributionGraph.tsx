@@ -2,6 +2,7 @@
 
 import { useMemo, useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
+import { useMounted } from "@/lib/use-mounted";
 
 interface ContributionDay {
   date: Date;
@@ -80,8 +81,7 @@ export function ContributionGraph() {
   }, [days]);
 
   const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useMounted();
   const palette = !mounted || resolvedTheme === "dark" ? DARK : LIGHT;
 
   const yearRange = `${days[0]?.date.getFullYear()}–${String(
