@@ -117,7 +117,7 @@ export default function AboutPage() {
         {/* Contact */}
         <Section title="Get In Touch">
           <p className="text-foreground/80 mb-4 text-sm">
-            I&apos;m open to data analyst roles, freelance projects, and
+            I&apos;m open to GTM engineering roles, freelance projects, and
             collaborations. The best way to reach me is by email.
           </p>
           <a

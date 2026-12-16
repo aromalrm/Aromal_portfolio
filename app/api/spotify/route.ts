@@ -6,7 +6,9 @@ import { NextResponse } from "next/server";
 //   SPOTIFY_CLIENT_ID
 //   SPOTIFY_CLIENT_SECRET
 //   SPOTIFY_REFRESH_TOKEN
-// If they're missing, this returns 204 and the UI shows the fallback track.
+// If they're missing, this returns { track: null } and the UI shows the
+// fallback track. (Not a 204: a cached, prerendered 204 makes Next.js throw
+// "Invalid response status code 204" and serve a 500.)
 // ─────────────────────────────────────────────────────────────────────────────
 
 const TOKEN_URL = "https://accounts.spotify.com/api/token";
@@ -41,6 +43,11 @@ async function getAccessToken() {
   return data.access_token as string;
 }
 
+/** No track to show; the client keeps its fallback. */
+function noTrack() {
+  return NextResponse.json({ track: null });
+}
+
 // Revalidate at most once per 60s
 export const revalidate = 60;
 
@@ -49,7 +56,7 @@ export async function GET() {
     const token = await getAccessToken();
     if (!token) {
       // Not configured — let the client use its fallback
-      return new NextResponse(null, { status: 204 });
+      return noTrack();
     }
 
     const auth = { Authorization: `Bearer ${token}` };
@@ -93,8 +100,8 @@ export async function GET() {
       }
     }
 
-    return new NextResponse(null, { status: 204 });
+    return noTrack();
   } catch {
-    return new NextResponse(null, { status: 204 });
+    return noTrack();
   }
 }

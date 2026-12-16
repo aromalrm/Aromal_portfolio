@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useEffect, useState } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 
 interface ContributionDay {
@@ -70,6 +70,14 @@ export function ContributionGraph() {
       })
       .catch(() => setStatus("error"));
   }, []);
+
+  // On narrow screens the grid scrolls sideways; start at the newest weeks
+  // so recent activity is what shows first.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [days]);
 
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -149,6 +157,7 @@ export function ContributionGraph() {
       </p>
 
       <div
+        ref={scrollRef}
         className={`overflow-x-auto max-w-full scrollbar-hide transition-opacity ${
           status === "ready" ? "" : "opacity-50"
         }`}
