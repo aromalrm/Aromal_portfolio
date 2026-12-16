@@ -6,7 +6,7 @@ import { PERSONAL_INFO } from "@/lib/data";
 // Shared renderer for app/opengraph-image.tsx and app/twitter-image.tsx.
 
 export const ogSize = { width: 1200, height: 630 };
-export const ogAlt = `${PERSONAL_INFO.name} — ${PERSONAL_INFO.title}`;
+export const ogAlt = `${PERSONAL_INFO.name} — ${PERSONAL_INFO.role}`;
 
 export async function renderOgImage() {
   const photo = await readFile(
@@ -46,7 +46,7 @@ export async function renderOgImage() {
             {PERSONAL_INFO.name}
           </div>
           <div style={{ fontSize: 38, color: "#a3a3a3", marginTop: 12 }}>
-            {`${PERSONAL_INFO.title} · ${PERSONAL_INFO.location}`}
+            {`${PERSONAL_INFO.role} · ${PERSONAL_INFO.location}`}
           </div>
           <div
             style={{

@@ -9,18 +9,21 @@ import type { ReactNode } from "react";
 export const PERSONAL_INFO = {
   name: "Aromal Ramesh",
   initials: "AR",
+  // Short title shown under the name in the hero.
   title: "Engineer",
+  // Full role used in search results, share cards and structured data.
+  role: "GTM Engineer",
   location: "Bengaluru, Karnataka",
   email: "aaromalrm@gmail.com",
   phone: "+91 97478 87161",
   pronouns: "he/him",
 
   // Bio shown under the name on the home page
-  bio: "Aspiring AI engineer building fun, experimental projects at the intersection of AI and data. I also work across data science—collecting, cleaning, and analyzing data to uncover trends, build dashboards, and turn numbers into insights that matter.",
+  bio: "GTM engineer building AI workflows, voice agents and data pipelines that turn data into revenue. I also ship fun, experimental projects at the intersection of AI and data.",
 
   // Longer bio for the About page
   longBio:
-    "Applied AI engineer building GTM systems that turn data into revenue. I design LLM-powered workflows, voice agents, and data pipelines that automate outreach, enrich leads, and surface the signals sales and marketing teams act on. With a data engineering background (SQL, Python, dbt, Airflow, Snowflake), I ship end-to-end: from messy data to dashboards to production AI automations.",
+    "GTM engineer building systems that turn data into revenue. I design LLM-powered workflows, voice agents, and data pipelines that automate outreach, enrich leads, and surface the signals sales and marketing teams act on. With a data engineering background (SQL, Python, dbt, Airflow, Snowflake), I ship end-to-end: from messy data to dashboards to production AI automations.",
 
   availableForWork: true,
 
@@ -74,21 +77,21 @@ export const TECH_STACK: TechItem[] = [
   { name: "SQL", icon: "/images/tech/sql-server.svg" },
   { name: "PostgreSQL", icon: "/images/tech/postgresql.svg" },
   { name: "Power BI", icon: "/images/tech/power-bi.svg" },
-  { name: "AWS", icon: "/images/tech/aws.svg" },
+  { name: "AWS", icon: "/images/tech/aws.svg", iconLight: "/images/tech/aws-light.svg" },
   { name: "Git", icon: "/images/tech/git.svg" },
   { name: "FastAPI", icon: "/images/tech/fastapi.svg" },
   { name: "Snowflake", icon: "/images/tech/snowflake.svg" },
   { name: "dbt", icon: "/images/tech/dbt.svg" },
   { name: "Airflow", icon: "/images/tech/apache-airflow.svg" },
   { name: "PySpark", icon: "/images/tech/pyspark.svg" },
-  { name: "Kafka", icon: "/images/tech/kafka.svg" },
-  { name: "OpenAI", icon: "/images/tech/openai.svg" },
+  { name: "Kafka", icon: "/images/tech/kafka.svg", iconLight: "/images/tech/kafka-light.svg" },
+  { name: "OpenAI", icon: "/images/tech/openai.svg", iconLight: "/images/tech/openai-light.svg" },
   { name: "Claude", icon: "/images/tech/claude.svg" },
   { name: "Docker", icon: "/images/tech/docker.svg" },
-  { name: "GitHub", icon: "/images/tech/github.svg" },
+  { name: "GitHub", icon: "/images/tech/github.svg", iconLight: "/images/tech/github-light.svg" },
   { name: "Figma", icon: "/images/tech/figma.svg" },
   { name: "HubSpot", icon: "/images/tech/hubspot.svg" },
-  { name: "Clay", icon: "/images/tech/clay.svg" },
+  { name: "Clay", icon: "/images/tech/clay.svg", iconLight: "/images/tech/clay-light.svg" },
   { name: "Zapier", icon: "/images/tech/zapier.svg" },
 ];
 
@@ -203,6 +206,7 @@ export interface TechItem {
   color?: string; // brand hex; omitted → adapts to the current text color
   generic?: boolean; // true for glyphs standing in for a brand with no icon
   icon?: string; // local SVG brand mark
+  iconLight?: string; // dark-ink variant for light mode, when the mark is white
 }
 
 export interface Project {

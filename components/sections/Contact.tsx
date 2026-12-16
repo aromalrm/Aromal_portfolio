@@ -19,10 +19,24 @@ import {
 } from "lucide-react";
 import { PERSONAL_INFO, SOCIAL_LINKS } from "@/lib/data";
 
+// Mirrors the rules in app/api/contact/route.ts (trimmed, same min/max), so
+// anything that passes here also passes on the server.
 const contactSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Enter a valid email address"),
-  message: z.string().min(10, "Message must be at least 10 characters"),
+  name: z
+    .string()
+    .trim()
+    .min(2, "Name must be at least 2 characters")
+    .max(100, "Name must be 100 characters or fewer"),
+  email: z
+    .string()
+    .trim()
+    .email("Enter a valid email address")
+    .max(254, "Email must be 254 characters or fewer"),
+  message: z
+    .string()
+    .trim()
+    .min(10, "Message must be at least 10 characters")
+    .max(5000, "Message must be 5,000 characters or fewer"),
   // Honeypot — hidden from people; bots that fill it are dropped server-side.
   website: z.string().optional(),
 });
@@ -90,7 +104,11 @@ export function Contact() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, subject: `Message from ${data.name}` }),
+        body: JSON.stringify({
+          ...data,
+          // Server needs 5–200 chars; names are capped at 100, so this fits.
+          subject: `Message from ${data.name}`,
+        }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to send");
@@ -223,22 +241,38 @@ export function Contact() {
                   </label>
                 </div>
                 <div>
+                  <label htmlFor="contact-name" className="sr-only">
+                    Full name
+                  </label>
                   <input
+                    id="contact-name"
                     {...register("name")}
+                    aria-invalid={!!errors.name}
+                    aria-describedby={errors.name ? "contact-name-error" : undefined}
                     placeholder="Full Name"
                     autoComplete="name"
                     className={inputCls(!!errors.name)}
                     disabled={state === "loading"}
                   />
                   {errors.name && (
-                    <p className="text-[10px] text-red-500 mt-1" role="alert">
+                    <p
+                      id="contact-name-error"
+                      className="text-[10px] text-red-500 mt-1"
+                      role="alert"
+                    >
                       {errors.name.message}
                     </p>
                   )}
                 </div>
                 <div>
+                  <label htmlFor="contact-email" className="sr-only">
+                    Email address
+                  </label>
                   <input
+                    id="contact-email"
                     {...register("email")}
+                    aria-invalid={!!errors.email}
+                    aria-describedby={errors.email ? "contact-email-error" : undefined}
                     type="email"
                     placeholder="Email Address"
                     autoComplete="email"
@@ -246,28 +280,46 @@ export function Contact() {
                     disabled={state === "loading"}
                   />
                   {errors.email && (
-                    <p className="text-[10px] text-red-500 mt-1" role="alert">
+                    <p
+                      id="contact-email-error"
+                      className="text-[10px] text-red-500 mt-1"
+                      role="alert"
+                    >
                       {errors.email.message}
                     </p>
                   )}
                 </div>
                 <div className="flex-1 flex flex-col">
+                  <label htmlFor="contact-message" className="sr-only">
+                    Message
+                  </label>
                   <textarea
+                    id="contact-message"
                     {...register("message")}
+                    aria-invalid={!!errors.message}
+                    aria-describedby={
+                      errors.message ? "contact-message-error" : undefined
+                    }
                     rows={4}
                     placeholder="Your Message"
                     className={`${inputCls(!!errors.message)} resize-none flex-1`}
                     disabled={state === "loading"}
                   />
                   {errors.message && (
-                    <p className="text-[10px] text-red-500 mt-1" role="alert">
+                    <p
+                      id="contact-message-error"
+                      className="text-[10px] text-red-500 mt-1"
+                      role="alert"
+                    >
                       {errors.message.message}
                     </p>
                   )}
                 </div>
 
                 {state === "error" && (
-                  <p className="text-[10px] text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg px-2.5 py-1.5">
+                  <p
+                    role="alert"
+                    className="text-[10px] text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg px-2.5 py-1.5">
                     {errorMsg || "Failed to send. Please email directly."}
                   </p>
                 )}

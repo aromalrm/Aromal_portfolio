@@ -25,7 +25,7 @@ const personJsonLd = {
   name: PERSONAL_INFO.name,
   url: siteUrl,
   image: `${siteUrl}/images/profile.jpg`,
-  jobTitle: PERSONAL_INFO.title,
+  jobTitle: PERSONAL_INFO.role,
   ...(EXPERIENCE[0] && {
     worksFor: { "@type": "Organization", name: EXPERIENCE[0].company },
   }),
@@ -68,14 +68,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "/",
-    title: `${PERSONAL_INFO.name} | ${PERSONAL_INFO.title}`,
+    title: `${PERSONAL_INFO.name} | ${PERSONAL_INFO.role}`,
     description: SHORT_DESCRIPTION,
     siteName: "Aromal Ramesh",
     // Image comes from app/opengraph-image.tsx
   },
   twitter: {
     card: "summary_large_image",
-    title: `${PERSONAL_INFO.name} | ${PERSONAL_INFO.title}`,
+    title: `${PERSONAL_INFO.name} | ${PERSONAL_INFO.role}`,
     description: SHORT_DESCRIPTION,
     // Image comes from app/twitter-image.tsx
   },

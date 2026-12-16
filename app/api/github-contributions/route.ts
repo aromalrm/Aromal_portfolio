@@ -11,8 +11,15 @@ import { NextResponse } from "next/server";
 
 const GITHUB_USERNAME = "aromalrm";
 
-// Refresh from GitHub every 15 minutes.
-export const revalidate = 900;
+// Refresh from GitHub every 15 minutes. The route itself runs on each request
+// (so a failure is never cached as the response); the GitHub fetches below are
+// cached for 15 minutes, and Next only caches them when GitHub answers 200.
+const revalidate = 900;
+export const dynamic = "force-dynamic";
+
+// Successful responses can be cached by the CDN; errors must not be.
+const CACHE_OK = `public, s-maxage=${revalidate}, stale-while-revalidate=${revalidate}`;
+const NO_STORE = { "Cache-Control": "no-store" };
 
 type Day = { date: string; count: number; level: number };
 type Payload = { username: string; total: number; days: Day[] };
@@ -123,14 +130,14 @@ export async function GET() {
     if (!data) {
       return NextResponse.json(
         { error: "GitHub contribution data was not found" },
-        { status: 502 },
+        { status: 502, headers: NO_STORE },
       );
     }
-    return NextResponse.json(data);
+    return NextResponse.json(data, { headers: { "Cache-Control": CACHE_OK } });
   } catch {
     return NextResponse.json(
       { error: "Unable to load GitHub contributions" },
-      { status: 502 },
+      { status: 502, headers: NO_STORE },
     );
   }
 }
