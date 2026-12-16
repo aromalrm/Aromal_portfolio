@@ -1,12 +1,17 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Pixel-art boxing match, fight-night style.
+// Anime-style boxing match, fight-night setting.
 //
-// A side-on view of a lit ring in a dark arena: a lighting rig and haze
-// overhead, ringside crowd on the left and right only, a referee, and two
-// fighters — red out of the left corner, blue out of the right — who touch
-// gloves and box in rounds. Drawn with Canvas 2D `fillRect` on whole pixels
-// into a small buffer that the page scales up with `image-rendering:
-// pixelated`, so every shape stays a crisp square. No dependencies.
+// A side-on view of a lit ring in a dark arena: a lighting rig with light
+// shafts and drifting dust overhead, the ringside crowd in silhouette on the
+// left and right, a referee, and two fighters — red out of the left corner,
+// blue out of the right — who touch gloves and box in rounds.
+//
+// Everything is drawn as smooth vector shapes with Canvas 2D at the screen's
+// full resolution, in a cel-shaded cartoon look: bold ink outlines, flat base
+// colours with one hard-edged shadow tone, glossy highlights, motion smears on
+// punches, and impact bursts with focus lines and a little camera shake on
+// heavy shots. The scene is laid out in world units (about two CSS pixels
+// each) and scaled up when drawn. No dependencies.
 // ─────────────────────────────────────────────────────────────────────────────
 
 type RGB = readonly [number, number, number];
@@ -21,6 +26,13 @@ const clamp = (v: number, lo: number, hi: number) =>
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 const shade = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
+const mix = (a: RGB, b: RGB, t: number): RGB => [
+  lerp(a[0], b[0], t),
+  lerp(a[1], b[1], t),
+  lerp(a[2], b[2], t),
+];
+const rgba = (c: RGB, a = 1) =>
+  `rgba(${Math.round(clamp(c[0], 0, 255))},${Math.round(clamp(c[1], 0, 255))},${Math.round(clamp(c[2], 0, 255))},${a})`;
 
 /** Seeded PRNG so the crowd keeps its look across resizes. */
 function mulberry32(seed: number) {
@@ -45,43 +57,44 @@ function pickFrom<T>(items: T[], weights: number[]): T {
 
 // ─── Palette ─────────────────────────────────────────────────────────────────
 
-const ARENA_TOP: RGB = [6, 7, 10];
-const ARENA_LOW: RGB = [16, 17, 22];
-const TRUSS: RGB = [44, 46, 54];
-const TRUSS_LIGHT: RGB = [74, 76, 86];
-const LAMP: RGB = [255, 240, 200];
-const HAZE: RGB = [255, 238, 200];
-const CANVAS_BACK: RGB = [150, 152, 156];
-const CANVAS: RGB = [196, 196, 192];
-const CANVAS_LIT: RGB = [226, 224, 216];
-const APRON: RGB = [18, 20, 30];
-const APRON_EDGE: RGB = [54, 58, 74];
-const POST: RGB = [170, 172, 178];
-const PAD_NEUTRAL: RGB = [222, 222, 226];
+const INK = "#0c0a10"; // outline colour
+const OUT = 0.75; // outline width, world units
+
+const ARENA_TOP: RGB = [5, 6, 10];
+const ARENA_LOW: RGB = [18, 18, 26];
+const TRUSS: RGB = [46, 48, 58];
+const LAMP: RGB = [255, 240, 205];
+const LIGHT: RGB = [255, 232, 190]; // warm key light from the rig
+const CANVAS_BACK: RGB = [132, 134, 142];
+const CANVAS: RGB = [196, 196, 194];
+const APRON: RGB = [16, 18, 28];
+const POST: RGB = [176, 178, 186];
+const PAD_NEUTRAL: RGB = [222, 222, 228];
 const ROPES: RGB[] = [
-  [196, 36, 40], // top: red
-  [228, 228, 232],
-  [228, 228, 232],
-  [40, 70, 170], // bottom: blue
+  [204, 38, 44], // top: red
+  [232, 232, 236],
+  [232, 232, 236],
+  [42, 76, 184], // bottom: blue
 ];
 
-const RED: RGB = [178, 28, 34];
-const RED_DARK: RGB = [116, 16, 22];
-const BLUE: RGB = [30, 70, 170];
-const BLUE_DARK: RGB = [18, 42, 110];
-const WHITE: RGB = [236, 236, 236];
+const RED: RGB = [196, 30, 38];
+const RED_DARK: RGB = [118, 14, 24];
+const BLUE: RGB = [34, 78, 196];
+const BLUE_DARK: RGB = [18, 40, 112];
+const WHITE: RGB = [240, 240, 242];
+const GOLD: RGB = [226, 182, 70];
 
 // What people actually wear to a fight: dark and plain.
 const CLOTHES: RGB[] = [
-  [24, 24, 28], // black
   [24, 24, 28],
-  [40, 42, 48], // charcoal
-  [56, 58, 64], // grey
-  [28, 34, 52], // navy
-  [36, 30, 26], // dark brown
-  [86, 88, 92], // light grey
-  [196, 196, 200], // white shirt
-  [60, 48, 40], // leather jacket
+  [24, 24, 28],
+  [40, 42, 48],
+  [56, 58, 64],
+  [28, 34, 52],
+  [36, 30, 26],
+  [86, 88, 92],
+  [180, 180, 186],
+  [60, 48, 40],
 ];
 const SKINS: RGB[] = [
   [214, 172, 140],
@@ -143,6 +156,7 @@ interface Boxer {
   trim: RGB;
   skin: RGB;
   hair: RGB;
+  spiky: boolean; // hair style
   boots: RGB;
 }
 
@@ -174,10 +188,11 @@ function makeBoxer(side: -1 | 1): Boxer {
     bob: red ? 0 : Math.PI,
     trunks: red ? RED : BLUE,
     trunksDark: red ? RED_DARK : BLUE_DARK,
-    trim: red ? WHITE : [214, 176, 70],
-    skin: red ? [208, 152, 112] : [112, 74, 50],
-    hair: red ? [36, 26, 20] : [16, 12, 12],
-    boots: red ? WHITE : [22, 22, 26],
+    trim: red ? WHITE : GOLD,
+    skin: red ? [226, 170, 128] : [128, 84, 58],
+    hair: red ? [34, 22, 18] : [14, 12, 16],
+    spiky: red,
+    boots: red ? WHITE : [26, 26, 32],
   };
 }
 
@@ -188,7 +203,7 @@ interface Referee {
   side: -1 | 1; // which side of the fighters he hovers on
 }
 
-// ─── Scenery ─────────────────────────────────────────────────────────────────
+// ─── Scenery and effects ─────────────────────────────────────────────────────
 
 interface Fan {
   x: number;
@@ -219,9 +234,23 @@ interface Flash {
   age: number;
 }
 
-type Phase = "walkout" | "touch" | "fight" | "break";
+interface Impact {
+  x: number;
+  y: number;
+  age: number;
+  heavy: boolean;
+  rot: number;
+  dir: number;
+}
 
-type BoxFn = (lx: number, ly: number, w: number, h: number, c: RGB, a?: number) => void;
+interface Mote {
+  x: number;
+  y: number;
+  r: number;
+  phase: number;
+}
+
+type Phase = "walkout" | "touch" | "fight" | "break";
 
 // ─── Scene ───────────────────────────────────────────────────────────────────
 
@@ -229,16 +258,19 @@ export class BoxingRing {
   private ctx: CanvasRenderingContext2D;
   private w = 0;
   private h = 0;
+  private scale = 1; // device pixels per world unit
   private time = 0;
 
   // Layout, recomputed on resize.
   private cx = 0;
   private floorY = 0; // front edge of the canvas
-  private depth = 0; // canvas depth in pixels (back edge is higher)
+  private depth = 0; // canvas depth (back edge is higher)
   private ringL = 0;
   private ringR = 0;
   private postH = 44;
   private trussY = 0;
+  private lamps: number[] = [];
+  private motes: Mote[] = [];
 
   private fans: Fan[] = [];
   private red = makeBoxer(-1);
@@ -246,33 +278,47 @@ export class BoxingRing {
   private ref: Referee = { x: 0, walk: 0, moving: false, side: 1 };
   private sparks: Spark[] = [];
   private flashes: Flash[] = [];
+  private impacts: Impact[] = [];
+  private focus: { x: number; y: number; t: number } | null = null;
+  private shake = 0;
   private phase: Phase = "walkout";
   private phaseT = 0;
   private excitement = 0.25;
   private flurry = 0;
   private bell = 0;
 
-  constructor(private canvas: HTMLCanvasElement, width: number, height: number) {
+  constructor(
+    private canvas: HTMLCanvasElement,
+    width: number,
+    height: number,
+    scale: number,
+  ) {
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas 2D is not available");
     this.ctx = ctx;
-    this.resize(width, height);
+    this.resize(width, height, scale);
     this.red.x = this.cornerX(-1);
     this.blue.x = this.cornerX(1);
     this.ref.x = this.cx;
     this.bell = 1;
   }
 
-  resize(width: number, height: number) {
+  /** Size in world units, and device pixels per world unit. */
+  resize(width: number, height: number, scale: number) {
     width = Math.max(120, Math.round(width));
     height = Math.max(70, Math.round(height));
+    const pw = Math.round(width * scale);
+    const ph = Math.round(height * scale);
+    if (this.canvas.width !== pw || this.canvas.height !== ph) {
+      this.canvas.width = pw;
+      this.canvas.height = ph;
+    }
+    this.scale = scale;
     if (width === this.w && height === this.h) return;
     const oldL = this.ringL;
     const oldR = this.ringR;
     this.w = width;
     this.h = height;
-    this.canvas.width = width;
-    this.canvas.height = height;
     this.layout();
     if (oldR > oldL) {
       const map = (x: number) =>
@@ -293,11 +339,25 @@ export class BoxingRing {
     this.ringL = this.cx - half;
     this.ringR = this.cx + half;
     this.trussY = Math.max(4, Math.round(h * 0.07));
+    this.lamps = [];
+    for (let x = this.ringL - 2; x <= this.ringR + 2; x += 18) this.lamps.push(x);
+
+    const rng = mulberry32(11);
+    const pick = <T>(list: readonly T[]) => list[Math.floor(rng() * list.length)];
+
+    // Dust hanging in the light over the ring.
+    this.motes = [];
+    for (let i = 0; i < 46; i += 1) {
+      this.motes.push({
+        x: lerp(this.ringL, this.ringR, rng()),
+        y: lerp(this.trussY + 6, this.floorY - this.depth, rng()),
+        r: 0.25 + rng() * 0.45,
+        phase: rng() * Math.PI * 2,
+      });
+    }
 
     // Ringside crowd: rows of seats on the floor to the left and right of the
     // ring, front row lowest, each row further back sitting a little higher.
-    const rng = mulberry32(11);
-    const pick = <T>(list: readonly T[]) => list[Math.floor(rng() * list.length)];
     this.fans = [];
     const rows = 4;
     for (let row = rows - 1; row >= 0; row -= 1) {
@@ -342,7 +402,7 @@ export class BoxingRing {
   private addFlash() {
     const fan = this.fans[Math.floor(Math.random() * this.fans.length)];
     if (!fan) return;
-    this.flashes.push({ x: fan.x + 3, y: this.fanY(fan) - 4, age: 0 });
+    this.flashes.push({ x: fan.x + 4, y: this.fanY(fan) - 5, age: 0 });
   }
 
   private fanY(f: Fan) {
@@ -357,6 +417,13 @@ export class BoxingRing {
     this.excitement = Math.max(0.15, this.excitement - dt * 0.16);
     this.flurry = Math.max(0, this.flurry - dt);
     this.bell = Math.max(0, this.bell - dt * 1.4);
+    this.shake = Math.max(0, this.shake - dt);
+    if (this.focus) {
+      this.focus.t -= dt;
+      if (this.focus.t <= 0) this.focus = null;
+    }
+    for (const im of this.impacts) im.age += dt;
+    this.impacts = this.impacts.filter((im) => im.age < 0.18);
 
     if (Math.random() < dt * (0.5 + this.excitement * 5)) this.addFlash();
     for (const f of this.flashes) f.age += dt;
@@ -598,7 +665,8 @@ export class BoxingRing {
     const guarding = def.action === "none" && def.hitT <= 0;
     if (guarding && Math.random() < (spec.target === "head" ? 0.4 : 0.25)) {
       def.blockT = 0.2;
-      this.burst(hx, hy, 3, [200, 200, 210], 22, 0);
+      this.burst(hx, hy, 3, [210, 214, 226], 22, 0);
+      this.impacts.push({ x: hx, y: hy, age: 0.06, heavy: false, rot: Math.random() * 6, dir: att.dir });
       return;
     }
     const heavy = action !== "jab";
@@ -610,6 +678,12 @@ export class BoxingRing {
     def.x += att.dir * (heavy ? 3 : 1.5);
     this.excitement = Math.min(1, this.excitement + (heavy ? 0.3 : 0.12));
     this.burst(hx, hy, heavy ? 6 : 3, [255, 250, 230], 34, att.dir);
+    this.impacts.push({ x: hx, y: hy, age: 0, heavy, rot: Math.random() * 6, dir: att.dir });
+    // The big ones get the full treatment: focus lines and a jolt of the camera.
+    if (heavy && Math.random() < 0.55) {
+      this.focus = { x: hx, y: hy, t: 0.14 };
+      this.shake = 0.12;
+    }
     if (def.hitHigh) this.burst(def.x, hy - 2, heavy ? 4 : 2, [190, 220, 255], 28, att.dir);
   }
 
@@ -631,189 +705,429 @@ export class BoxingRing {
 
   // ─── Drawing helpers ─────────────────────────────────────────────────────
 
-  private fill(x: number, y: number, w: number, h: number, c: RGB, a = 1) {
-    if (w <= 0 || h <= 0) return;
-    this.ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
-    this.ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  private poly(pts: readonly (readonly [number, number])[]) {
+    const c = this.ctx;
+    c.beginPath();
+    c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i += 1) c.lineTo(pts[i][0], pts[i][1]);
+    c.closePath();
   }
 
-  /** Thick line between two points, as stacked squares. */
-  private line(x0: number, y0: number, x1: number, y1: number, t: number, c: RGB, a = 1) {
-    const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
-    const o = Math.floor(t / 2);
-    for (let i = 0; i <= n; i += 1) {
-      const k = i / n;
-      this.fill(Math.round(lerp(x0, x1, k)) - o, Math.round(lerp(y0, y1, k)) - o, t, t, c, a);
+  /**
+   * A cel-shaded shape: flat base colour, a hard-edged shadow painted inside
+   * the shape's clip, then an ink outline on top.
+   */
+  private cel(build: () => void, base: string, shadow?: () => void, ink = OUT) {
+    const c = this.ctx;
+    build();
+    c.fillStyle = base;
+    c.fill();
+    if (shadow) {
+      c.save();
+      build();
+      c.clip();
+      shadow();
+      c.restore();
     }
+    if (ink > 0) {
+      build();
+      c.lineJoin = "round";
+      c.strokeStyle = INK;
+      c.lineWidth = ink;
+      c.stroke();
+    }
+  }
+
+  /**
+   * A jointed limb (thigh and shin, upper arm and forearm) as thick round
+   * strokes: one ink silhouette for the whole chain so the joints stay clean,
+   * the base colour on top, then a shadow band down the underside.
+   */
+  private limb(pts: Vec[], widths: number[], base: string, shadow: string) {
+    const c = this.ctx;
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    const seg = (i: number, w: number, style: string, o = 0) => {
+      const a = pts[i];
+      const b = pts[i + 1];
+      let nx = 0;
+      let ny = 0;
+      if (o) {
+        const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        nx = -(b.y - a.y) / len;
+        ny = (b.x - a.x) / len;
+        // Shadow on the lower side, or the back for a vertical limb.
+        if (ny < -0.05 || (Math.abs(ny) <= 0.05 && nx > 0)) {
+          nx = -nx;
+          ny = -ny;
+        }
+      }
+      c.beginPath();
+      c.moveTo(a.x + nx * o, a.y + ny * o);
+      c.lineTo(b.x + nx * o, b.y + ny * o);
+      c.strokeStyle = style;
+      c.lineWidth = w;
+      c.stroke();
+    };
+    for (let i = 0; i < pts.length - 1; i += 1) seg(i, widths[i] + OUT * 2, INK);
+    for (let i = 0; i < pts.length - 1; i += 1) seg(i, widths[i], base);
+    for (let i = 0; i < pts.length - 1; i += 1) seg(i, widths[i] * 0.42, shadow, widths[i] * 0.26);
   }
 
   // ─── Arena ───────────────────────────────────────────────────────────────
 
   private drawArena() {
-    const { w, floorY } = this;
-    const bands = 8;
-    for (let i = 0; i < bands; i += 1) {
-      const k = i / (bands - 1);
-      const c: RGB = [
-        lerp(ARENA_TOP[0], ARENA_LOW[0], k),
-        lerp(ARENA_TOP[1], ARENA_LOW[1], k),
-        lerp(ARENA_TOP[2], ARENA_LOW[2], k),
-      ];
-      this.fill(0, Math.floor((floorY * i) / bands), w, Math.ceil(floorY / bands) + 1, c);
-    }
-    this.fill(0, floorY, w, this.h - floorY, [10, 10, 14]);
+    const c = this.ctx;
+    const { w, h, floorY } = this;
+    const sky = c.createLinearGradient(0, 0, 0, floorY);
+    sky.addColorStop(0, rgba(ARENA_TOP));
+    sky.addColorStop(1, rgba(ARENA_LOW));
+    c.fillStyle = sky;
+    c.fillRect(0, 0, w, floorY);
+    c.fillStyle = rgba([9, 9, 13]);
+    c.fillRect(0, floorY, w, h - floorY);
+    // A soft glow of spill light behind the ring.
+    const glow = c.createRadialGradient(this.cx, floorY - 10, 4, this.cx, floorY - 10, (this.ringR - this.ringL) * 0.75);
+    glow.addColorStop(0, rgba(LIGHT, 0.09));
+    glow.addColorStop(1, rgba(LIGHT, 0));
+    c.fillStyle = glow;
+    c.fillRect(0, 0, w, h);
   }
 
   private drawRig() {
-    const { ringL, ringR, trussY, floorY } = this;
-    const left = ringL - 10;
-    const right = ringR + 10;
-    const lamps: number[] = [];
-    for (let x = left + 8; x <= right - 8; x += 16) lamps.push(x);
+    const c = this.ctx;
+    const { ringL, ringR, trussY, floorY, cx } = this;
+    const left = ringL - 12;
+    const right = ringR + 12;
+    const top = trussY + 5;
+    const bottom = floorY - this.depth * 0.5;
 
-    // Light beams down onto the canvas, through a little haze.
-    const top = trussY + 3;
-    const bottom = floorY - this.depth;
-    for (let y = top; y < bottom; y += 1) {
-      const k = (y - top) / (bottom - top);
-      for (const lx of lamps) {
-        const x = lerp(lx, lerp(lx, this.cx, 0.55), k);
-        const half = lerp(1.5, 9, k);
-        this.fill(x - half, y, half * 2, 1, HAZE, 0.018 + k * 0.012);
-      }
+    // Light shafts from every lamp down onto the canvas, through haze.
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    for (const lx of this.lamps) {
+      const bx = lerp(lx, cx, 0.5);
+      const g = c.createLinearGradient(0, top, 0, bottom);
+      g.addColorStop(0, rgba(LIGHT, 0.12));
+      g.addColorStop(1, rgba(LIGHT, 0.025));
+      c.fillStyle = g;
+      this.poly([
+        [lx - 1.2, top],
+        [lx + 1.2, top],
+        [bx + 11, bottom],
+        [bx - 11, bottom],
+      ]);
+      c.fill();
     }
-    // A broad pool of light over the whole ring.
-    for (let y = top; y < bottom; y += 2) {
-      const k = (y - top) / (bottom - top);
-      const half = lerp((right - left) * 0.3, (ringR - ringL) / 2 + 4, k);
-      for (const [f, al] of [[1, 0.012], [0.75, 0.014], [0.5, 0.016]] as const) {
-        this.fill(this.cx - half * f, y, half * 2 * f, 2, HAZE, al + k * al * 1.2);
-      }
+    // Dust turning slowly in the light.
+    for (const m of this.motes) {
+      const x = m.x + Math.sin(this.time * 0.25 + m.phase) * 4;
+      const y = m.y + Math.cos(this.time * 0.18 + m.phase * 1.3) * 2.5;
+      const a = 0.18 + 0.18 * Math.sin(this.time * 0.9 + m.phase);
+      c.fillStyle = rgba(LIGHT, a);
+      c.beginPath();
+      c.arc(x, y, m.r, 0, Math.PI * 2);
+      c.fill();
     }
+    c.restore();
+
+    // Rigging cables up into the dark.
+    c.strokeStyle = rgba(TRUSS, 0.7);
+    c.lineWidth = 0.5;
+    c.beginPath();
+    c.moveTo(left + 8, 0);
+    c.lineTo(left + 8, trussY);
+    c.moveTo(right - 8, 0);
+    c.lineTo(right - 8, trussY);
+    c.stroke();
 
     // The truss: two chords with a zig-zag lattice.
-    this.fill(left, trussY, right - left, 1, TRUSS_LIGHT);
-    this.fill(left, trussY + 3, right - left, 1, TRUSS);
-    for (let x = left; x < right; x += 1) {
-      const z = (x - left) % 6;
-      this.fill(x, trussY + 1 + (z < 3 ? 0 : 1), 1, 1, TRUSS, 0.9);
+    c.strokeStyle = rgba(TRUSS);
+    c.lineWidth = 0.8;
+    c.beginPath();
+    c.moveTo(left, trussY);
+    c.lineTo(right, trussY);
+    c.moveTo(left, trussY + 3.5);
+    c.lineTo(right, trussY + 3.5);
+    for (let x = left; x < right; x += 4) {
+      c.moveTo(x, trussY);
+      c.lineTo(x + 2, trussY + 3.5);
+      c.lineTo(x + 4, trussY);
     }
-    // Rigging cables up into the dark.
-    this.fill(left + 6, 0, 1, trussY, TRUSS, 0.6);
-    this.fill(right - 7, 0, 1, trussY, TRUSS, 0.6);
-    for (const lx of lamps) {
-      this.fill(lx - 1, trussY + 4, 3, 2, [30, 30, 34]);
-      this.fill(lx - 1, trussY + 6, 3, 1, LAMP);
-      this.fill(lx - 2, trussY + 7, 5, 1, LAMP, 0.35);
+    c.stroke();
+
+    // Lamp heads with a hot glow.
+    for (const lx of this.lamps) {
+      c.fillStyle = "#1a1a20";
+      c.beginPath();
+      c.roundRect(lx - 2, trussY + 3.5, 4, 3, 0.8);
+      c.fill();
+      const g = c.createRadialGradient(lx, trussY + 7, 0, lx, trussY + 7, 6);
+      g.addColorStop(0, rgba(LAMP, 0.95));
+      g.addColorStop(0.25, rgba(LAMP, 0.4));
+      g.addColorStop(1, rgba(LAMP, 0));
+      c.fillStyle = g;
+      c.fillRect(lx - 6, trussY + 1, 12, 12);
     }
   }
 
-  private drawCrowd() {
-    const ex = this.excitement;
-    for (const f of this.fans) {
-      const fade = 1 - f.row * 0.17; // further rows sit in more darkness
-      const hype = ex * (0.35 + f.eager * 0.85);
-      const standing = hype > 0.78;
-      const up = standing && Math.sin(this.time * 7 + f.phase) > 0.3;
-      const baseY = this.fanY(f) - (standing ? 3 : 0);
-      const fx = f.x;
-      const clothes = shade(f.clothes, fade * 0.9);
-      const skin = shade(f.skin, fade * 0.75);
-      const hair = shade(f.hair, fade);
-      // Ring light catches the side of each person that faces the ring.
-      const rim = (c: RGB): RGB => shade(c, 1.35);
-      const sx = (lx: number) => (f.facing === 1 ? fx + lx : fx + 7 - lx);
+  // ─── Ring ────────────────────────────────────────────────────────────────
 
-      // Torso and shoulders (seated, so it runs down out of view).
-      this.fill(fx, baseY, 8, 12, clothes);
-      this.fill(fx + 1, baseY - 1, 6, 1, clothes);
-      this.fill(sx(7), baseY, 1, 12, rim(clothes), 0.8);
-      // Neck and head.
-      this.fill(fx + 3, baseY - 2, 2, 1, skin);
-      this.fill(fx + 2, baseY - 7, 4, 5, skin);
-      this.fill(fx + 1, baseY - 6, 6, 3, skin);
-      if (!f.bald) {
-        this.fill(fx + 2, baseY - 8, 4, 2, hair);
-        this.fill(sx(1), baseY - 7, 2, 3, hair);
-      }
-      this.fill(sx(6), baseY - 6, 1, 3, rim(skin), 0.9);
-      if (up) {
-        // Arms up when something lands.
-        this.fill(sx(-1), baseY - 8, 2, 8, clothes);
-        this.fill(sx(-1), baseY - 10, 2, 2, skin);
-        if (f.eager > 0.6) {
-          this.fill(sx(8), baseY - 9, 2, 9, rim(clothes));
-          this.fill(sx(8), baseY - 11, 2, 2, rim(skin));
-        }
-      } else if (f.phone) {
-        // Filming it: a phone screen held up in front of the face.
-        this.fill(sx(7), baseY - 6, 2, 3, [150, 200, 255], 0.9);
-        this.fill(sx(6), baseY - 7, 4, 5, [150, 200, 255], 0.1);
-      }
+  private ropeYs(base: number) {
+    return ROPES.map((_, i) => base - this.postH * (0.88 - i * 0.22));
+  }
+
+  private rope(x0: number, x1: number, y: number, color: RGB, width: number, ink = true) {
+    const c = this.ctx;
+    const sag = (x1 - x0) * 0.008;
+    const path = () => {
+      c.beginPath();
+      c.moveTo(x0, y);
+      c.quadraticCurveTo((x0 + x1) / 2, y + sag * 2, x1, y);
+    };
+    c.lineCap = "round";
+    if (ink) {
+      path();
+      c.strokeStyle = INK;
+      c.lineWidth = width + OUT * 1.6;
+      c.stroke();
     }
-    for (const fl of this.flashes) {
-      const a = 1 - fl.age / 0.12;
-      this.fill(fl.x, fl.y, 1, 1, [255, 255, 255], a);
-      this.fill(fl.x - 2, fl.y, 5, 1, [255, 255, 255], a * 0.4);
-      this.fill(fl.x, fl.y - 2, 1, 5, [255, 255, 255], a * 0.4);
-    }
+    path();
+    c.strokeStyle = rgba(color);
+    c.lineWidth = width;
+    c.stroke();
+    // Shine along the top of the rope.
+    c.save();
+    c.translate(0, -width * 0.22);
+    path();
+    c.strokeStyle = rgba(mix(color, [255, 255, 255], 0.6), 0.7);
+    c.lineWidth = width * 0.3;
+    c.stroke();
+    c.restore();
   }
 
   private drawPost(x: number, base: number, height: number, pad: RGB, dim = 1) {
-    this.fill(x - 1, base - height, 3, height, shade(POST, dim));
-    this.fill(x - 2, base - height - 1, 5, 2, shade(POST, dim * 1.1));
+    const c = this.ctx;
+    this.cel(
+      () => {
+        c.beginPath();
+        c.roundRect(x - 1.5, base - height, 3, height, 0.8);
+      },
+      rgba(shade(POST, dim)),
+      () => {
+        c.fillStyle = rgba(shade(POST, dim * 0.7));
+        c.fillRect(x, base - height, 2, height);
+      },
+      dim < 1 ? OUT * 0.7 : OUT,
+    );
     // Turnbuckle pad covering the rope ties.
-    const padH = Math.round(height * 0.72);
-    this.fill(x - 2, base - height + 2, 5, padH, shade(pad, dim));
-    this.fill(x - 2, base - height + 2, 1, padH, shade(pad, dim * 1.25));
-  }
-
-  private ropeYs(base: number) {
-    return ROPES.map((_, i) => base - Math.round(this.postH * (0.88 - i * 0.22)));
+    const padH = height * 0.72;
+    this.cel(
+      () => {
+        c.beginPath();
+        c.roundRect(x - 2.8, base - height + 2, 5.6, padH, 2);
+      },
+      rgba(shade(pad, dim)),
+      () => {
+        c.fillStyle = rgba(shade(pad, dim * 0.7));
+        c.fillRect(x + 0.6, base - height, 4, padH + 4);
+        c.fillStyle = rgba(mix(pad, [255, 255, 255], 0.5), 0.6 * dim);
+        c.fillRect(x - 2, base - height + 3, 0.9, padH - 2);
+      },
+      dim < 1 ? OUT * 0.7 : OUT,
+    );
   }
 
   private drawRingBack() {
-    const { ringL, ringR, floorY, depth } = this;
+    const c = this.ctx;
+    const { ringL, ringR, floorY, depth, cx } = this;
     const back = floorY - depth;
     // Back posts are further away: inset and darker (neutral corners).
-    this.drawPost(ringL + 4, back, this.postH - 2, PAD_NEUTRAL, 0.62);
-    this.drawPost(ringR - 4, back, this.postH - 2, PAD_NEUTRAL, 0.62);
+    this.drawPost(ringL + 4, back, this.postH - 2, PAD_NEUTRAL, 0.6);
+    this.drawPost(ringR - 4, back, this.postH - 2, PAD_NEUTRAL, 0.6);
     this.ropeYs(back).forEach((y, i) =>
-      this.fill(ringL + 6, y, ringR - ringL - 11, 1, shade(ROPES[i], 0.55)),
+      this.rope(ringL + 6, ringR - 6, y, shade(ROPES[i], 0.5), 0.9, false),
     );
 
-    // Canvas: darker at the back edge, brightest under the lights.
-    this.fill(ringL - 1, back, ringR - ringL + 3, depth, CANVAS_BACK);
-    this.fill(ringL + 2, back + 1, ringR - ringL - 3, depth - 1, CANVAS);
-    const lit = Math.round((ringR - ringL) * 0.32);
-    this.fill(this.cx - lit, back + 1, lit * 2, depth - 1, CANVAS_LIT);
-    this.fill(ringL - 1, floorY - 1, ringR - ringL + 3, 1, shade(CANVAS, 0.85));
+    // Canvas, with a pool of light in the middle.
+    const g = c.createLinearGradient(0, back, 0, floorY);
+    g.addColorStop(0, rgba(CANVAS_BACK));
+    g.addColorStop(1, rgba(CANVAS));
+    c.fillStyle = g;
+    c.fillRect(ringL - 1, back, ringR - ringL + 2, depth);
+    c.save();
+    c.beginPath();
+    c.rect(ringL - 1, back, ringR - ringL + 2, depth);
+    c.clip();
+    c.translate(cx, back + depth * 0.55);
+    c.scale(1, (depth * 1.4) / (ringR - ringL));
+    const pool = c.createRadialGradient(0, 0, 0, 0, 0, (ringR - ringL) * 0.5);
+    pool.addColorStop(0, "rgba(255,248,232,0.55)");
+    pool.addColorStop(1, "rgba(255,248,232,0)");
+    c.fillStyle = pool;
+    c.fillRect(-(ringR - ringL), -(ringR - ringL), (ringR - ringL) * 2, (ringR - ringL) * 2);
+    c.restore();
+    c.strokeStyle = INK;
+    c.lineWidth = OUT * 0.8;
+    c.beginPath();
+    c.moveTo(ringL - 1, back);
+    c.lineTo(ringR + 1, back);
+    c.stroke();
   }
 
   private drawRingFront() {
-    const { ringL, ringR, floorY, h } = this;
+    const c = this.ctx;
+    const { ringL, ringR, floorY, h, cx } = this;
     const ys = this.ropeYs(floorY);
-    ys.forEach((y, i) => {
-      this.fill(ringL + 1, y, ringR - ringL - 1, 1, ROPES[i]);
-      this.fill(ringL + 1, y + 1, ringR - ringL - 1, 1, shade(ROPES[i], 0.5), 0.6);
-    });
     // Rope spacers (vertical straps) a third of the way along.
     for (const t of [1 / 3, 2 / 3]) {
-      const x = Math.round(lerp(ringL, ringR, t));
-      this.fill(x, ys[0], 1, ys[ys.length - 1] - ys[0] + 1, [200, 200, 204], 0.8);
+      const x = lerp(ringL, ringR, t);
+      this.cel(
+        () => {
+          c.beginPath();
+          c.rect(x - 0.6, ys[0], 1.2, ys[ys.length - 1] - ys[0]);
+        },
+        rgba([210, 210, 214]),
+        undefined,
+        OUT * 0.6,
+      );
     }
+    ys.forEach((y, i) => this.rope(ringL + 1, ringR - 1, y, ROPES[i], 1.3));
     this.drawPost(ringL, floorY, this.postH, RED);
     this.drawPost(ringR, floorY, this.postH, BLUE);
 
     // Apron skirt below the canvas, with a plain board panel in the middle.
     const apronH = h - floorY;
-    this.fill(ringL - 3, floorY, ringR - ringL + 7, apronH, APRON);
-    this.fill(ringL - 3, floorY, ringR - ringL + 7, 1, APRON_EDGE);
-    const pw = Math.round((ringR - ringL) * 0.34);
-    this.fill(this.cx - pw / 2, floorY + 3, pw, Math.max(2, apronH - 6), [30, 34, 50]);
-    this.fill(this.cx - pw / 2, floorY + 3, pw, 1, [60, 66, 92]);
-    this.fill(ringL - 3, floorY + 1, 3, apronH, RED_DARK);
-    this.fill(ringR + 1, floorY + 1, 3, apronH, BLUE_DARK);
+    const g = c.createLinearGradient(0, floorY, 0, h);
+    g.addColorStop(0, rgba([30, 34, 50]));
+    g.addColorStop(1, rgba(APRON));
+    this.cel(
+      () => {
+        c.beginPath();
+        c.rect(ringL - 3, floorY, ringR - ringL + 6, apronH + 2);
+      },
+      "#000",
+      () => {
+        c.fillStyle = g;
+        c.fillRect(ringL - 3, floorY, ringR - ringL + 6, apronH + 2);
+        c.fillStyle = rgba(RED_DARK);
+        c.fillRect(ringL - 3, floorY, 3, apronH + 2);
+        c.fillStyle = rgba(BLUE_DARK);
+        c.fillRect(ringR, floorY, 3, apronH + 2);
+      },
+    );
+    const pw = (ringR - ringL) * 0.34;
+    c.strokeStyle = rgba([70, 78, 110], 0.8);
+    c.lineWidth = 0.5;
+    c.beginPath();
+    c.roundRect(cx - pw / 2, floorY + 3, pw, Math.max(2, apronH - 6), 1);
+    c.stroke();
+  }
+
+  // ─── Crowd ───────────────────────────────────────────────────────────────
+
+  private drawCrowd() {
+    const c = this.ctx;
+    const ex = this.excitement;
+    for (const f of this.fans) {
+      const fade = 1 - f.row * 0.16; // further rows sit in more darkness
+      const hype = ex * (0.35 + f.eager * 0.85);
+      const standing = hype > 0.78;
+      const up = standing && Math.sin(this.time * 7 + f.phase) > 0.3;
+      const y = this.fanY(f) - (standing ? 3 : 0);
+      const x = f.x;
+      const toward = f.facing; // the ring is this way
+      // Mostly silhouettes against the ring light, with a rim of light on the
+      // side of each person that faces the ring.
+      const body = rgba(shade(mix(f.clothes, [8, 8, 12], 0.45), fade));
+      const skin = rgba(shade(f.skin, 0.38 * fade));
+      const hair = rgba(shade(f.hair, 0.7 * fade));
+      const rim = rgba(LIGHT, 0.55 * fade);
+      const near = toward === 1 ? x + 8 : x; // ring-side edge
+
+      if (up) {
+        c.lineCap = "round";
+        c.strokeStyle = body;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(near - toward * 1.5, y + 1);
+        c.lineTo(near + toward * 0.5, y - 9);
+        if (f.eager > 0.6) {
+          const far = toward === 1 ? x : x + 8;
+          c.moveTo(far + toward * 1.5, y + 1);
+          c.lineTo(far - toward * 0.5, y - 9);
+        }
+        c.stroke();
+      }
+
+      // Shoulders running down out of view.
+      c.fillStyle = body;
+      c.beginPath();
+      c.moveTo(x, y + 13);
+      c.lineTo(x, y + 2);
+      c.quadraticCurveTo(x, y - 0.5, x + 2.5, y - 0.8);
+      c.lineTo(x + 5.5, y - 0.8);
+      c.quadraticCurveTo(x + 8, y - 0.5, x + 8, y + 2);
+      c.lineTo(x + 8, y + 13);
+      c.closePath();
+      c.fill();
+      // Head.
+      c.fillStyle = skin;
+      c.beginPath();
+      c.ellipse(x + 4, y - 4.2, 2.7, 3.1, 0, 0, Math.PI * 2);
+      c.fill();
+      if (!f.bald) {
+        c.fillStyle = hair;
+        c.beginPath();
+        c.ellipse(x + 4 - toward * 0.5, y - 5.6, 2.9, 2.1, 0, Math.PI, Math.PI * 2);
+        c.lineTo(x + 4 - toward * 2.9, y - 3.4);
+        c.fill();
+      }
+      // Rim light.
+      c.strokeStyle = rim;
+      c.lineWidth = 0.6;
+      c.beginPath();
+      const a0 = toward === 1 ? -1.1 : Math.PI - 0.9;
+      c.ellipse(x + 4, y - 4.2, 2.5, 2.9, 0, a0, a0 + 2);
+      c.moveTo(near - toward * 0.4, y + 0.6);
+      c.lineTo(near - toward * 0.4, y + 12);
+      c.stroke();
+      if (up) {
+        c.fillStyle = skin;
+        c.beginPath();
+        c.arc(near + toward * 0.5, y - 9.6, 1.1, 0, Math.PI * 2);
+        c.fill();
+      } else if (f.phone) {
+        // Filming it: a glowing phone held up in front of the face.
+        const px = near + toward * 0.6;
+        const g = c.createRadialGradient(px, y - 4.5, 0, px, y - 4.5, 5);
+        g.addColorStop(0, "rgba(170,210,255,0.35)");
+        g.addColorStop(1, "rgba(170,210,255,0)");
+        c.fillStyle = g;
+        c.fillRect(px - 5, y - 9.5, 10, 10);
+        c.fillStyle = "rgba(200,228,255,0.95)";
+        c.fillRect(px - 0.9, y - 6, 1.8, 3);
+      }
+    }
+    for (const fl of this.flashes) this.sparkle(fl.x, fl.y, 1 - fl.age / 0.12, 3.2);
+  }
+
+  /** Four-point camera-flash sparkle. */
+  private sparkle(x: number, y: number, a: number, r: number) {
+    const c = this.ctx;
+    const g = c.createRadialGradient(x, y, 0, x, y, r * 1.4);
+    g.addColorStop(0, `rgba(255,255,255,${0.6 * a})`);
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = g;
+    c.fillRect(x - r * 1.4, y - r * 1.4, r * 2.8, r * 2.8);
+    c.fillStyle = `rgba(255,255,255,${a})`;
+    c.beginPath();
+    c.moveTo(x, y - r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.quadraticCurveTo(x, y, x, y + r);
+    c.quadraticCurveTo(x, y, x - r, y);
+    c.quadraticCurveTo(x, y, x, y - r);
+    c.fill();
   }
 
   // ─── People in the ring ──────────────────────────────────────────────────
@@ -830,142 +1144,542 @@ export class BoxingRing {
     return { x: s.x + Math.cos(ang) * U, y: s.y + Math.sin(ang) * U };
   }
 
-  private drawBoxer(b: Boxer) {
-    const d = b.dir;
-    const foot = this.footY();
-    const X = (lx: number) => b.x + d * lx;
-    const box: BoxFn = (lx, ly, w, h, c, a = 1) => {
-      const x0 = d === 1 ? X(lx) : X(lx + w);
-      this.fill(x0, foot + ly, w, h, c, a);
-    };
-    const seg = (x0: number, y0: number, x1: number, y1: number, t: number, c: RGB) =>
-      this.line(X(x0), foot + y0, X(x1), foot + y1, t, c);
-
-    const skin = b.skin;
-    const dark = shade(skin, 0.72);
-    const light = shade(skin, 1.16);
-    const bob = b.moving ? 0 : Math.round(Math.sin(b.bob) * 0.7);
-    const c = Math.round(b.crouch) + bob; // upper body drops by this
-    const l = Math.round(b.lean); // upper body shifts forward by this
-    const hd = l + Math.round(b.head);
-    const step = b.moving ? Math.sin(b.walk) : 0;
-    const st = Math.round(step);
-
-    // Shadow on the canvas.
-    this.fill(b.x - 10, foot + 1, 21, 1, [0, 0, 0], 0.3);
-
-    // Rear arm, behind the body.
-    const rs = { x: -2 + l, y: -36 + c };
-    const rh = { x: b.rear.x + l, y: b.rear.y + c };
-    const re = this.elbow(rs, rh, false);
-    seg(rs.x, rs.y, re.x, re.y, 3, dark);
-    seg(re.x, re.y, rh.x - 1, rh.y + 1, 3, dark);
-    this.glove(box, rh, shade(b.trunks, 0.78));
-
-    // Legs: orthodox stance, knees bent; rear leg first.
-    const hipY = -21 + Math.min(c, 3);
-    const kneeY = -11 + Math.round(Math.min(c, 4) / 2);
-    const rf = -7 - Math.round(step * 2);
-    const lf = 6 + Math.round(step * 2);
-    seg(-2, hipY, -5 + st, kneeY, 4, dark);
-    seg(-5 + st, kneeY, rf, -5, 3, dark);
-    seg(2, hipY, 5 - st, kneeY, 4, skin);
-    seg(5 - st, kneeY, lf, -5, 3, skin);
-    // Socks and boots.
-    for (const [fx, col] of [
-      [rf, shade(b.boots, 0.8)],
-      [lf, b.boots],
-    ] as const) {
-      box(fx - 2, -6, 4, 1, WHITE);
-      box(fx - 2, -5, 5, 4, col);
-      box(fx - 2, -1, 6, 1, shade(col, 0.6));
-    }
-
-    // Trunks: waistband, side stripe.
-    const ty = -27 + c;
-    const tl = Math.round(l / 2);
-    box(-5 + tl, ty, 11, 9 - Math.min(c, 3), b.trunks);
-    box(-5 + tl, ty, 11, 2, b.trim);
-    box(-5 + tl, ty + 2, 1, 6, b.trunksDark);
-    box(4 + tl, ty + 3, 1, 5, b.trim);
-
-    // Torso: chest, a little definition, darker on the far side.
-    const top = -38 + c;
-    box(-4 + l, top, 9, 11, skin);
-    box(-4 + l, top, 2, 11, dark);
-    box(1 + l, top + 4, 4, 1, dark); // pec line
-    box(1 + l, top + 7, 1, 1, dark); // abs
-    box(3 + l, top + 7, 1, 1, dark);
-    box(3 + l, top + 1, 2, 2, light); // light on the shoulder
-    box(-1 + hd, top - 2, 3, 2, dark); // neck
-
-    // Head: rounded, hair, ear, eye, brow, nose.
-    const hy = top - 10;
-    box(-3 + hd, hy + 1, 7, 7, skin);
-    box(-2 + hd, hy, 5, 1, skin);
-    box(-2 + hd, hy + 8, 5, 1, dark); // jaw
-    box(-3 + hd, hy, 6, 2, b.hair);
-    box(-3 + hd, hy + 2, 2, 3, b.hair);
-    box(-1 + hd, hy + 4, 1, 2, dark); // ear
-    box(2 + hd, hy + 4, 1, 1, [16, 14, 16]); // eye
-    box(1 + hd, hy + 3, 3, 1, shade(b.hair, 1.2)); // brow
-    box(4 + hd, hy + 4, 1, 2, light); // nose
-    box(3 + hd, hy + 1, 1, 1, light, 0.8);
-
-    // Lead arm, in front.
-    const ls = { x: 2 + l, y: -36 + c };
-    const lh = { x: b.lead.x + l, y: b.lead.y + c };
-    const le = this.elbow(ls, lh, b.leadHook);
-    seg(ls.x, ls.y, le.x, le.y, 3, skin);
-    seg(le.x, le.y, lh.x - 1, lh.y + 1, 3, light);
-    this.glove(box, lh, b.trunks);
+  /** How far into a punch's throw this boxer's hand is, 0–1, for the smear. */
+  private smear(b: Boxer, lead: boolean): number {
+    if (b.action === "none" || b.action === "slip") return 0;
+    const leadMove = b.action === "jab" || b.action === "hook";
+    if (leadMove !== lead) return 0;
+    const spec = MOVES[b.action];
+    const t = b.actionT;
+    if (t < spec.peak * 0.4 || t > spec.peak + 0.05) return 0;
+    return t < spec.peak ? (t - spec.peak * 0.4) / (spec.peak * 0.6) : 1 - (t - spec.peak) / 0.05;
   }
 
-  private glove(box: BoxFn, at: Vec, color: RGB) {
-    const gx = Math.round(at.x) - 3;
-    const gy = Math.round(at.y) - 3;
-    box(gx, gy, 6, 6, color);
-    box(gx + 1, gy - 1, 4, 1, color);
-    box(gx + 4, gy, 2, 2, shade(color, 1.35)); // knuckle shine
-    box(gx, gy + 5, 6, 1, shade(color, 0.6));
-    box(gx - 1, gy + 2, 1, 3, WHITE); // cuff
+  private drawSmear(from: Vec, to: Vec, k: number) {
+    if (k <= 0.05) return;
+    const c = this.ctx;
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    c.lineCap = "round";
+    for (const [off, l, a] of [
+      [-2.2, 9, 0.5],
+      [0, 13, 0.75],
+      [2.2, 8, 0.45],
+    ] as const) {
+      const sx = to.x - ux * 3 - uy * off;
+      const sy = to.y - uy * 3 + ux * off;
+      const g = this.ctx.createLinearGradient(sx, sy, sx - ux * l, sy - uy * l);
+      g.addColorStop(0, `rgba(255,255,255,${a * k})`);
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      c.strokeStyle = g;
+      c.lineWidth = 0.7;
+      c.beginPath();
+      c.moveTo(sx, sy);
+      c.lineTo(sx - ux * l * k, sy - uy * l * k);
+      c.stroke();
+    }
+  }
+
+  private glove(at: Vec, color: RGB) {
+    const c = this.ctx;
+    const { x, y } = at;
+    this.cel(
+      () => {
+        c.beginPath();
+        c.ellipse(x + 0.4, y, 3.5, 3.15, 0, 0, Math.PI * 2);
+      },
+      rgba(color),
+      () => {
+        c.fillStyle = rgba(shade(color, 0.6));
+        c.beginPath();
+        c.ellipse(x - 0.6, y + 2.6, 4.4, 2.3, 0, 0, Math.PI * 2);
+        c.fill();
+        // Laced cuff at the wrist.
+        c.fillStyle = rgba(WHITE);
+        c.fillRect(x - 3.6, y - 3.5, 1.6, 7);
+        // Glossy leather highlight.
+        c.fillStyle = "rgba(255,255,255,0.8)";
+        c.beginPath();
+        c.ellipse(x + 1.4, y - 1.6, 1.5, 0.7, -0.35, 0, Math.PI * 2);
+        c.fill();
+      },
+    );
+  }
+
+  private drawBoxer(b: Boxer) {
+    const c = this.ctx;
+    const foot = this.footY();
+    const skin = b.skin;
+    const skinC = rgba(skin);
+    const skinS = rgba(shade(skin, 0.74));
+    const farC = rgba(shade(skin, 0.8));
+    const farS = rgba(shade(skin, 0.6));
+    const bob = b.moving ? 0 : Math.sin(b.bob) * 0.7;
+    const cr = b.crouch + bob; // upper body drops by this
+    const l = b.lean; // upper body shifts forward by this
+    const hd = l + b.head;
+    const step = b.moving ? Math.sin(b.walk) : 0;
+    const hurt = b.hitT > 0;
+
+    // Contact shadow on the canvas.
+    c.fillStyle = "rgba(0,0,0,0.35)";
+    c.beginPath();
+    c.ellipse(b.x, foot + 0.6, 11, 1.6, 0, 0, Math.PI * 2);
+    c.fill();
+
+    c.save();
+    c.translate(b.x, foot);
+    c.scale(b.dir, 1);
+
+    // Rear arm, behind the body.
+    const rs = { x: -2 + l, y: -36 + cr };
+    const rh = { x: b.rear.x + l, y: b.rear.y + cr };
+    const re = this.elbow(rs, rh, false);
+    this.limb([rs, re, rh], [3.4, 3], farC, farS);
+    this.drawSmear(rs, rh, this.smear(b, false));
+    this.glove(rh, shade(b.trunks, 0.78));
+
+    // Legs: orthodox stance, knees bent; rear leg first.
+    const hipY = -21 + Math.min(cr, 3);
+    const kneeY = -11 + Math.min(cr, 4) / 2;
+    const rf = -7 - step * 2;
+    const lf = 6 + step * 2;
+    this.limb(
+      [{ x: -2, y: hipY }, { x: -5 + step, y: kneeY }, { x: rf, y: -5 }],
+      [4.6, 3.6],
+      farC,
+      farS,
+    );
+    this.boot(rf, shade(b.boots, 0.8));
+    this.limb(
+      [{ x: 2, y: hipY }, { x: 5 - step, y: kneeY }, { x: lf, y: -5 }],
+      [4.6, 3.6],
+      skinC,
+      skinS,
+    );
+    this.boot(lf, b.boots);
+
+    // Trunks: waistband, side stripe.
+    const ty = -27 + cr;
+    const tl = l / 2;
+    const legH = 8.5 - Math.min(cr, 3);
+    this.cel(
+      () =>
+        this.poly([
+          [-5.2 + tl, ty],
+          [5.4 + tl, ty],
+          [6.4 + tl, ty + legH],
+          [1 + tl, ty + legH - 1.4],
+          [-5.8 + tl, ty + legH],
+        ]),
+      rgba(b.trunks),
+      () => {
+        c.fillStyle = rgba(b.trunksDark);
+        c.fillRect(-9, ty - 1, 7.6 + tl, 12);
+        c.fillRect(-9, ty + legH - 2.6, 20, 4);
+        c.fillStyle = rgba(b.trim);
+        c.fillRect(-9, ty, 20, 1.9);
+        c.fillRect(4.3 + tl, ty + 1.9, 0.9, 9);
+        c.fillStyle = "rgba(255,255,255,0.25)";
+        c.fillRect(1.6 + tl, ty + 2.6, 2.2, 0.6);
+      },
+    );
+
+    // Neck, under the torso and head.
+    const top = -38 + cr;
+    this.limb([{ x: 0.4 + l, y: top + 1 }, { x: 0.6 + hd, y: top - 2.4 }], [2.8], skinC, skinS);
+
+    // Torso: V-taper, hard shadow on the far side and under the chest.
+    this.cel(
+      () =>
+        this.poly([
+          [-5.2 + l, top + 1.4],
+          [-1.6 + l, top - 0.4],
+          [2.4 + l, top - 0.4],
+          [6.2 + l, top + 1.4],
+          [5.4 + l * 0.8, top + 6],
+          [4.4 + tl, top + 11.2],
+          [-4.2 + tl, top + 11.2],
+          [-4.8 + l * 0.8, top + 6],
+        ]),
+      skinC,
+      () => {
+        c.fillStyle = skinS;
+        c.fillRect(-9, top - 2, 7.6 + l * 0.9, 16);
+        this.poly([
+          [0 + l, top + 4.6],
+          [6 + l, top + 4.2],
+          [6 + l, top + 5.6],
+          [0.4 + l, top + 5.8],
+        ]);
+        c.fill();
+        c.strokeStyle = rgba(shade(skin, 0.6), 0.9);
+        c.lineWidth = 0.4;
+        c.beginPath();
+        for (const ay of [7.4, 9.2]) {
+          c.moveTo(1 + l * 0.7, top + ay);
+          c.lineTo(2.4 + l * 0.7, top + ay);
+          c.moveTo(3 + l * 0.7, top + ay);
+          c.lineTo(4.2 + l * 0.7, top + ay);
+        }
+        c.moveTo(2.7 + l * 0.7, top + 6.4);
+        c.lineTo(2.7 + l * 0.6, top + 10.4);
+        c.stroke();
+        c.fillStyle = "rgba(255,255,255,0.28)";
+        c.beginPath();
+        c.ellipse(4 + l, top + 1.6, 1.6, 0.7, -0.2, 0, Math.PI * 2);
+        c.fill();
+      },
+    );
+
+    this.drawHead(b, hd, top - 10, hurt);
+
+    // Lead arm, in front.
+    const ls = { x: 2 + l, y: -36 + cr };
+    const lh = { x: b.lead.x + l, y: b.lead.y + cr };
+    const le = this.elbow(ls, lh, b.leadHook);
+    this.limb([ls, le, lh], [3.6, 3.2], skinC, skinS);
+    this.drawSmear(ls, lh, this.smear(b, true));
+    this.glove(lh, b.trunks);
+
+    c.restore();
+  }
+
+  private drawHead(b: Boxer, hd: number, hy: number, hurt: boolean) {
+    const c = this.ctx;
+    const skin = b.skin;
+    const X = (x: number) => x + hd;
+    const Y = (y: number) => hy + y;
+    const head = () => {
+      c.beginPath();
+      c.moveTo(X(-2.6), Y(7.6));
+      c.bezierCurveTo(X(-4.8), Y(4), X(-3.8), Y(-0.6), X(0.4), Y(-0.7));
+      c.bezierCurveTo(X(3.1), Y(-0.8), X(4.5), Y(0.6), X(4.4), Y(2.4));
+      c.lineTo(X(5.3), Y(4.7)); // nose
+      c.lineTo(X(4.5), Y(5.2));
+      c.lineTo(X(4.7), Y(6.6)); // mouth
+      c.quadraticCurveTo(X(4.6), Y(8.4), X(2.8), Y(8.8)); // chin
+      c.lineTo(X(0.6), Y(9));
+      c.closePath();
+    };
+    this.cel(head, rgba(skin), () => {
+      c.fillStyle = rgba(shade(skin, 0.74));
+      // Far side of the face and the shadow under the hair line.
+      c.fillRect(X(-6), Y(-2), 5.4, 12);
+      c.beginPath();
+      c.moveTo(X(-1), Y(2.2));
+      c.lineTo(X(4.8), Y(1.8));
+      c.lineTo(X(4.8), Y(2.9));
+      c.lineTo(X(-1), Y(3.6));
+      c.fill();
+      c.beginPath();
+      c.moveTo(X(0.6), Y(9.2));
+      c.lineTo(X(4.8), Y(7.4));
+      c.lineTo(X(4.8), Y(9.4));
+      c.fill();
+      // Ear.
+      c.strokeStyle = rgba(shade(skin, 0.5));
+      c.lineWidth = 0.45;
+      c.beginPath();
+      c.ellipse(X(-0.7), Y(4.6), 0.9, 1.3, 0, 0, Math.PI * 2);
+      c.stroke();
+    });
+
+    // Hair: spiky and swept back for red, a tight crop for blue.
+    const hair = rgba(b.hair);
+    const hairHi = rgba(mix(b.hair, [140, 140, 170], 0.45));
+    const spikes: readonly (readonly [number, number])[] = b.spiky
+      ? [
+          [4.6, 2],
+          [3.6, -1.8],
+          [2.6, -0.5],
+          [1.1, -3],
+          [0.2, -0.9],
+          [-1.8, -2.8],
+          [-2, -0.4],
+          [-4.8, -0.9],
+          [-3.4, 1.3],
+          [-5.8, 2.4],
+          [-3.6, 3.4],
+          [-4.8, 5.4],
+          [-2.6, 5.2],
+          [-1.4, 3.4],
+          [0.8, 1.6],
+          [2.8, 1.6],
+          [3.4, 3.2],
+        ]
+      : [
+          [4.3, 1.6],
+          [3.4, -0.2],
+          [1.6, -1.1],
+          [0.6, -0.6],
+          [-1.2, -1.2],
+          [-2.8, -0.6],
+          [-4, 0.8],
+          [-4.6, 3],
+          [-3.8, 5.2],
+          [-2.6, 4.4],
+          [-1.4, 2.6],
+          [0.8, 1.4],
+          [3, 1.4],
+        ];
+    this.cel(
+      () => this.poly(spikes.map(([x, y]) => [X(x), Y(y)] as const)),
+      hair,
+      () => {
+        c.strokeStyle = hairHi;
+        c.lineWidth = 0.5;
+        c.beginPath();
+        c.moveTo(X(-2.4), Y(0.2));
+        c.quadraticCurveTo(X(0), Y(-0.8), X(2.4), Y(0));
+        if (b.spiky) {
+          c.moveTo(X(-3.6), Y(1.8));
+          c.lineTo(X(-1.6), Y(0.8));
+        }
+        c.stroke();
+      },
+    );
+
+    // Face: a sharp, determined eye and brow; squeezed shut on a hit.
+    c.strokeStyle = INK;
+    c.lineCap = "round";
+    if (hurt && b.hitHigh) {
+      c.lineWidth = 0.6;
+      c.beginPath();
+      c.moveTo(X(1.8), Y(3.2));
+      c.lineTo(X(3), Y(3.9));
+      c.lineTo(X(1.9), Y(4.5));
+      c.stroke();
+    } else {
+      c.fillStyle = INK;
+      this.poly([
+        [X(1.6), Y(3.5)],
+        [X(3.8), Y(3.3)],
+        [X(3.5), Y(4.3)],
+        [X(2), Y(4.4)],
+      ]);
+      c.fill();
+      c.fillStyle = "#fff";
+      c.beginPath();
+      c.arc(X(2.9), Y(3.7), 0.32, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.fillStyle = rgba(shade(b.hair, 0.8));
+    this.poly([
+      [X(1.2), Y(2.3)],
+      [X(4.1), Y(2.9)],
+      [X(4), Y(3.3)],
+      [X(1.3), Y(2.9)],
+    ]);
+    c.fill();
+    // Mouth: a set line, open when hurt.
+    c.lineWidth = 0.45;
+    c.beginPath();
+    c.moveTo(X(3.4), Y(6.9));
+    c.lineTo(X(4.6), Y(hurt ? 7.4 : 6.8));
+    c.stroke();
+  }
+
+  private boot(x: number, color: RGB) {
+    const c = this.ctx;
+    this.cel(
+      () =>
+        this.poly([
+          [x - 2.2, -8],
+          [x + 1.9, -8],
+          [x + 2.3, -2.6],
+          [x + 4.4, -1.6],
+          [x + 4.6, 0],
+          [x - 2.5, 0],
+        ]),
+      rgba(color),
+      () => {
+        c.fillStyle = rgba(shade(color, 0.65));
+        c.fillRect(x - 3, -9, 2, 10);
+        c.fillRect(x - 3, -0.9, 9, 1);
+        c.fillStyle = rgba(WHITE);
+        c.fillRect(x - 3, -8.2, 6, 1.4); // sock
+      },
+    );
   }
 
   private drawReferee() {
+    const c = this.ctx;
     const r = this.ref;
-    const foot = this.footY() - Math.round(this.depth * 0.35); // a step further back
-    const x = Math.round(r.x);
-    const step = r.moving ? Math.round(Math.sin(r.walk) * 2) : 0;
-    const shirt: RGB = [214, 214, 218];
-    const shirtDark: RGB = [168, 168, 176];
-    const pants: RGB = [22, 22, 26];
-    const skin: RGB = [196, 150, 116];
-    // Legs and shoes.
-    this.line(x - 2, foot - 20, x - 3 - step, foot - 2, 3, pants);
-    this.line(x + 2, foot - 20, x + 3 + step, foot - 2, 3, pants);
-    this.fill(x - 5 - step, foot - 2, 4, 2, [10, 10, 12]);
-    this.fill(x + 2 + step, foot - 2, 4, 2, [10, 10, 12]);
-    // Shirt, bow tie, arms at the sides.
-    this.fill(x - 4, foot - 36, 9, 16, shirt);
-    this.fill(x - 4, foot - 36, 2, 16, shirtDark);
-    this.fill(x - 4, foot - 22, 9, 2, pants);
-    this.fill(x - 1, foot - 35, 3, 1, [16, 16, 20]);
-    this.fill(x - 6, foot - 35, 2, 11, shirtDark);
-    this.fill(x + 5, foot - 35, 2, 11, shirt);
-    this.fill(x - 6, foot - 24, 2, 2, skin);
-    this.fill(x + 5, foot - 24, 2, 2, skin);
-    // Head: short grey hair.
-    this.fill(x - 3, foot - 45, 7, 8, skin);
-    this.fill(x - 3, foot - 46, 7, 2, [120, 120, 124]);
-    this.fill(x - 1, foot - 37, 3, 1, shade(skin, 0.75));
+    const foot = this.footY() - this.depth * 0.35; // a step further back
+    const step = r.moving ? Math.sin(r.walk) * 2 : 0;
+    const mid = (this.red.x + this.blue.x) / 2;
+    const dir = mid >= r.x ? 1 : -1;
+    const shirt: RGB = [226, 226, 232];
+    const pants: RGB = [26, 26, 32];
+    const skin: RGB = [200, 154, 120];
+
+    c.save();
+    c.translate(r.x, foot);
+    c.scale(dir, 1);
+    c.fillStyle = "rgba(0,0,0,0.28)";
+    c.beginPath();
+    c.ellipse(0, 0.4, 7, 1.2, 0, 0, Math.PI * 2);
+    c.fill();
+    const pc = rgba(pants);
+    const ps = rgba(shade(pants, 0.5));
+    this.limb([{ x: -1.5, y: -20 }, { x: -2 - step, y: -10 }, { x: -2.5 - step, y: -2 }], [3.6, 3], pc, ps);
+    this.limb([{ x: 1.5, y: -20 }, { x: 2 + step, y: -10 }, { x: 2.5 + step, y: -2 }], [3.6, 3], pc, ps);
+    for (const sx of [-2.5 - step, 2.5 + step]) {
+      this.cel(() => {
+        c.beginPath();
+        c.roundRect(sx - 2, -2.4, 5, 2.4, 1);
+      }, "#121216");
+    }
+    // Far arm.
+    this.limb([{ x: -2.5, y: -34 }, { x: -3.5, y: -27 }, { x: -2, y: -21 }], [2.8, 2.4], rgba(shade(skin, 0.8)), rgba(shade(skin, 0.6)));
+    // Shirt and trousers top.
+    this.cel(
+      () =>
+        this.poly([
+          [-4.6, -35.4],
+          [4.6, -35.4],
+          [5, -20],
+          [-4.6, -20],
+        ]),
+      rgba(shirt),
+      () => {
+        c.fillStyle = rgba(shade(shirt, 0.78));
+        c.fillRect(-6, -37, 4, 18);
+        c.fillStyle = pc;
+        c.fillRect(-6, -22, 12, 3);
+      },
+    );
+    this.limb([{ x: 0.5, y: -34.4 }, { x: 0.5, y: -37.6 }], [2.4], rgba(skin), rgba(shade(skin, 0.75)));
+    // Bow tie.
+    c.fillStyle = INK;
+    this.poly([
+      [-0.8, -35.6],
+      [2.8, -34.6],
+      [2.8, -33.4],
+      [-0.8, -34.4],
+    ]);
+    c.fill();
+    // Head with short grey hair.
+    const hy = -46;
+    this.cel(
+      () => {
+        c.beginPath();
+        c.ellipse(0.8, hy + 4.4, 3.8, 4.6, 0, 0, Math.PI * 2);
+      },
+      rgba(skin),
+      () => {
+        c.fillStyle = rgba(shade(skin, 0.75));
+        c.fillRect(-4, hy - 1, 3.6, 11);
+        c.fillStyle = rgba([150, 150, 156]);
+        c.beginPath();
+        c.ellipse(0.4, hy + 1.4, 4.4, 2.6, 0, Math.PI, Math.PI * 2);
+        c.lineTo(-3, hy + 4.5);
+        c.fill();
+        c.fillStyle = INK;
+        c.fillRect(2.4, hy + 3.4, 1.1, 0.7);
+      },
+    );
+    // Near arm.
+    this.limb([{ x: 2.5, y: -34 }, { x: 3.6, y: -27 }, { x: 2.4, y: -21 }], [2.8, 2.4], rgba(skin), rgba(shade(skin, 0.74)));
+    c.restore();
   }
 
+  // ─── Effects ─────────────────────────────────────────────────────────────
+
   private drawSparks() {
-    for (const s of this.sparks) this.fill(s.x, s.y, 1, 1, s.color, 1 - s.age / s.life);
+    const c = this.ctx;
+    for (const s of this.sparks) {
+      const a = 1 - s.age / s.life;
+      c.fillStyle = rgba(s.color, a);
+      c.beginPath();
+      c.ellipse(s.x, s.y, 0.7, 0.5, Math.atan2(s.vy, s.vx), 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+
+  private drawImpacts() {
+    const c = this.ctx;
+    for (const im of this.impacts) {
+      const k = im.age / 0.18;
+      const r = (im.heavy ? 9 : 6) * (0.65 + k * 0.6);
+      const a = 1 - k;
+      const n = im.heavy ? 12 : 9;
+      // Burst: spiky star, white core, ink rim.
+      const star = (scale: number) => {
+        c.beginPath();
+        for (let i = 0; i < n * 2; i += 1) {
+          const ang = im.rot + (i / (n * 2)) * Math.PI * 2;
+          const rr = (i % 2 ? r * 0.42 : r) * scale;
+          const px = im.x + Math.cos(ang) * rr;
+          const py = im.y + Math.sin(ang) * rr * 0.85;
+          if (i) c.lineTo(px, py);
+          else c.moveTo(px, py);
+        }
+        c.closePath();
+      };
+      c.globalAlpha = a;
+      star(1);
+      c.fillStyle = "#fff";
+      c.fill();
+      c.strokeStyle = INK;
+      c.lineWidth = OUT;
+      c.lineJoin = "miter";
+      c.stroke();
+      star(0.55);
+      c.fillStyle = "#ffe08a";
+      c.fill();
+      // Speed lines flying out of it.
+      c.strokeStyle = "#fff";
+      c.lineWidth = 0.6;
+      c.beginPath();
+      for (let i = 0; i < 6; i += 1) {
+        const ang = im.rot * 1.7 + i * 1.05;
+        const r0 = r * 1.1;
+        const r1 = r * (1.6 + (i % 2) * 0.5);
+        c.moveTo(im.x + Math.cos(ang) * r0, im.y + Math.sin(ang) * r0);
+        c.lineTo(im.x + Math.cos(ang) * r1, im.y + Math.sin(ang) * r1);
+      }
+      c.stroke();
+      c.globalAlpha = 1;
+    }
+  }
+
+  /** Manga focus lines rushing in to the point of a heavy hit. */
+  private drawFocus() {
+    if (!this.focus) return;
+    const c = this.ctx;
+    const { x, y, t } = this.focus;
+    const a = t / 0.14;
+    const R = Math.hypot(this.w, this.h);
+    c.fillStyle = `rgba(255,255,255,${0.1 * a})`;
+    c.fillRect(0, 0, this.w, this.h);
+    c.fillStyle = `rgba(255,255,255,${0.5 * a})`;
+    for (let i = 0; i < 44; i += 1) {
+      const ang = (i / 44) * Math.PI * 2 + Math.random() * 0.08;
+      const r0 = rand(24, 46);
+      const wdt = rand(0.012, 0.03);
+      c.beginPath();
+      c.moveTo(x + Math.cos(ang) * r0, y + Math.sin(ang) * r0);
+      c.lineTo(x + Math.cos(ang - wdt) * R, y + Math.sin(ang - wdt) * R);
+      c.lineTo(x + Math.cos(ang + wdt) * R, y + Math.sin(ang + wdt) * R);
+      c.closePath();
+      c.fill();
+    }
   }
 
   draw() {
-    this.ctx.clearRect(0, 0, this.w, this.h);
+    const c = this.ctx;
+    c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    c.clearRect(0, 0, this.w, this.h);
+    c.save();
+    if (this.shake > 0) {
+      const s = this.shake * 10;
+      c.translate(rand(-s, s), rand(-s, s) * 0.6);
+    }
     this.drawArena();
     this.drawRig();
     this.drawRingBack();
@@ -974,10 +1688,14 @@ export class BoxingRing {
     this.drawBoxer(a);
     this.drawBoxer(b);
     this.drawSparks();
+    this.drawImpacts();
     this.drawRingFront();
     this.drawCrowd();
+    c.restore();
+    this.drawFocus();
     if (this.bell > 0) {
-      this.fill(this.ringL, this.trussY, this.ringR - this.ringL, this.floorY - this.trussY, LAMP, this.bell * 0.06);
+      c.fillStyle = rgba(LAMP, this.bell * 0.06);
+      c.fillRect(0, 0, this.w, this.h);
     }
   }
 

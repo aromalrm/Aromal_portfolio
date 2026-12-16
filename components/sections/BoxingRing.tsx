@@ -3,11 +3,12 @@
 import { useEffect, useRef } from "react";
 import { BoxingRing as Ring } from "@/lib/boxing-ring";
 
-// One buffer pixel per this many CSS pixels: the chunky pixel-art look.
-const PIXEL = 2;
+// CSS pixels per world unit. The scene is laid out in world units and drawn
+// at the screen's full resolution, so every line stays smooth.
+const UNIT = 2;
 
 /**
- * A pixel-art fight night under the hero. Red and blue walk out of their
+ * An anime-style fight night under the hero. Red and blue walk out of their
  * corners, touch gloves and box in rounds under the lights, with a referee
  * and the ringside crowd reacting; clicking gets the crowd going and the
  * fighters let their hands go. The arena is dark in both themes. Pauses off
@@ -25,13 +26,14 @@ export function BoxingRing() {
 
     const size = () => {
       const rect = wrap.getBoundingClientRect();
-      return { w: rect.width / PIXEL, h: rect.height / PIXEL };
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      return { w: rect.width / UNIT, h: rect.height / UNIT, s: UNIT * dpr };
     };
 
     let ring: Ring;
     try {
-      const { w, h } = size();
-      ring = new Ring(canvas, w, h);
+      const { w, h, s } = size();
+      ring = new Ring(canvas, w, h, s);
     } catch {
       return; // No canvas support: leave the empty frame.
     }
@@ -69,8 +71,8 @@ export function BoxingRing() {
     start();
 
     const resize = new ResizeObserver(() => {
-      const { w, h } = size();
-      ring.resize(w, h);
+      const { w, h, s } = size();
+      ring.resize(w, h, s);
       ring.draw();
     });
     resize.observe(wrap);
@@ -101,10 +103,10 @@ export function BoxingRing() {
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label="Pixel-art boxing match: a red and a blue boxer fight under the lights with a referee, watched by the ringside crowd. Click to get the crowd going."
+          aria-label="Animated boxing match: a red and a blue boxer fight under the lights with a referee, watched by the ringside crowd. Click to get the crowd going."
           title="Click to get the crowd going"
           onPointerDown={() => ringRef.current?.cheer()}
-          className="block h-full w-full cursor-pointer touch-manipulation [image-rendering:pixelated]"
+          className="block h-full w-full cursor-pointer touch-manipulation"
         />
       </div>
     </section>
