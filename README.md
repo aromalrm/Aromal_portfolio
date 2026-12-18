@@ -9,7 +9,7 @@ Personal site for Aromal Ramesh, GTM Engineer. Built with **Next.js 14**, **Type
 - Next.js 14 (App Router) + TypeScript
 - Dark / light mode (defaults to dark) via `next-themes`; every section follows the theme
 - Fully responsive — desktop, tablet, mobile
-- Live GitHub contribution graph (GraphQL API, with a scrape fallback — never fake data)
+- Animated boxing ring illustration on the home page
 - Tech stack pills with local brand logos
 - Selected projects grid with screenshots (optimized with `next/image`)
 - Work experience timeline
@@ -38,14 +38,13 @@ aromal-portfolio/
 │   ├── sitemap.ts / robots.ts  # Search engine files
 │   └── api/
 │       ├── contact/route.ts              # Contact form (Nodemailer)
-│       ├── spotify/route.ts              # Spotify now / recently played
-│       └── github-contributions/route.ts # Contribution calendar
+│       └── spotify/route.ts              # Spotify now / recently played
 ├── components/
 │   ├── layout/                 # Navbar, Footer, ThemeProvider
-│   ├── sections/               # Hero, ContributionGraph, TechStack, Projects,
+│   ├── sections/               # Hero, BoxingRing, TechStack, Projects,
 │   │                           #   WorkExperience, Bookshelf, Contact, Quote,
 │   │                           #   GymCatFrame
-│   └── ui/                     # ThemeToggle, NowPlaying, TechPills
+│   └── ui/                     # ThemeToggle, NowPlaying, TechPills, ProjectVideo
 ├── lib/
 │   ├── data.ts                 # ← most of your content lives here
 │   ├── books.ts                # Bookshelf titles
@@ -121,9 +120,6 @@ SPOTIFY_REFRESH_TOKEN=
 # Contact form rate limit (recommended in production — see below)
 UPSTASH_REDIS_REST_URL=
 UPSTASH_REDIS_REST_TOKEN=
-
-# GitHub contribution graph (optional)
-GITHUB_TOKEN=
 ```
 
 **Rate limiting:** the contact form allows 5 messages per IP per hour. On
@@ -132,11 +128,6 @@ Redis database (Vercel → Storage → Upstash, or upstash.com) and add its REST
 URL and token; `KV_REST_API_URL` / `KV_REST_API_TOKEN` also work. Without
 them the limit is in-memory only. The form also has a hidden honeypot field
 that silently drops bot submissions.
-
-**GitHub graph:** with `GITHUB_TOKEN` set, contributions come from GitHub's
-GraphQL API. Without it the site parses your public contributions page, which
-can break if GitHub changes its markup. If both fail, the graph shows an empty
-grid with a link to your profile — never made-up data.
 
 **Gmail App Password:** enable 2FA on your Google account, then go to
 myaccount.google.com → Security → App passwords → generate one for "Mail".
