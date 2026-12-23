@@ -3,10 +3,10 @@
 import { useEffect, useRef } from "react";
 import { WinnerScene } from "@/lib/winner-scene";
 
-// Same scale as the ring under the hero (CSS pixels per world unit), so the
-// boxers are the same size in both places.
-const UNIT = 2;
-const WIDTH = 120; // world units
+// CSS pixels per world unit: half as big again as the ring under the hero.
+// On narrow screens the canvas shrinks to fit, keeping its shape.
+const UNIT = 3;
+const WIDTH = 140; // world units
 const HEIGHT = 70;
 
 /**
@@ -55,8 +55,8 @@ export function WinnerFrame() {
         ref={canvasRef}
         role="img"
         aria-label="After the fight: the referee raises the blue boxer's hand as the winner, while the red boxer stands beside them with his head down."
-        style={{ width: WIDTH * UNIT, height: HEIGHT * UNIT }}
-        className="block"
+        style={{ maxWidth: WIDTH * UNIT, aspectRatio: `${WIDTH} / ${HEIGHT}` }}
+        className="block h-auto w-full"
       />
     </section>
   );

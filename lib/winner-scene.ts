@@ -22,7 +22,7 @@ export class WinnerScene extends BoxingRing {
     const foot = this.footY();
 
     // Loser, facing the middle: shoulders dropped, gloves low.
-    red.x = cx - 20;
+    red.x = cx - 24;
     red.mood = "lose";
     red.crouch = 2;
     red.head = 0.8;
@@ -61,7 +61,7 @@ export class WinnerScene extends BoxingRing {
 
     // Soft spotlight behind them, and the lit canvas under their feet.
     if (this.spotlight) {
-      const glow = c.createRadialGradient(cx, foot - 28, 2, cx, foot - 28, 36);
+      const glow = c.createRadialGradient(cx, foot - 28, 2, cx, foot - 28, 42);
       glow.addColorStop(0, "rgba(255,232,190,0.16)");
       glow.addColorStop(1, "rgba(255,232,190,0)");
       c.fillStyle = glow;
@@ -71,13 +71,13 @@ export class WinnerScene extends BoxingRing {
     c.save();
     c.translate(cx, foot);
     c.scale(1, 0.12);
-    const mat = c.createRadialGradient(0, 0, 4, 0, 0, 46);
+    const mat = c.createRadialGradient(0, 0, 4, 0, 0, 56);
     mat.addColorStop(0, "rgba(196,196,194,0.85)");
     mat.addColorStop(0.7, "rgba(196,196,194,0.45)");
     mat.addColorStop(1, "rgba(196,196,194,0)");
     c.fillStyle = mat;
     c.beginPath();
-    c.arc(0, 0, 46, 0, Math.PI * 2);
+    c.arc(0, 0, 56, 0, Math.PI * 2);
     c.fill();
     c.restore();
 
