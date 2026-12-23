@@ -3,9 +3,7 @@ import { Github, Linkedin, Twitter, Mail } from "lucide-react";
 import { PERSONAL_INFO, SOCIAL_LINKS } from "@/lib/data";
 
 const FOOTER_NAV = [
-  { href: "/about", label: "About", external: false },
-  { href: "/resume.pdf", label: "Resume", external: true },
-  { href: "/#contact", label: "Contact", external: false },
+  { href: "/#contact", label: "Contact" },
 ];
 
 const SOCIAL_ICONS: Record<
@@ -33,23 +31,12 @@ export function Footer() {
             <ul className="flex gap-3" role="list">
               {FOOTER_NAV.map((item) => (
                 <li key={item.href}>
-                  {item.external ? (
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[10px] text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      {item.label}
-                    </a>
-                  ) : (
-                    <Link
-                      href={item.href}
-                      className="text-[10px] text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      {item.label}
-                    </Link>
-                  )}
+                  <Link
+                    href={item.href}
+                    className="text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {item.label}
+                  </Link>
                 </li>
               ))}
             </ul>

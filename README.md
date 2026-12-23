@@ -32,7 +32,6 @@ aromal-portfolio/
 │   ├── layout.tsx              # Root layout, fonts, SEO metadata, JSON-LD
 │   ├── page.tsx                # Home (composes all sections)
 │   ├── globals.css             # Tailwind + theme variables
-│   ├── about/page.tsx          # About page (bio, skills, education, certs)
 │   ├── opengraph-image.tsx     # Generated social share image
 │   ├── twitter-image.tsx       #   (same image for X)
 │   ├── sitemap.ts / robots.ts  # Search engine files
@@ -40,7 +39,7 @@ aromal-portfolio/
 │       ├── contact/route.ts              # Contact form (Nodemailer)
 │       └── spotify/route.ts              # Spotify now / recently played
 ├── components/
-│   ├── layout/                 # Navbar, Footer, ThemeProvider
+│   ├── layout/                 # Navbar (theme toggle only), Footer, ThemeProvider
 │   ├── sections/               # Hero, BoxingRing, TechStack, Projects,
 │   │                           #   WorkExperience, Bookshelf, Contact, Quote,
 │   │                           #   WinnerFrame
@@ -52,7 +51,7 @@ aromal-portfolio/
 │   ├── rate-limit.ts           # Contact form rate limiter
 │   ├── site.ts                 # Canonical site URL
 │   └── utils.ts
-├── public/                     # resume.pdf, images/
+├── public/                     # images/, videos/
 ├── .env.example
 └── ...config files
 ```
@@ -69,10 +68,7 @@ npm install
 cp .env.example .env.local
 #    then fill in the values (see below)
 
-# 3. Add your resume
-#    Drop your PDF at:  public/resume.pdf
-
-# 4. Run
+# 3. Run
 npm run dev        # → http://localhost:3000
 ```
 
@@ -93,7 +89,6 @@ npm run dev        # → http://localhost:3000
 | Quote | `QUOTE` |
 | Bookshelf | `lib/books.ts` |
 
-The About page content (education, certifications) is in `app/about/page.tsx`.
 The "Schedule a call" option in Contact only appears once `PERSONAL_INFO.calendarUrl` is set.
 
 ---
@@ -203,7 +198,6 @@ Every `git push` to `main` triggers an automatic rebuild + redeploy on Vercel. T
 
 ## Before You Ship — Checklist
 
-- [ ] `public/resume.pdf` added (so the Resume link works)
 - [ ] `lib/data.ts` reviewed — email, social URLs, projects, GitHub links
 - [ ] `.env.local` filled in (contact form + optional Spotify)
 - [ ] `NEXT_PUBLIC_SITE_URL` set in Vercel once you have a custom domain
