@@ -14,8 +14,8 @@
 // each) and scaled up when drawn. No dependencies.
 // ─────────────────────────────────────────────────────────────────────────────
 
-type RGB = readonly [number, number, number];
-type Vec = { x: number; y: number };
+export type RGB = readonly [number, number, number];
+export type Vec = { x: number; y: number };
 
 const STEP = 1 / 60; // fixed simulation step, seconds
 const ROUND_SECONDS = 24;
@@ -25,13 +25,13 @@ const clamp = (v: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(hi, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
-const shade = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
+export const shade = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
 const mix = (a: RGB, b: RGB, t: number): RGB => [
   lerp(a[0], b[0], t),
   lerp(a[1], b[1], t),
   lerp(a[2], b[2], t),
 ];
-const rgba = (c: RGB, a = 1) =>
+export const rgba = (c: RGB, a = 1) =>
   `rgba(${Math.round(clamp(c[0], 0, 255))},${Math.round(clamp(c[1], 0, 255))},${Math.round(clamp(c[2], 0, 255))},${a})`;
 
 /** Seeded PRNG so the crowd keeps its look across resizes. */
@@ -57,7 +57,7 @@ function pickFrom<T>(items: T[], weights: number[]): T {
 
 // ─── Palette ─────────────────────────────────────────────────────────────────
 
-const INK = "#0c0a10"; // outline colour
+export const INK = "#0c0a10"; // outline colour
 const OUT = 0.75; // outline width, world units
 
 const ARENA_TOP: RGB = [5, 6, 10];
@@ -81,7 +81,7 @@ const RED: RGB = [196, 30, 38];
 const RED_DARK: RGB = [118, 14, 24];
 const BLUE: RGB = [34, 78, 196];
 const BLUE_DARK: RGB = [18, 40, 112];
-const WHITE: RGB = [240, 240, 242];
+export const WHITE: RGB = [240, 240, 242];
 const GOLD: RGB = [226, 182, 70];
 
 // What people actually wear to a fight: dark and plain.
@@ -158,7 +158,6 @@ interface Boxer {
   hair: RGB;
   spiky: boolean; // hair style
   boots: RGB;
-  mood?: "win" | "lose"; // set by the footer's winner scene
 }
 
 const GUARD_LEAD: Vec = { x: 10, y: -40 };
@@ -202,8 +201,6 @@ interface Referee {
   walk: number;
   moving: boolean;
   side: -1 | 1; // which side of the fighters he hovers on
-  face?: 1 | -1; // fixed facing; otherwise he faces the fighters
-  raise?: Vec; // near hand lifted to this point, local coords
 }
 
 // ─── Scenery and effects ─────────────────────────────────────────────────────
@@ -278,7 +275,7 @@ export class BoxingRing {
   private fans: Fan[] = [];
   protected red = makeBoxer(-1);
   protected blue = makeBoxer(1);
-  protected ref: Referee = { x: 0, walk: 0, moving: false, side: 1 };
+  private ref: Referee = { x: 0, walk: 0, moving: false, side: 1 };
   private sparks: Spark[] = [];
   private flashes: Flash[] = [];
   private impacts: Impact[] = [];
@@ -708,7 +705,7 @@ export class BoxingRing {
 
   // ─── Drawing helpers ─────────────────────────────────────────────────────
 
-  private poly(pts: readonly (readonly [number, number])[]) {
+  protected poly(pts: readonly (readonly [number, number])[]) {
     const c = this.ctx;
     c.beginPath();
     c.moveTo(pts[0][0], pts[0][1]);
@@ -720,7 +717,7 @@ export class BoxingRing {
    * A cel-shaded shape: flat base colour, a hard-edged shadow painted inside
    * the shape's clip, then an ink outline on top.
    */
-  private cel(build: () => void, base: string, shadow?: () => void, ink = OUT) {
+  protected cel(build: () => void, base: string, shadow?: () => void, ink = OUT) {
     const c = this.ctx;
     build();
     c.fillStyle = base;
@@ -746,7 +743,7 @@ export class BoxingRing {
    * strokes: one ink silhouette for the whole chain so the joints stay clean,
    * the base colour on top, then a shadow band down the underside.
    */
-  private limb(pts: Vec[], widths: number[], base: string, shadow: string) {
+  protected limb(pts: Vec[], widths: number[], base: string, shadow: string) {
     const c = this.ctx;
     c.lineCap = "round";
     c.lineJoin = "round";
@@ -1136,7 +1133,7 @@ export class BoxingRing {
   // ─── People in the ring ──────────────────────────────────────────────────
 
   /** Two-bone arm: shoulder → elbow → glove. Elbow bends down, or up for a hook. */
-  protected elbow(s: Vec, hand: Vec, up: boolean): Vec {
+  private elbow(s: Vec, hand: Vec, up: boolean): Vec {
     const U = 8;
     const F = 8;
     const dx = hand.x - s.x;
@@ -1212,7 +1209,7 @@ export class BoxingRing {
     );
   }
 
-  protected drawBoxer(b: Boxer) {
+  private drawBoxer(b: Boxer) {
     const c = this.ctx;
     const foot = this.footY();
     const skin = b.skin;
@@ -1449,14 +1446,7 @@ export class BoxingRing {
     // Face: a sharp, determined eye and brow; squeezed shut on a hit.
     c.strokeStyle = INK;
     c.lineCap = "round";
-    if (b.mood === "lose") {
-      // Eyes down, lid heavy.
-      c.lineWidth = 0.6;
-      c.beginPath();
-      c.moveTo(X(1.7), Y(4));
-      c.quadraticCurveTo(X(2.8), Y(4.6), X(3.7), Y(4.2));
-      c.stroke();
-    } else if (hurt && b.hitHigh) {
+    if (hurt && b.hitHigh) {
       c.lineWidth = 0.6;
       c.beginPath();
       c.moveTo(X(1.8), Y(3.2));
@@ -1478,36 +1468,18 @@ export class BoxingRing {
       c.fill();
     }
     c.fillStyle = rgba(shade(b.hair, 0.8));
-    this.poly(
-      b.mood
-        ? [
-            // Brow lifted: proud for the winner, sagging for the loser.
-            [X(1.2), Y(2.6)],
-            [X(4.1), Y(b.mood === "win" ? 2 : 2.4)],
-            [X(4), Y(b.mood === "win" ? 2.4 : 2.8)],
-            [X(1.3), Y(3.2)],
-          ]
-        : [
-            [X(1.2), Y(2.3)],
-            [X(4.1), Y(2.9)],
-            [X(4), Y(3.3)],
-            [X(1.3), Y(2.9)],
-          ],
-    );
+    this.poly([
+      [X(1.2), Y(2.3)],
+      [X(4.1), Y(2.9)],
+      [X(4), Y(3.3)],
+      [X(1.3), Y(2.9)],
+    ]);
     c.fill();
-    // Mouth: a set line, open when hurt; a grin or a frown after the fight.
+    // Mouth: a set line, open when hurt.
     c.lineWidth = 0.45;
     c.beginPath();
-    if (b.mood === "win") {
-      c.moveTo(X(2.9), Y(6.4));
-      c.quadraticCurveTo(X(3.8), Y(7.6), X(4.8), Y(6.2));
-    } else if (b.mood === "lose") {
-      c.moveTo(X(3.3), Y(7.2));
-      c.quadraticCurveTo(X(3.9), Y(6.6), X(4.6), Y(7.1));
-    } else {
-      c.moveTo(X(3.4), Y(6.9));
-      c.lineTo(X(4.6), Y(hurt ? 7.4 : 6.8));
-    }
+    c.moveTo(X(3.4), Y(6.9));
+    c.lineTo(X(4.6), Y(hurt ? 7.4 : 6.8));
     c.stroke();
   }
 
@@ -1534,13 +1506,13 @@ export class BoxingRing {
     );
   }
 
-  protected drawReferee() {
+  private drawReferee() {
     const c = this.ctx;
     const r = this.ref;
     const foot = this.footY() - this.depth * 0.35; // a step further back
     const step = r.moving ? Math.sin(r.walk) * 2 : 0;
     const mid = (this.red.x + this.blue.x) / 2;
-    const dir = r.face ?? (mid >= r.x ? 1 : -1);
+    const dir = mid >= r.x ? 1 : -1;
     const shirt: RGB = [226, 226, 232];
     const pants: RGB = [26, 26, 32];
     const skin: RGB = [200, 154, 120];
@@ -1611,25 +1583,8 @@ export class BoxingRing {
         c.fillRect(2.4, hy + 3.4, 1.1, 0.7);
       },
     );
-    // Near arm: hanging, or lifting the winner's hand.
-    if (r.raise) {
-      const s = { x: 2.5, y: -34 };
-      const hand = r.raise;
-      this.limb([s, this.elbow(s, hand, false), hand], [2.8, 2.4], rgba(skin), rgba(shade(skin, 0.74)));
-      this.cel(
-        () => {
-          c.beginPath();
-          c.ellipse(hand.x, hand.y, 1.8, 2, 0, 0, Math.PI * 2);
-        },
-        rgba(skin),
-        () => {
-          c.fillStyle = rgba(shade(skin, 0.74));
-          c.fillRect(hand.x - 3, hand.y + 0.4, 6, 3);
-        },
-      );
-    } else {
-      this.limb([{ x: 2.5, y: -34 }, { x: 3.6, y: -27 }, { x: 2.4, y: -21 }], [2.8, 2.4], rgba(skin), rgba(shade(skin, 0.74)));
-    }
+    // Near arm.
+    this.limb([{ x: 2.5, y: -34 }, { x: 3.6, y: -27 }, { x: 2.4, y: -21 }], [2.8, 2.4], rgba(skin), rgba(shade(skin, 0.74)));
     c.restore();
   }
 
