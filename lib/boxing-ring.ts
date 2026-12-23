@@ -158,6 +158,7 @@ interface Boxer {
   hair: RGB;
   spiky: boolean; // hair style
   boots: RGB;
+  mood?: "win" | "lose"; // set by the footer's winner scene
 }
 
 const GUARD_LEAD: Vec = { x: 10, y: -40 };
@@ -201,6 +202,8 @@ interface Referee {
   walk: number;
   moving: boolean;
   side: -1 | 1; // which side of the fighters he hovers on
+  face?: 1 | -1; // fixed facing; otherwise he faces the fighters
+  raise?: Vec; // near hand lifted to this point, local coords
 }
 
 // ─── Scenery and effects ─────────────────────────────────────────────────────
@@ -255,16 +258,16 @@ type Phase = "walkout" | "touch" | "fight" | "break";
 // ─── Scene ───────────────────────────────────────────────────────────────────
 
 export class BoxingRing {
-  private ctx: CanvasRenderingContext2D;
-  private w = 0;
-  private h = 0;
-  private scale = 1; // device pixels per world unit
+  protected ctx: CanvasRenderingContext2D;
+  protected w = 0;
+  protected h = 0;
+  protected scale = 1; // device pixels per world unit
   private time = 0;
 
   // Layout, recomputed on resize.
-  private cx = 0;
-  private floorY = 0; // front edge of the canvas
-  private depth = 0; // canvas depth (back edge is higher)
+  protected cx = 0;
+  protected floorY = 0; // front edge of the canvas
+  protected depth = 0; // canvas depth (back edge is higher)
   private ringL = 0;
   private ringR = 0;
   private postH = 44;
@@ -273,9 +276,9 @@ export class BoxingRing {
   private motes: Mote[] = [];
 
   private fans: Fan[] = [];
-  private red = makeBoxer(-1);
-  private blue = makeBoxer(1);
-  private ref: Referee = { x: 0, walk: 0, moving: false, side: 1 };
+  protected red = makeBoxer(-1);
+  protected blue = makeBoxer(1);
+  protected ref: Referee = { x: 0, walk: 0, moving: false, side: 1 };
   private sparks: Spark[] = [];
   private flashes: Flash[] = [];
   private impacts: Impact[] = [];
@@ -329,7 +332,7 @@ export class BoxingRing {
     }
   }
 
-  private layout() {
+  protected layout() {
     const { w, h } = this;
     this.cx = Math.round(w / 2);
     this.floorY = h - Math.max(11, Math.round(h * 0.15));
@@ -388,7 +391,7 @@ export class BoxingRing {
     return side === -1 ? this.ringL + 14 : this.ringR - 14;
   }
 
-  private footY() {
+  protected footY() {
     return this.floorY - Math.round(this.depth * 0.45);
   }
 
@@ -1133,7 +1136,7 @@ export class BoxingRing {
   // ─── People in the ring ──────────────────────────────────────────────────
 
   /** Two-bone arm: shoulder → elbow → glove. Elbow bends down, or up for a hook. */
-  private elbow(s: Vec, hand: Vec, up: boolean): Vec {
+  protected elbow(s: Vec, hand: Vec, up: boolean): Vec {
     const U = 8;
     const F = 8;
     const dx = hand.x - s.x;
@@ -1209,7 +1212,7 @@ export class BoxingRing {
     );
   }
 
-  private drawBoxer(b: Boxer) {
+  protected drawBoxer(b: Boxer) {
     const c = this.ctx;
     const foot = this.footY();
     const skin = b.skin;
@@ -1446,7 +1449,14 @@ export class BoxingRing {
     // Face: a sharp, determined eye and brow; squeezed shut on a hit.
     c.strokeStyle = INK;
     c.lineCap = "round";
-    if (hurt && b.hitHigh) {
+    if (b.mood === "lose") {
+      // Eyes down, lid heavy.
+      c.lineWidth = 0.6;
+      c.beginPath();
+      c.moveTo(X(1.7), Y(4));
+      c.quadraticCurveTo(X(2.8), Y(4.6), X(3.7), Y(4.2));
+      c.stroke();
+    } else if (hurt && b.hitHigh) {
       c.lineWidth = 0.6;
       c.beginPath();
       c.moveTo(X(1.8), Y(3.2));
@@ -1468,18 +1478,36 @@ export class BoxingRing {
       c.fill();
     }
     c.fillStyle = rgba(shade(b.hair, 0.8));
-    this.poly([
-      [X(1.2), Y(2.3)],
-      [X(4.1), Y(2.9)],
-      [X(4), Y(3.3)],
-      [X(1.3), Y(2.9)],
-    ]);
+    this.poly(
+      b.mood
+        ? [
+            // Brow lifted: proud for the winner, sagging for the loser.
+            [X(1.2), Y(2.6)],
+            [X(4.1), Y(b.mood === "win" ? 2 : 2.4)],
+            [X(4), Y(b.mood === "win" ? 2.4 : 2.8)],
+            [X(1.3), Y(3.2)],
+          ]
+        : [
+            [X(1.2), Y(2.3)],
+            [X(4.1), Y(2.9)],
+            [X(4), Y(3.3)],
+            [X(1.3), Y(2.9)],
+          ],
+    );
     c.fill();
-    // Mouth: a set line, open when hurt.
+    // Mouth: a set line, open when hurt; a grin or a frown after the fight.
     c.lineWidth = 0.45;
     c.beginPath();
-    c.moveTo(X(3.4), Y(6.9));
-    c.lineTo(X(4.6), Y(hurt ? 7.4 : 6.8));
+    if (b.mood === "win") {
+      c.moveTo(X(2.9), Y(6.4));
+      c.quadraticCurveTo(X(3.8), Y(7.6), X(4.8), Y(6.2));
+    } else if (b.mood === "lose") {
+      c.moveTo(X(3.3), Y(7.2));
+      c.quadraticCurveTo(X(3.9), Y(6.6), X(4.6), Y(7.1));
+    } else {
+      c.moveTo(X(3.4), Y(6.9));
+      c.lineTo(X(4.6), Y(hurt ? 7.4 : 6.8));
+    }
     c.stroke();
   }
 
@@ -1506,13 +1534,13 @@ export class BoxingRing {
     );
   }
 
-  private drawReferee() {
+  protected drawReferee() {
     const c = this.ctx;
     const r = this.ref;
     const foot = this.footY() - this.depth * 0.35; // a step further back
     const step = r.moving ? Math.sin(r.walk) * 2 : 0;
     const mid = (this.red.x + this.blue.x) / 2;
-    const dir = mid >= r.x ? 1 : -1;
+    const dir = r.face ?? (mid >= r.x ? 1 : -1);
     const shirt: RGB = [226, 226, 232];
     const pants: RGB = [26, 26, 32];
     const skin: RGB = [200, 154, 120];
@@ -1583,8 +1611,25 @@ export class BoxingRing {
         c.fillRect(2.4, hy + 3.4, 1.1, 0.7);
       },
     );
-    // Near arm.
-    this.limb([{ x: 2.5, y: -34 }, { x: 3.6, y: -27 }, { x: 2.4, y: -21 }], [2.8, 2.4], rgba(skin), rgba(shade(skin, 0.74)));
+    // Near arm: hanging, or lifting the winner's hand.
+    if (r.raise) {
+      const s = { x: 2.5, y: -34 };
+      const hand = r.raise;
+      this.limb([s, this.elbow(s, hand, false), hand], [2.8, 2.4], rgba(skin), rgba(shade(skin, 0.74)));
+      this.cel(
+        () => {
+          c.beginPath();
+          c.ellipse(hand.x, hand.y, 1.8, 2, 0, 0, Math.PI * 2);
+        },
+        rgba(skin),
+        () => {
+          c.fillStyle = rgba(shade(skin, 0.74));
+          c.fillRect(hand.x - 3, hand.y + 0.4, 6, 3);
+        },
+      );
+    } else {
+      this.limb([{ x: 2.5, y: -34 }, { x: 3.6, y: -27 }, { x: 2.4, y: -21 }], [2.8, 2.4], rgba(skin), rgba(shade(skin, 0.74)));
+    }
     c.restore();
   }
 

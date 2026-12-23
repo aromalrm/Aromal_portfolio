@@ -8,7 +8,7 @@ import { WorkExperience } from "@/components/sections/WorkExperience";
 import { Bookshelf } from "@/components/sections/Bookshelf";
 import { Contact } from "@/components/sections/Contact";
 import { Quote } from "@/components/sections/Quote";
-import { GymCatFrame } from "@/components/sections/GymCatFrame";
+import { WinnerFrame } from "@/components/sections/WinnerFrame";
 
 export default function HomePage() {
   return (
@@ -25,7 +25,7 @@ export default function HomePage() {
           <Contact />
           <Quote />
         </div>
-        <GymCatFrame />
+        <WinnerFrame />
       </main>
       <Footer />
     </div>

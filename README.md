@@ -16,7 +16,7 @@ Personal site for Aromal Ramesh, GTM Engineer. Built with **Next.js 16**, **Reac
 - Bookshelf of published titles
 - Contact form: Zod validation, Nodemailer delivery, plain-text auto-reply, honeypot, Redis-backed rate limit
 - Spotify "now / last played" widget with a fallback track
-- Quote and GymCat pixel-art frame
+- Quote, and a still of the referee raising the winner's hand above the footer
 - SEO: metadata, generated Open Graph / Twitter image, sitemap, robots.txt, `Person` structured data
 - Accessibility: keyboard nav, aria labels, respects reduced motion
 - CI: lint, type-check and build on every pull request
@@ -43,7 +43,7 @@ aromal-portfolio/
 │   ├── layout/                 # Navbar, Footer, ThemeProvider
 │   ├── sections/               # Hero, BoxingRing, TechStack, Projects,
 │   │                           #   WorkExperience, Bookshelf, Contact, Quote,
-│   │                           #   GymCatFrame
+│   │                           #   WinnerFrame
 │   └── ui/                     # ThemeToggle, NowPlaying, TechPills, ProjectVideo
 ├── lib/
 │   ├── data.ts                 # ← most of your content lives here
