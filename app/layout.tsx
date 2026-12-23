@@ -54,7 +54,6 @@ export const metadata: Metadata = {
     "AI Automation",
     "Voice Agents",
     "LLM Workflows",
-    "Data Engineering",
     "Lead Enrichment",
     "GTM Engineer Bengaluru",
     "Portfolio",

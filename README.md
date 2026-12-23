@@ -1,12 +1,12 @@
 # Aromal Ramesh — Portfolio
 
-Personal site for Aromal Ramesh, GTM Engineer. Built with **Next.js 14**, **TypeScript**, **Tailwind CSS** and **Framer Motion**, and deployed on Vercel.
+Personal site for Aromal Ramesh, GTM Engineer. Built with **Next.js 16**, **React 19**, **TypeScript**, **Tailwind CSS** and **Framer Motion**, and deployed on Vercel.
 
 ---
 
 ## Features
 
-- Next.js 14 (App Router) + TypeScript
+- Next.js 16 (App Router) + TypeScript
 - Dark / light mode (defaults to dark) via `next-themes`; every section follows the theme
 - Fully responsive — desktop, tablet, mobile
 - Animated boxing ring illustration on the home page
