@@ -21,10 +21,6 @@ export const PERSONAL_INFO = {
   // Bio shown under the name on the home page
   bio: "GTM engineer building AI workflows, voice agents and data pipelines that turn data into revenue. I also ship fun, experimental projects at the intersection of AI and data.",
 
-  // Longer bio for the About page
-  longBio:
-    "GTM engineer building systems that turn data into revenue. I design LLM-powered workflows, voice agents, and data pipelines that automate outreach, enrich leads, and surface the signals sales and marketing teams act on. With a data engineering background (SQL, Python, dbt, Airflow, Snowflake), I ship end-to-end: from messy data to dashboards to production AI automations.",
-
   availableForWork: true,
 
   // Booking link for the "Schedule a call" option in Contact (e.g. a Cal.com

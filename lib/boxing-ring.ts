@@ -14,8 +14,8 @@
 // each) and scaled up when drawn. No dependencies.
 // ─────────────────────────────────────────────────────────────────────────────
 
-type RGB = readonly [number, number, number];
-type Vec = { x: number; y: number };
+export type RGB = readonly [number, number, number];
+export type Vec = { x: number; y: number };
 
 const STEP = 1 / 60; // fixed simulation step, seconds
 const ROUND_SECONDS = 24;
@@ -25,13 +25,13 @@ const clamp = (v: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(hi, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
-const shade = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
+export const shade = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
 const mix = (a: RGB, b: RGB, t: number): RGB => [
   lerp(a[0], b[0], t),
   lerp(a[1], b[1], t),
   lerp(a[2], b[2], t),
 ];
-const rgba = (c: RGB, a = 1) =>
+export const rgba = (c: RGB, a = 1) =>
   `rgba(${Math.round(clamp(c[0], 0, 255))},${Math.round(clamp(c[1], 0, 255))},${Math.round(clamp(c[2], 0, 255))},${a})`;
 
 /** Seeded PRNG so the crowd keeps its look across resizes. */
@@ -57,7 +57,7 @@ function pickFrom<T>(items: T[], weights: number[]): T {
 
 // ─── Palette ─────────────────────────────────────────────────────────────────
 
-const INK = "#0c0a10"; // outline colour
+export const INK = "#0c0a10"; // outline colour
 const OUT = 0.75; // outline width, world units
 
 const ARENA_TOP: RGB = [5, 6, 10];
@@ -81,7 +81,7 @@ const RED: RGB = [196, 30, 38];
 const RED_DARK: RGB = [118, 14, 24];
 const BLUE: RGB = [34, 78, 196];
 const BLUE_DARK: RGB = [18, 40, 112];
-const WHITE: RGB = [240, 240, 242];
+export const WHITE: RGB = [240, 240, 242];
 const GOLD: RGB = [226, 182, 70];
 
 // What people actually wear to a fight: dark and plain.
@@ -255,16 +255,16 @@ type Phase = "walkout" | "touch" | "fight" | "break";
 // ─── Scene ───────────────────────────────────────────────────────────────────
 
 export class BoxingRing {
-  private ctx: CanvasRenderingContext2D;
-  private w = 0;
-  private h = 0;
-  private scale = 1; // device pixels per world unit
+  protected ctx: CanvasRenderingContext2D;
+  protected w = 0;
+  protected h = 0;
+  protected scale = 1; // device pixels per world unit
   private time = 0;
 
   // Layout, recomputed on resize.
-  private cx = 0;
-  private floorY = 0; // front edge of the canvas
-  private depth = 0; // canvas depth (back edge is higher)
+  protected cx = 0;
+  protected floorY = 0; // front edge of the canvas
+  protected depth = 0; // canvas depth (back edge is higher)
   private ringL = 0;
   private ringR = 0;
   private postH = 44;
@@ -273,8 +273,8 @@ export class BoxingRing {
   private motes: Mote[] = [];
 
   private fans: Fan[] = [];
-  private red = makeBoxer(-1);
-  private blue = makeBoxer(1);
+  protected red = makeBoxer(-1);
+  protected blue = makeBoxer(1);
   private ref: Referee = { x: 0, walk: 0, moving: false, side: 1 };
   private sparks: Spark[] = [];
   private flashes: Flash[] = [];
@@ -329,7 +329,7 @@ export class BoxingRing {
     }
   }
 
-  private layout() {
+  protected layout() {
     const { w, h } = this;
     this.cx = Math.round(w / 2);
     this.floorY = h - Math.max(11, Math.round(h * 0.15));
@@ -388,7 +388,7 @@ export class BoxingRing {
     return side === -1 ? this.ringL + 14 : this.ringR - 14;
   }
 
-  private footY() {
+  protected footY() {
     return this.floorY - Math.round(this.depth * 0.45);
   }
 
@@ -705,7 +705,7 @@ export class BoxingRing {
 
   // ─── Drawing helpers ─────────────────────────────────────────────────────
 
-  private poly(pts: readonly (readonly [number, number])[]) {
+  protected poly(pts: readonly (readonly [number, number])[]) {
     const c = this.ctx;
     c.beginPath();
     c.moveTo(pts[0][0], pts[0][1]);
@@ -717,7 +717,7 @@ export class BoxingRing {
    * A cel-shaded shape: flat base colour, a hard-edged shadow painted inside
    * the shape's clip, then an ink outline on top.
    */
-  private cel(build: () => void, base: string, shadow?: () => void, ink = OUT) {
+  protected cel(build: () => void, base: string, shadow?: () => void, ink = OUT) {
     const c = this.ctx;
     build();
     c.fillStyle = base;
@@ -743,7 +743,7 @@ export class BoxingRing {
    * strokes: one ink silhouette for the whole chain so the joints stay clean,
    * the base colour on top, then a shadow band down the underside.
    */
-  private limb(pts: Vec[], widths: number[], base: string, shadow: string) {
+  protected limb(pts: Vec[], widths: number[], base: string, shadow: string) {
     const c = this.ctx;
     c.lineCap = "round";
     c.lineJoin = "round";
