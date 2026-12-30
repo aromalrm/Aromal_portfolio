@@ -85,7 +85,7 @@ export const TECH_STACK: TechItem[] = [
   { name: "Supabase", icon: "/images/tech/supabase.svg" },
   { name: "Apollo", icon: "/images/tech/apollo.svg" },
   { name: "Instantly", icon: "/images/tech/instantly.svg" },
-  { name: "Smartlead", icon: "/images/tech/smartlead.svg" },
+  { name: "Smartlead", icon: "/images/tech/smartlead.png" },
   { name: "Grok Bot", icon: "/images/tech/grokbot.svg", iconLight: "/images/tech/grokbot-light.svg" },
   { name: "n8n", icon: "/images/tech/n8n.svg" },
 ];
