@@ -71,24 +71,23 @@ export const SPOTIFY_FALLBACK = {
 export const TECH_STACK: TechItem[] = [
   { name: "Python", icon: "/images/tech/python.svg" },
   { name: "SQL", icon: "/images/tech/sql-server.svg" },
-  { name: "PostgreSQL", icon: "/images/tech/postgresql.svg" },
-  { name: "Power BI", icon: "/images/tech/power-bi.svg" },
   { name: "AWS", icon: "/images/tech/aws.svg", iconLight: "/images/tech/aws-light.svg" },
   { name: "Git", icon: "/images/tech/git.svg" },
-  { name: "FastAPI", icon: "/images/tech/fastapi.svg" },
   { name: "Snowflake", icon: "/images/tech/snowflake.svg" },
   { name: "dbt", icon: "/images/tech/dbt.svg" },
-  { name: "Airflow", icon: "/images/tech/apache-airflow.svg" },
-  { name: "PySpark", icon: "/images/tech/pyspark.svg" },
-  { name: "Kafka", icon: "/images/tech/kafka.svg", iconLight: "/images/tech/kafka-light.svg" },
-  { name: "OpenAI", icon: "/images/tech/openai.svg", iconLight: "/images/tech/openai-light.svg" },
   { name: "Claude", icon: "/images/tech/claude.svg" },
-  { name: "Docker", icon: "/images/tech/docker.svg" },
   { name: "GitHub", icon: "/images/tech/github.svg", iconLight: "/images/tech/github-light.svg" },
   { name: "Figma", icon: "/images/tech/figma.svg" },
   { name: "HubSpot", icon: "/images/tech/hubspot.svg" },
   { name: "Clay", icon: "/images/tech/clay.svg", iconLight: "/images/tech/clay-light.svg" },
   { name: "Zapier", icon: "/images/tech/zapier.svg" },
+  { name: "Vercel", icon: "/images/tech/vercel.svg", iconLight: "/images/tech/vercel-light.svg" },
+  { name: "Supabase", icon: "/images/tech/supabase.svg" },
+  { name: "Apollo", icon: "/images/tech/apollo.svg" },
+  { name: "Instantly", icon: "/images/tech/instantly.svg" },
+  { name: "Smartlead", icon: "/images/tech/smartlead.svg" },
+  { name: "Grok Bot", icon: "/images/tech/grokbot.svg", iconLight: "/images/tech/grokbot-light.svg" },
+  { name: "n8n", icon: "/images/tech/n8n.svg" },
 ];
 
 // Small icons for project tech badges
@@ -159,7 +158,7 @@ export const EXPERIENCE: Experience[] = [
     logo: "/images/logos/opengradient.png",
     roles: [
       {
-        title: "Marketing Intern · Freelance",
+        title: "Ambassador",
         period: "November 2025 – January 2026",
       },
     ],
@@ -170,7 +169,7 @@ export const EXPERIENCE: Experience[] = [
     logo: "/images/logos/kite-ai.png",
     roles: [
       {
-        title: "Marketing Intern · Freelance",
+        title: "Ambassador",
         period: "August 2025 – October 2025",
       },
     ],
