@@ -79,7 +79,7 @@ export const TECH_STACK: TechItem[] = [
   { name: "GitHub", icon: "/images/tech/github.svg", iconLight: "/images/tech/github-light.svg" },
   { name: "Figma", icon: "/images/tech/figma.svg" },
   { name: "HubSpot", icon: "/images/tech/hubspot.svg" },
-  { name: "Clay", icon: "/images/tech/clay.svg", iconLight: "/images/tech/clay-light.svg" },
+  { name: "Clay", icon: "/images/tech/clay.png" },
   { name: "Zapier", icon: "/images/tech/zapier.svg" },
   { name: "Vercel", icon: "/images/tech/vercel.svg", iconLight: "/images/tech/vercel-light.svg" },
   { name: "Supabase", icon: "/images/tech/supabase.svg" },
