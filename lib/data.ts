@@ -158,7 +158,7 @@ export const EXPERIENCE: Experience[] = [
     logo: "/images/logos/opengradient.png",
     roles: [
       {
-        title: "Marketing Intern · Freelance",
+        title: "Ambassador · Freelance",
         period: "November 2025 – January 2026",
       },
     ],
@@ -169,7 +169,7 @@ export const EXPERIENCE: Experience[] = [
     logo: "/images/logos/kite-ai.png",
     roles: [
       {
-        title: "Marketing Intern · Freelance",
+        title: "Ambassador · Freelance",
         period: "August 2025 – October 2025",
       },
     ],
