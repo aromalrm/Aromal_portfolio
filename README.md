@@ -9,14 +9,15 @@ Personal site for Aromal Ramesh, GTM Engineer. Built with **Next.js 16**, **Reac
 - Next.js 16 (App Router) + TypeScript
 - Dark / light mode (defaults to dark) via `next-themes`; every section follows the theme
 - Fully responsive — desktop, tablet, mobile
-- Animated boxing ring illustration on the home page
+- Hero sky: a dotted background that follows Bengaluru's live weather (Open-Meteo, no key) and local time
+- Animated boxing ring illustration in the footer
 - Tech stack pills with local brand logos
-- Selected projects grid with screenshots (optimized with `next/image`)
+- Projects list with app icons, domains and live status
 - Work experience timeline
 - Bookshelf of published titles
 - Contact form: Zod validation, Nodemailer delivery, plain-text auto-reply, honeypot, Redis-backed rate limit
 - Spotify "now / last played" widget with a fallback track
-- Quote, and a still of the referee raising the winner's hand above the footer
+- Quote section
 - SEO: metadata, generated Open Graph / Twitter image, sitemap, robots.txt, `Person` structured data
 - Accessibility: keyboard nav, aria labels, respects reduced motion
 - CI: lint, type-check and build on every pull request
@@ -37,21 +38,22 @@ aromal-portfolio/
 │   ├── sitemap.ts / robots.ts  # Search engine files
 │   └── api/
 │       ├── contact/route.ts              # Contact form (Nodemailer)
-│       └── spotify/route.ts              # Spotify now / recently played
+│       ├── spotify/route.ts              # Spotify now / recently played
+│       └── weather/route.ts              # Bengaluru weather for the hero sky
 ├── components/
-│   ├── layout/                 # Navbar (theme toggle only), Footer, ThemeProvider
+│   ├── layout/                 # Footer (with the boxing ring), ThemeProvider
 │   ├── sections/               # Hero, BoxingRing, TechStack, Projects,
-│   │                           #   WorkExperience, Bookshelf, Contact, Quote,
-│   │                           #   WinnerFrame
-│   └── ui/                     # ThemeToggle, NowPlaying, TechPills, ProjectVideo
+│   │                           #   WorkExperience, Bookshelf, Contact, Quote
+│   └── ui/                     # ThemeToggle, NowPlaying, TechPills, SkyBackground
 ├── lib/
 │   ├── data.ts                 # ← most of your content lives here
 │   ├── books.ts                # Bookshelf titles
 │   ├── og-image.tsx            # Share image layout
 │   ├── rate-limit.ts           # Contact form rate limiter
 │   ├── site.ts                 # Canonical site URL
+│   ├── use-weather.ts          # Shared weather fetch and Bengaluru hour
 │   └── utils.ts
-├── public/                     # images/, videos/
+├── public/                     # images/ (projects/ holds the app icons)
 ├── .env.example
 └── ...config files
 ```

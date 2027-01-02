@@ -1,23 +1,18 @@
-import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
-import { BoxingRing } from "@/components/sections/BoxingRing";
 import { TechStack } from "@/components/sections/TechStack";
 import { Projects } from "@/components/sections/Projects";
 import { WorkExperience } from "@/components/sections/WorkExperience";
 import { Bookshelf } from "@/components/sections/Bookshelf";
 import { Contact } from "@/components/sections/Contact";
 import { Quote } from "@/components/sections/Quote";
-import { WinnerFrame } from "@/components/sections/WinnerFrame";
 
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-background">
-      <Navbar />
       <main>
         <Hero />
         <div className="divide-y divide-border">
-          <BoxingRing />
           <TechStack />
           <Projects />
           <WorkExperience />
@@ -25,7 +20,6 @@ export default function HomePage() {
           <Contact />
           <Quote />
         </div>
-        <WinnerFrame />
       </main>
       <Footer />
     </div>

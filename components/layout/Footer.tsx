@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Github, Linkedin, Twitter, Mail } from "lucide-react";
 import { PERSONAL_INFO, SOCIAL_LINKS } from "@/lib/data";
+import { BoxingRing } from "@/components/sections/BoxingRing";
 
 const FOOTER_NAV = [
   { href: "/#contact", label: "Contact" },
@@ -20,7 +21,8 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border px-5 py-4">
+    <footer className="border-t border-border px-5 pb-4">
+      <BoxingRing />
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <p className="text-[10px] text-muted-foreground order-2 sm:order-1">
           © {year} {PERSONAL_INFO.name}. Built with Next.js &amp; Tailwind CSS.

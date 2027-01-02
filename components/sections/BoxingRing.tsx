@@ -8,7 +8,7 @@ import { BoxingRing as Ring } from "@/lib/boxing-ring";
 const UNIT = 2;
 
 /**
- * An anime-style fight night under the hero. Red and blue walk out of their
+ * An anime-style fight night in the footer. Red and blue walk out of their
  * corners, touch gloves and box in rounds under the lights, with a referee
  * and the ringside crowd reacting; clicking gets the crowd going and the
  * fighters let their hands go. The arena is dark in both themes. Pauses off
@@ -95,7 +95,7 @@ export function BoxingRing() {
 
 
   return (
-    <section className="px-5 py-5" aria-label="Boxing ring">
+    <div className="py-5" aria-label="Boxing ring" role="group">
       <div
         ref={wrapRef}
         className="relative mx-auto h-[149.25px] w-full max-w-[581px] overflow-hidden rounded-xl border border-border bg-[#0b0c10]"
@@ -109,6 +109,6 @@ export function BoxingRing() {
           className="block h-full w-full cursor-pointer touch-manipulation"
         />
       </div>
-    </section>
+    </div>
   );
 }

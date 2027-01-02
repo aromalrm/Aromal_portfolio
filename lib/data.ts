@@ -102,20 +102,37 @@ const badge = (
 });
 
 // ─── PROJECTS ─────────────────────────────────────────────────────────────────
-// Home grid, in order: top-left, top-right, bottom-left, bottom-right.
-// video + poster: a short muted screen recording that loops in the card
-//   (public/videos). image is used when there is no video.
-// image: /images/... shown in one shared 16:9 frame (cover, centered).
-// url: the card title and arrow open this in a new tab.
+// Shown as a list, in this order.
+// icon: the app's own icon under /public/images/projects.
+// url: the name opens this in a new tab; its host is shown under the name.
+// status: "Live" (green dot) or "Building" (amber dot).
 
 export const PROJECTS: Project[] = [
+  {
+    id: "evok",
+    name: "Evok",
+    url: "https://evok-web.vercel.app/",
+    description: "AI-ranked email triage: swipe through cards, reply by voice",
+    icon: "/images/projects/evok.png",
+    status: "Live",
+    techStack: [],
+  },
+  {
+    id: "ghosty",
+    name: "Ghosty",
+    url: "https://ghosty-eight.vercel.app/",
+    description: "An AI head of content you talk to",
+    icon: "/images/projects/ghosty.png",
+    status: "Live",
+    techStack: [],
+  },
   {
     id: "bootie",
     name: "Bootie",
     url: "https://bootie-ruby.vercel.app/",
     description: "A ball to throw while your agent thinks",
-    video: "/videos/bootie.mp4",
-    poster: "/videos/bootie-poster.webp",
+    icon: "/images/projects/bootie.svg",
+    status: "Live",
     techStack: [],
   },
   {
@@ -123,8 +140,8 @@ export const PROJECTS: Project[] = [
     name: "Emergy",
     url: "https://emergy.vercel.app/",
     description: "A free emergency card, in one scan",
-    video: "/videos/emergy.mp4",
-    poster: "/videos/emergy-poster.webp",
+    icon: "/images/projects/emergy.svg",
+    status: "Live",
     techStack: [],
   },
   {
@@ -132,8 +149,8 @@ export const PROJECTS: Project[] = [
     name: "BookLy",
     url: "https://book-ly-smoky.vercel.app/",
     description: "The big ideas from great books, in minutes",
-    video: "/videos/bookly.mp4",
-    poster: "/videos/bookly-poster.webp",
+    icon: "/images/projects/bookly.svg",
+    status: "Live",
     techStack: [],
   },
   {
@@ -141,8 +158,8 @@ export const PROJECTS: Project[] = [
     name: "GymCat",
     url: "https://gymcat.vercel.app/",
     description: "All in one workout planner",
-    video: "/videos/gymcat.mp4",
-    poster: "/videos/gymcat-poster.webp",
+    icon: "/images/projects/gymcat.png",
+    status: "Live",
     techStack: [],
   },
 ];
@@ -209,14 +226,9 @@ export interface Project {
   name: string;
   url?: string;
   description: string;
-  video?: string;
-  poster?: string;
-  image?: string;
-  imageWidth?: number;
-  imageHeight?: number;
-  gradient?: string;
+  icon?: string;
   githubUrl?: string;
-  status?: "Active" | "Building";
+  status?: "Live" | "Active" | "Building";
   techStack: TechItem[];
 }
 
