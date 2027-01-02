@@ -172,9 +172,10 @@ export const EXPERIENCE: Experience[] = [
 
 // ─── QUOTE ────────────────────────────────────────────────────────────────────
 
-export const QUOTE = {
-  text: "Bravery is not having no fear — it's having fear and still doing it anyway.",
-  author: "Chris Williamson",
+// Shown under the boxing ring in the footer. Add an author to show a
+// "— Name" line after it.
+export const QUOTE: { text: string; author?: string } = {
+  text: "Less is more.",
 };
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────

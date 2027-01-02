@@ -15,7 +15,7 @@ Personal site for Aromal Ramesh, GTM Engineer. Built with **Next.js 16**, **Reac
 - Projects list with app icons, domains and live status
 - Bookshelf of published titles
 - Spotify "now / last played" widget with a fallback track
-- Quote section
+- A short quote under the boxing ring in the footer
 - SEO: metadata, generated Open Graph / Twitter image, sitemap, robots.txt, `Person` structured data
 - Accessibility: keyboard nav, aria labels, respects reduced motion
 - CI: lint, type-check and build on every pull request
@@ -38,7 +38,7 @@ aromal-portfolio/
 │       ├── spotify/route.ts              # Spotify now / recently played
 │       └── weather/route.ts              # Bengaluru weather for the hero sky
 ├── components/
-│   ├── layout/                 # Footer (with the boxing ring), ThemeProvider
+│   ├── layout/                 # Footer (boxing ring and quote), ThemeProvider
 │   ├── sections/               # Hero, BoxingRing, Projects,
 │   │                           #   Bookshelf, Quote
 │   └── ui/                     # ThemeToggle, NowPlaying, SkyBackground,

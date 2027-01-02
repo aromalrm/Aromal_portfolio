@@ -1,6 +1,7 @@
 import { Github, Linkedin, Twitter, Mail } from "lucide-react";
 import { PERSONAL_INFO, SOCIAL_LINKS } from "@/lib/data";
 import { BoxingRing } from "@/components/sections/BoxingRing";
+import { Quote } from "@/components/sections/Quote";
 
 const SOCIAL_ICONS: Record<
   string,
@@ -18,6 +19,7 @@ export function Footer() {
   return (
     <footer className="mx-auto w-full max-w-[608px] px-6 pb-6 pt-4">
       <BoxingRing />
+      <Quote />
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <p className="font-mono text-[11px] text-muted-foreground order-2 sm:order-1">
           © {year} {PERSONAL_INFO.name}. Built with Next.js &amp; Tailwind CSS.

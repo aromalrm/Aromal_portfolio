@@ -11,8 +11,8 @@ import { useTheme } from "next-themes";
 //     cells near the cursor get brighter
 //   • a random tile turns on its own every so often, so touch screens and
 //     still mice see some motion too
-//   • the grid scrolls at half speed, fades in below the hero sky and fades
-//     out towards the column
+//   • the grid scrolls at half speed, runs the full height of both margins
+//     (behind the hero sky too) and fades out towards the column
 // Nothing is drawn where the margins are too narrow (phones, small tablets).
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -21,8 +21,6 @@ const COLUMN_HALF = 304; // half the content column, in CSS px
 const FADE = 170; // px over which tiles fade in away from the column
 const HOVER_RADIUS = 190;
 const PARALLAX = 0.5;
-const SKY_CLEAR = 300; // page y where tiles start to appear below the sky
-const SKY_FADE = 220;
 const HEAT_MS = 1300;
 const AMBIENT_MS = 650;
 
@@ -197,8 +195,7 @@ export function SideTiles() {
 
         for (let row = firstRow; row <= lastRow; row++) {
           const y = row * CELL + CELL / 2 - offset;
-          const sky = smooth((y + scroll - SKY_CLEAR) / SKY_FADE);
-          const fade = side * sky;
+          const fade = side;
           if (fade <= 0.01) continue;
 
           const t = tileAt(col, row);
