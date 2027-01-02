@@ -1,23 +1,15 @@
-import { Quote as QuoteIcon } from "lucide-react";
 import { QUOTE } from "@/lib/data";
 
 export function Quote() {
   return (
-    <section className="px-5 py-7 flex justify-center" aria-label="Quote">
-      <figure className="border border-border rounded-xl bg-card px-[22px] py-[18px] max-w-[520px] w-full flex items-start gap-3.5">
-        <QuoteIcon
-          size={22}
-          className="text-muted-foreground opacity-50 shrink-0"
-          aria-hidden="true"
-        />
-        <div>
-          <blockquote className="text-[13px] italic text-foreground leading-relaxed mb-2">
-            {QUOTE.text}
-          </blockquote>
-          <figcaption className="text-[11px] text-muted-foreground">
-            — {QUOTE.author}
-          </figcaption>
-        </div>
+    <section className="py-10 sm:py-12" aria-label="Quote">
+      <figure className="mx-auto w-full max-w-[608px] px-6">
+        <blockquote className="border-l-2 border-foreground/20 pl-5 text-[18px] leading-[1.7] text-foreground/85 sm:text-[19px]">
+          &ldquo;{QUOTE.text}&rdquo;
+        </blockquote>
+        <figcaption className="mt-3 pl-[22px] font-mono text-[13px] text-muted-foreground">
+          — {QUOTE.author}
+        </figcaption>
       </figure>
     </section>
   );

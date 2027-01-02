@@ -15,17 +15,10 @@ export const PERSONAL_INFO = {
   role: "GTM Engineer",
   location: "Bengaluru, Karnataka",
   email: "aaromalrm@gmail.com",
-  phone: "+91 97478 87161",
   pronouns: "he/him",
 
   // Bio shown under the name on the home page
   bio: "GTM engineer building AI workflows, voice agents and data pipelines that turn data into revenue. I also ship fun, experimental projects at the intersection of AI and data.",
-
-  availableForWork: true,
-
-  // Booking link for the "Schedule a call" option in Contact (e.g. a Cal.com
-  // or Calendly URL). Leave empty to hide that option.
-  calendarUrl: "",
 };
 
 // ─── SOCIAL LINKS (rendered as icon-only buttons) ─────────────────────────────
@@ -65,8 +58,9 @@ export const SPOTIFY_FALLBACK = {
 };
 
 // ─── TECH STACK ───────────────────────────────────────────────────────────────
-// Local SVG brand marks, in display order. Monochrome marks use the brand
-// color, or white when the official mark is near-black on the dark pills.
+// Not shown on the page: these names feed the search keywords and the
+// "knowsAbout" structured data in app/layout.tsx. The icons under
+// public/images/tech are kept for when a stack section comes back.
 
 export const TECH_STACK: TechItem[] = [
   { name: "Python", icon: "/images/tech/python.svg" },
@@ -102,29 +96,28 @@ const badge = (
 });
 
 // ─── PROJECTS ─────────────────────────────────────────────────────────────────
-// Home grid, in order: top-left, top-right, bottom-left, bottom-right.
-// video + poster: a short muted screen recording that loops in the card
-//   (public/videos). image is used when there is no video.
-// image: /images/... shown in one shared 16:9 frame (cover, centered).
-// url: the card title and arrow open this in a new tab.
+// Shown as a list, in this order.
+// icon: the app's own icon under /public/images/projects.
+// url: the name opens this in a new tab; its host is shown under the name.
+// status: "Live" (green dot) or "Building" (amber dot).
 
 export const PROJECTS: Project[] = [
   {
-    id: "bootie",
-    name: "Bootie",
-    url: "https://bootie-ruby.vercel.app/",
-    description: "A ball to throw while your agent thinks",
-    video: "/videos/bootie.mp4",
-    poster: "/videos/bootie-poster.webp",
+    id: "evok",
+    name: "Evok",
+    url: "https://evok-web.vercel.app/",
+    description: "AI-ranked email triage: swipe through cards, reply by voice",
+    icon: "/images/projects/evok.png",
+    status: "Live",
     techStack: [],
   },
   {
-    id: "emergy",
-    name: "Emergy",
-    url: "https://emergy.vercel.app/",
-    description: "A free emergency card, in one scan",
-    video: "/videos/emergy.mp4",
-    poster: "/videos/emergy-poster.webp",
+    id: "ghosty",
+    name: "Ghosty",
+    url: "https://ghosty-eight.vercel.app/",
+    description: "An AI head of content you talk to",
+    icon: "/images/projects/ghosty.png",
+    status: "Live",
     techStack: [],
   },
   {
@@ -132,8 +125,8 @@ export const PROJECTS: Project[] = [
     name: "BookLy",
     url: "https://book-ly-smoky.vercel.app/",
     description: "The big ideas from great books, in minutes",
-    video: "/videos/bookly.mp4",
-    poster: "/videos/bookly-poster.webp",
+    icon: "/images/projects/bookly.svg",
+    status: "Live",
     techStack: [],
   },
   {
@@ -141,14 +134,15 @@ export const PROJECTS: Project[] = [
     name: "GymCat",
     url: "https://gymcat.vercel.app/",
     description: "All in one workout planner",
-    video: "/videos/gymcat.mp4",
-    poster: "/videos/gymcat-poster.webp",
+    icon: "/images/projects/gymcat.png",
+    status: "Live",
     techStack: [],
   },
 ];
 
 // ─── WORK EXPERIENCE ──────────────────────────────────────────────────────────
-// Shown between Selected Projects and the bookshelf.
+// Not shown as its own section: the hero bio links the first two companies,
+// and the first one is the "worksFor" in the site's structured data.
 // Leave `url` unset unless this repo already has a real link for that company.
 
 export const EXPERIENCE: Experience[] = [
@@ -209,14 +203,9 @@ export interface Project {
   name: string;
   url?: string;
   description: string;
-  video?: string;
-  poster?: string;
-  image?: string;
-  imageWidth?: number;
-  imageHeight?: number;
-  gradient?: string;
+  icon?: string;
   githubUrl?: string;
-  status?: "Active" | "Building";
+  status?: "Live" | "Active" | "Building";
   techStack: TechItem[];
 }
 

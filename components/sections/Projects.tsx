@@ -2,17 +2,38 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { PROJECTS } from "@/lib/data";
-import { ProjectVideo } from "@/components/ui/ProjectVideo";
+import { PROJECTS, type Project } from "@/lib/data";
 
 const container = {
   hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.08 } },
+  show: { opacity: 1, transition: { staggerChildren: 0.06 } },
 };
-const card = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4 } },
+const row = {
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.35 } },
 };
+
+/** "https://gymcat.vercel.app/" → "gymcat.vercel.app" */
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function StatusBadge({ status }: { status: NonNullable<Project["status"]> }) {
+  const live = status === "Active" || status === "Live";
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span
+        aria-hidden="true"
+        className={`h-1.5 w-1.5 rounded-full ${live ? "bg-emerald-500" : "bg-amber-500"}`}
+      />
+      {live ? "Live" : status}
+    </span>
+  );
+}
 
 export function Projects() {
   if (PROJECTS.length === 0) return null;
@@ -20,71 +41,73 @@ export function Projects() {
   return (
     <section
       id="projects"
-      className="px-5 py-12 sm:px-8 sm:py-16"
+      className="py-10 sm:py-12"
       aria-labelledby="projects-heading"
     >
-      <div className="mx-auto w-full max-w-[800px]">
+      <div className="mx-auto w-full max-w-[608px] px-6">
         <h2
           id="projects-heading"
-          className="mb-7 text-[22px] font-semibold tracking-tight text-foreground sm:mb-8"
+          className="mb-5 font-mono text-[13px] uppercase tracking-[0.12em] text-muted-foreground"
         >
-          Selected Projects
+          Projects
         </h2>
 
-        <motion.div
-          className="grid grid-cols-1 gap-x-7 gap-y-10 md:grid-cols-2 md:gap-y-12"
+        <motion.ul
+          className="flex flex-col gap-5"
           variants={container}
           initial="hidden"
           whileInView="show"
-          viewport={{ once: true, margin: "-50px" }}
+          viewport={{ once: true, margin: "-40px" }}
         >
-          {PROJECTS.map((project) => (
-            <motion.article key={project.id} variants={card}>
-              {project.video || project.image ? (
-                <div className="rounded-2xl bg-card/40 p-1 ring-1 ring-inset ring-border">
-                  <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted">
-                    {project.video && project.poster ? (
-                      <ProjectVideo
-                        src={project.video}
-                        poster={project.poster}
-                        label={`${project.name} preview`}
-                      />
-                    ) : project.image ? (
+          {PROJECTS.map((project) => {
+            const host = project.url ? hostOf(project.url) : null;
+            return (
+              <motion.li key={project.id} variants={row}>
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={project.description}
+                  className="group flex items-center gap-4"
+                >
+                  <span className="relative flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-card">
+                    {project.icon && (
                       <Image
-                        src={project.image}
-                        alt={`${project.name} screenshot`}
-                        fill
-                        sizes="(min-width: 768px) 386px, 100vw"
-                        className="object-cover object-top"
+                        src={project.icon}
+                        alt=""
+                        width={52}
+                        height={52}
+                        className={
+                          project.icon.endsWith(".png")
+                            ? "h-full w-full object-cover"
+                            : "h-9 w-9"
+                        }
                       />
-                    ) : null}
-                  </div>
-                </div>
-              ) : null}
+                    )}
+                    {/* Outline on top, so white icons keep an edge in light mode. */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-[14px] ring-1 ring-inset ring-foreground/10"
+                    />
+                  </span>
 
-              <h3 className="mt-4 text-[17px] font-semibold leading-tight tracking-tight text-foreground">
-                {project.url ? (
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {project.name}
-                    <span aria-hidden="true"> →</span>
-                  </a>
-                ) : (
-                  <>
-                    {project.name}
-                    <span aria-hidden="true"> →</span>
-                  </>
-                )}
-              </h3>
-              <p className="mt-1 text-[15px] leading-snug text-muted-foreground">
-                {project.description}
-              </p>
-            </motion.article>
-          ))}
-        </motion.div>
+                  <span className="min-w-0">
+                    <span className="block text-[17px] font-medium leading-tight text-foreground underline-offset-4 group-hover:underline">
+                      {project.name}
+                    </span>
+                    <span className="mt-1 flex flex-wrap items-center gap-x-2 font-mono text-[13px] text-muted-foreground">
+                      {host && <span>{host}</span>}
+                      {host && project.status && (
+                        <span aria-hidden="true">•</span>
+                      )}
+                      {project.status && <StatusBadge status={project.status} />}
+                    </span>
+                  </span>
+                </a>
+              </motion.li>
+            );
+          })}
+        </motion.ul>
       </div>
     </section>
   );

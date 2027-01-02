@@ -1,33 +1,24 @@
-import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
-import { BoxingRing } from "@/components/sections/BoxingRing";
-import { TechStack } from "@/components/sections/TechStack";
 import { Projects } from "@/components/sections/Projects";
-import { WorkExperience } from "@/components/sections/WorkExperience";
 import { Bookshelf } from "@/components/sections/Bookshelf";
-import { Contact } from "@/components/sections/Contact";
 import { Quote } from "@/components/sections/Quote";
-import { WinnerFrame } from "@/components/sections/WinnerFrame";
+import { SideTiles } from "@/components/ui/SideTiles";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <main>
-        <Hero />
-        <div className="divide-y divide-border">
-          <BoxingRing />
-          <TechStack />
+    <div className="min-h-screen">
+      {/* Animated tiles in the side margins, behind the centre column. */}
+      <SideTiles />
+      <div className="relative z-10">
+        <main>
+          <Hero />
           <Projects />
-          <WorkExperience />
           <Bookshelf />
-          <Contact />
           <Quote />
-        </div>
-        <WinnerFrame />
-      </main>
-      <Footer />
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }

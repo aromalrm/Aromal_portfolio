@@ -11,11 +11,11 @@ export function ThemeToggle() {
   if (!mounted) {
     return (
       <button
-        className="p-2 rounded-md border border-border text-muted-foreground"
+        className="p-2 rounded-md text-muted-foreground"
         aria-label="Toggle theme"
         disabled
       >
-        <div className="w-3.5 h-3.5" />
+        <div className="w-[18px] h-[18px]" />
       </button>
     );
   }
@@ -25,11 +25,11 @@ export function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="p-2 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-200"
+      className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-200"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
-      {isDark ? <Sun size={14} /> : <Moon size={14} />}
+      {isDark ? <Sun size={18} /> : <Moon size={18} />}
     </button>
   );
 }
