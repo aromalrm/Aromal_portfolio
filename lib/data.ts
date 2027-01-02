@@ -58,8 +58,9 @@ export const SPOTIFY_FALLBACK = {
 };
 
 // ─── TECH STACK ───────────────────────────────────────────────────────────────
-// Local SVG brand marks, in display order. Monochrome marks use the brand
-// color, or white when the official mark is near-black on the dark pills.
+// Not shown on the page: these names feed the search keywords and the
+// "knowsAbout" structured data in app/layout.tsx. The icons under
+// public/images/tech are kept for when a stack section comes back.
 
 export const TECH_STACK: TechItem[] = [
   { name: "Python", icon: "/images/tech/python.svg" },

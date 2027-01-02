@@ -1,6 +1,5 @@
 import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
-import { TechStack } from "@/components/sections/TechStack";
 import { Projects } from "@/components/sections/Projects";
 import { Bookshelf } from "@/components/sections/Bookshelf";
 import { Quote } from "@/components/sections/Quote";
@@ -14,7 +13,6 @@ export default function HomePage() {
       <div className="relative z-10">
         <main>
           <Hero />
-          <TechStack />
           <Projects />
           <Bookshelf />
           <Quote />
