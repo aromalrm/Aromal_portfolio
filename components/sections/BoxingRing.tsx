@@ -98,7 +98,7 @@ export function BoxingRing() {
     <div className="py-5" aria-label="Boxing ring" role="group">
       <div
         ref={wrapRef}
-        className="relative mx-auto h-[149.25px] w-full max-w-[581px] overflow-hidden rounded-xl border border-border bg-[#0b0c10]"
+        className="relative h-[149.25px] w-full overflow-hidden rounded-xl border border-border bg-[#0b0c10]"
       >
         <canvas
           ref={canvasRef}

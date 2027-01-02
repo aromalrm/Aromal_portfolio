@@ -31,7 +31,7 @@ export function Bookshelf() {
       aria-labelledby="bookshelf-heading"
       className="py-10 sm:py-12"
     >
-      <div className="mx-auto w-full max-w-2xl px-6">
+      <div className="mx-auto w-full max-w-[608px] px-6">
         <h2
           id="bookshelf-heading"
           className="mb-5 font-mono text-[13px] uppercase tracking-[0.12em] text-muted-foreground"

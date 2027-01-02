@@ -131,11 +131,11 @@ export function Hero() {
   const [first, second] = EXPERIENCE;
 
   return (
-    <section className="relative overflow-hidden border-b border-border">
+    <section className="relative overflow-hidden">
       <SkyBackground />
 
       <motion.div
-        className="relative mx-auto max-w-2xl px-6 pb-10 pt-7"
+        className="relative mx-auto max-w-[608px] px-6 pb-10 pt-7"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}

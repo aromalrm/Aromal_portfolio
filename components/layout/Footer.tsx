@@ -16,10 +16,10 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border px-5 pb-4">
+    <footer className="mx-auto w-full max-w-[608px] px-6 pb-6 pt-4">
       <BoxingRing />
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        <p className="text-[10px] text-muted-foreground order-2 sm:order-1">
+        <p className="font-mono text-[11px] text-muted-foreground order-2 sm:order-1">
           © {year} {PERSONAL_INFO.name}. Built with Next.js &amp; Tailwind CSS.
         </p>
 

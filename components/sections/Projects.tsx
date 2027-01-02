@@ -44,7 +44,7 @@ export function Projects() {
       className="py-10 sm:py-12"
       aria-labelledby="projects-heading"
     >
-      <div className="mx-auto w-full max-w-2xl px-6">
+      <div className="mx-auto w-full max-w-[608px] px-6">
         <h2
           id="projects-heading"
           className="mb-5 font-mono text-[13px] uppercase tracking-[0.12em] text-muted-foreground"
