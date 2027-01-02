@@ -7,6 +7,11 @@ import { cn } from "@/lib/utils";
 import styles from "./bookshelf.module.css";
 
 const SERIF = "Georgia, 'Times New Roman', serif";
+
+// The shelf is drawn at this fraction of the sizes in lib/books.ts.
+const SCALE = 0.64;
+const H = Math.round(BOOK_HEIGHT * SCALE);
+const px = (n: number) => Math.round(n * SCALE);
 const SANS = "var(--font-inter), Inter, system-ui, sans-serif";
 
 export function Bookshelf() {
@@ -24,14 +29,14 @@ export function Bookshelf() {
     <section
       id="bookshelf"
       aria-labelledby="bookshelf-heading"
-      className="px-5 py-12 sm:px-8 sm:py-16"
+      className="py-10 sm:py-12"
     >
-      <div className="mx-auto w-full max-w-[800px]">
+      <div className="mx-auto w-full max-w-2xl px-6">
         <h2
           id="bookshelf-heading"
-          className="mb-7 text-[22px] font-semibold tracking-tight text-foreground sm:mb-8"
+          className="mb-5 font-mono text-[13px] uppercase tracking-[0.12em] text-muted-foreground"
         >
-          My bookshelf
+          Bookshelf
         </h2>
 
         <ul className={styles.books}>
@@ -46,8 +51,8 @@ export function Bookshelf() {
             />
           ))}
         </ul>
-        <p className="mt-3 text-center text-[13px] text-muted-foreground">
-          Click a spine to see the cover.
+        <p className="mt-2 font-mono text-[12px] text-muted-foreground">
+          Click a spine to see the cover
         </p>
       </div>
     </section>
@@ -64,9 +69,9 @@ function ShelfBook({
   onToggle: () => void;
 }) {
   const vars = {
-    "--sw": `${book.spine.width}px`,
-    "--cw": `${book.coverWidth}px`,
-    "--bh": `${BOOK_HEIGHT}px`,
+    "--sw": `${px(book.spine.width)}px`,
+    "--cw": `${px(book.coverWidth)}px`,
+    "--bh": `${H}px`,
   } as CSSProperties;
 
   return (
@@ -85,9 +90,9 @@ function ShelfBook({
             <Image
               src={book.cover}
               alt=""
-              width={book.coverWidth}
-              height={BOOK_HEIGHT}
-              sizes={`${book.coverWidth}px`}
+              width={px(book.coverWidth)}
+              height={H}
+              sizes={`${px(book.coverWidth)}px`}
               quality={90}
               className={styles.coverImg}
             />
@@ -100,17 +105,18 @@ function ShelfBook({
 
 function Spine({ book }: { book: Book }) {
   const s = book.spine;
+  const width = px(s.width);
   // Fit the title along the spine: the room left after the author and any
   // bands, at roughly 0.62em per character (0.5em for lowercase serif).
   const authorName = book.author.split(" ").slice(-1)[0];
   const title = book.spineTitle ?? book.title;
   const room =
-    BOOK_HEIGHT - 24 - (s.bandTop ? 8 : 0) - (s.bandBottom ? 8 : 0) -
-    authorName.length * 6.4 - 12;
+    H - 16 - (s.bandTop ? 6 : 0) - (s.bandBottom ? 6 : 0) -
+    authorName.length * 5 - 8;
   const perChar = s.uppercase ? 0.66 : 0.55;
   const titleSize = Math.max(
-    7.5,
-    Math.min(13, s.width * 0.42, room / (title.length * perChar)),
+    6.5,
+    Math.min(10, width * 0.44, room / (title.length * perChar)),
   );
 
   return (
@@ -127,8 +133,8 @@ function Spine({ book }: { book: Book }) {
       <span
         className={styles.spineText}
         style={{
-          paddingTop: s.bandTop ? 20 : 12,
-          paddingBottom: s.bandBottom ? 20 : 12,
+          paddingTop: s.bandTop ? 13 : 8,
+          paddingBottom: s.bandBottom ? 13 : 8,
         }}
       >
         <span

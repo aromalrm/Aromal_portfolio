@@ -13,7 +13,7 @@ const row = {
   show: { opacity: 1, y: 0, transition: { duration: 0.35 } },
 };
 
-/** "https://emergy.vercel.app/" → "emergy.vercel.app" */
+/** "https://gymcat.vercel.app/" → "gymcat.vercel.app" */
 function hostOf(url: string): string {
   try {
     return new URL(url).host.replace(/^www\./, "");

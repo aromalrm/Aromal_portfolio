@@ -13,9 +13,7 @@ Personal site for Aromal Ramesh, GTM Engineer. Built with **Next.js 16**, **Reac
 - Animated boxing ring illustration in the footer
 - Tech stack pills with local brand logos
 - Projects list with app icons, domains and live status
-- Work experience timeline
 - Bookshelf of published titles
-- Contact form: Zod validation, Nodemailer delivery, plain-text auto-reply, honeypot, Redis-backed rate limit
 - Spotify "now / last played" widget with a fallback track
 - Quote section
 - SEO: metadata, generated Open Graph / Twitter image, sitemap, robots.txt, `Person` structured data
@@ -37,19 +35,17 @@ aromal-portfolio/
 │   ├── twitter-image.tsx       #   (same image for X)
 │   ├── sitemap.ts / robots.ts  # Search engine files
 │   └── api/
-│       ├── contact/route.ts              # Contact form (Nodemailer)
 │       ├── spotify/route.ts              # Spotify now / recently played
 │       └── weather/route.ts              # Bengaluru weather for the hero sky
 ├── components/
 │   ├── layout/                 # Footer (with the boxing ring), ThemeProvider
 │   ├── sections/               # Hero, BoxingRing, TechStack, Projects,
-│   │                           #   WorkExperience, Bookshelf, Contact, Quote
+│   │                           #   Bookshelf, Quote
 │   └── ui/                     # ThemeToggle, NowPlaying, TechPills, SkyBackground
 ├── lib/
 │   ├── data.ts                 # ← most of your content lives here
 │   ├── books.ts                # Bookshelf titles
 │   ├── og-image.tsx            # Share image layout
-│   ├── rate-limit.ts           # Contact form rate limiter
 │   ├── site.ts                 # Canonical site URL
 │   ├── use-weather.ts          # Shared weather fetch and Bengaluru hour
 │   └── utils.ts
@@ -82,29 +78,20 @@ npm run dev        # → http://localhost:3000
 
 | What | Where |
 |------|-------|
-| Name, title, bio, email, location, booking link | `PERSONAL_INFO` |
+| Name, title, bio, email, location | `PERSONAL_INFO` |
 | Social links (GitHub, LinkedIn, X, email) | `SOCIAL_LINKS` |
 | Tech stack logos | `TECH_STACK` |
 | Featured projects | `PROJECTS` |
-| Work experience | `EXPERIENCE` |
+| Companies linked in the hero bio | `EXPERIENCE` |
 | Spotify fallback track | `SPOTIFY_FALLBACK` |
 | Quote | `QUOTE` |
 | Bookshelf | `lib/books.ts` |
-
-The "Schedule a call" option in Contact only appears once `PERSONAL_INFO.calendarUrl` is set.
 
 ---
 
 ## Environment Variables
 
 ```env
-# Contact form (Gmail example)
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your-email@gmail.com
-SMTP_PASS=your-gmail-app-password      # use an App Password, not your login
-CONTACT_TO_EMAIL=aaromalrm@gmail.com
-
 # Site URL — set once you have a custom domain. On Vercel it otherwise
 # falls back to the project's production URL automatically.
 NEXT_PUBLIC_SITE_URL=https://your-domain.com
@@ -113,21 +100,7 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 SPOTIFY_CLIENT_ID=
 SPOTIFY_CLIENT_SECRET=
 SPOTIFY_REFRESH_TOKEN=
-
-# Contact form rate limit (recommended in production — see below)
-UPSTASH_REDIS_REST_URL=
-UPSTASH_REDIS_REST_TOKEN=
 ```
-
-**Rate limiting:** the contact form allows 5 messages per IP per hour. On
-Vercel each serverless instance has its own memory, so set up a free Upstash
-Redis database (Vercel → Storage → Upstash, or upstash.com) and add its REST
-URL and token; `KV_REST_API_URL` / `KV_REST_API_TOKEN` also work. Without
-them the limit is in-memory only. The form also has a hidden honeypot field
-that silently drops bot submissions.
-
-**Gmail App Password:** enable 2FA on your Google account, then go to
-myaccount.google.com → Security → App passwords → generate one for "Mail".
 
 ---
 
@@ -181,7 +154,7 @@ git push -u origin main
 2. **Add New → Project** → import your repo.
 3. Framework preset auto-detects **Next.js** — no config needed.
 4. Expand **Environment Variables** and add everything from your `.env.local`
-   (SMTP_*, CONTACT_TO_EMAIL, NEXT_PUBLIC_SITE_URL, and Spotify keys if used).
+   (NEXT_PUBLIC_SITE_URL, and Spotify keys if used).
 5. Click **Deploy**. In ~1 minute you get a live URL like `your-repo.vercel.app`.
 
 ### Step 4 — Connect your custom domain
@@ -201,9 +174,8 @@ Every `git push` to `main` triggers an automatic rebuild + redeploy on Vercel. T
 ## Before You Ship — Checklist
 
 - [ ] `lib/data.ts` reviewed — email, social URLs, projects, GitHub links
-- [ ] `.env.local` filled in (contact form + optional Spotify)
+- [ ] `.env.local` filled in (optional Spotify)
 - [ ] `NEXT_PUBLIC_SITE_URL` set in Vercel once you have a custom domain
-- [ ] Upstash Redis env vars set in Vercel (contact form rate limit)
 
 ---
 
@@ -216,14 +188,6 @@ Every `git push` to `main` triggers an automatic rebuild + redeploy on Vercel. T
 | `npm run start` | Run production build |
 | `npm run lint` | ESLint |
 | `npm run type-check` | TypeScript check |
-
----
-
-## Alternative: Resend for email
-
-Simpler than SMTP. `npm install resend`, then swap the Nodemailer block in
-`app/api/contact/route.ts` for a `resend.emails.send(...)` call and add
-`RESEND_API_KEY` to your env.
 
 ---
 

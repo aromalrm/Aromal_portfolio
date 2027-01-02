@@ -15,17 +15,10 @@ export const PERSONAL_INFO = {
   role: "GTM Engineer",
   location: "Bengaluru, Karnataka",
   email: "aaromalrm@gmail.com",
-  phone: "+91 97478 87161",
   pronouns: "he/him",
 
   // Bio shown under the name on the home page
   bio: "GTM engineer building AI workflows, voice agents and data pipelines that turn data into revenue. I also ship fun, experimental projects at the intersection of AI and data.",
-
-  availableForWork: true,
-
-  // Booking link for the "Schedule a call" option in Contact (e.g. a Cal.com
-  // or Calendly URL). Leave empty to hide that option.
-  calendarUrl: "",
 };
 
 // ─── SOCIAL LINKS (rendered as icon-only buttons) ─────────────────────────────
@@ -127,24 +120,6 @@ export const PROJECTS: Project[] = [
     techStack: [],
   },
   {
-    id: "bootie",
-    name: "Bootie",
-    url: "https://bootie-ruby.vercel.app/",
-    description: "A ball to throw while your agent thinks",
-    icon: "/images/projects/bootie.svg",
-    status: "Live",
-    techStack: [],
-  },
-  {
-    id: "emergy",
-    name: "Emergy",
-    url: "https://emergy.vercel.app/",
-    description: "A free emergency card, in one scan",
-    icon: "/images/projects/emergy.svg",
-    status: "Live",
-    techStack: [],
-  },
-  {
     id: "bookly",
     name: "BookLy",
     url: "https://book-ly-smoky.vercel.app/",
@@ -165,7 +140,8 @@ export const PROJECTS: Project[] = [
 ];
 
 // ─── WORK EXPERIENCE ──────────────────────────────────────────────────────────
-// Shown between Selected Projects and the bookshelf.
+// Not shown as its own section: the hero bio links the first two companies,
+// and the first one is the "worksFor" in the site's structured data.
 // Leave `url` unset unless this repo already has a real link for that company.
 
 export const EXPERIENCE: Experience[] = [
