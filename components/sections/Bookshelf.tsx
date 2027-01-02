@@ -19,7 +19,15 @@ const SCALE = (() => {
   const count = Math.max(BOOKS.length, SHELF_BOOKS);
   const total =
     widths.reduce((a, b) => a + b, 0) + Math.max(0, SHELF_BOOKS - BOOKS.length) * avg;
-  return Math.min(1, (SHELF_WIDTH - (count - 1) * GAP) / total);
+  let scale = Math.min(1, (SHELF_WIDTH - (count - 1) * GAP) / total);
+  // Spine widths are rounded to whole pixels, which can add a few pixels in
+  // total; step down until a full shelf stays inside the column.
+  const drawn = (s: number) =>
+    widths.reduce((a, w) => a + Math.round(w * s), 0) +
+    Math.max(0, SHELF_BOOKS - BOOKS.length) * Math.round(avg * s) +
+    (count - 1) * GAP;
+  while (scale > 0.5 && drawn(scale) > SHELF_WIDTH) scale -= 0.002;
+  return scale;
 })();
 const H = Math.round(BOOK_HEIGHT * SCALE);
 const px = (n: number) => Math.round(n * SCALE);
