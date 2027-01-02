@@ -3,22 +3,11 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Mail, Github, Linkedin, Twitter } from "lucide-react";
-import { EXPERIENCE, PERSONAL_INFO, SOCIAL_LINKS } from "@/lib/data";
+import { EXPERIENCE, PERSONAL_INFO } from "@/lib/data";
 import { NowPlaying } from "@/components/ui/NowPlaying";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { SkyBackground } from "@/components/ui/SkyBackground";
 import { KOLKATA_TIME_ZONE, useWeather } from "@/lib/use-weather";
-
-const SOCIAL_ICONS: Record<
-  string,
-  (props: { size?: number; strokeWidth?: number }) => React.ReactNode
-> = {
-  github: Github,
-  linkedin: Linkedin,
-  twitter: Twitter,
-  email: Mail,
-};
 
 /** Short local time, e.g. "1:53 pm", always in Asia/Kolkata. */
 function formatKolkataTime(date: Date): string {
@@ -202,25 +191,6 @@ export function Hero() {
 
         <div className="mt-7">
           <NowPlaying />
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2.5">
-          {SOCIAL_LINKS.map((link) => {
-            const Icon = SOCIAL_ICONS[link.id];
-            return (
-              <a
-                key={link.id}
-                href={link.href}
-                target={link.id !== "email" ? "_blank" : undefined}
-                rel={link.id !== "email" ? "noopener noreferrer" : undefined}
-                aria-label={link.label}
-                title={link.label}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:text-foreground"
-              >
-                {Icon && <Icon size={16} strokeWidth={2} />}
-              </a>
-            );
-          })}
         </div>
       </motion.div>
     </section>
