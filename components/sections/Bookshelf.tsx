@@ -8,8 +8,19 @@ import styles from "./bookshelf.module.css";
 
 const SERIF = "Georgia, 'Times New Roman', serif";
 
-// The shelf is drawn at this fraction of the sizes in lib/books.ts.
-const SCALE = 0.64;
+// Sized so SHELF_BOOKS spines fill the 560px column edge to edge. Until the
+// shelf holds that many, the missing spines count at the average width.
+const SHELF_BOOKS = 16;
+const SHELF_WIDTH = 560;
+const GAP = 4; // matches .books gap in bookshelf.module.css
+const SCALE = (() => {
+  const widths = BOOKS.map((b) => b.spine.width);
+  const avg = widths.reduce((a, b) => a + b, 0) / widths.length;
+  const count = Math.max(BOOKS.length, SHELF_BOOKS);
+  const total =
+    widths.reduce((a, b) => a + b, 0) + Math.max(0, SHELF_BOOKS - BOOKS.length) * avg;
+  return Math.min(1, (SHELF_WIDTH - (count - 1) * GAP) / total);
+})();
 const H = Math.round(BOOK_HEIGHT * SCALE);
 const px = (n: number) => Math.round(n * SCALE);
 const SANS = "var(--font-inter), Inter, system-ui, sans-serif";
@@ -29,7 +40,9 @@ export function Bookshelf() {
     <section
       id="bookshelf"
       aria-labelledby="bookshelf-heading"
-      className="py-10 sm:py-12"
+      // An opened cover can reach past the column; clip it at the screen edge
+      // rather than letting the page scroll sideways.
+      className="overflow-x-clip py-10 sm:py-12"
     >
       <div className="mx-auto w-full max-w-[608px] px-6">
         <h2
@@ -111,30 +124,34 @@ function Spine({ book }: { book: Book }) {
   const authorName = book.author.split(" ").slice(-1)[0];
   const title = book.spineTitle ?? book.title;
   const room =
-    H - 16 - (s.bandTop ? 6 : 0) - (s.bandBottom ? 6 : 0) -
-    authorName.length * 5 - 8;
+    H - px(24) - (s.bandTop ? px(8) : 0) - (s.bandBottom ? px(8) : 0) -
+    authorName.length * 6.4 * SCALE - px(12);
   const perChar = s.uppercase ? 0.66 : 0.55;
   const titleSize = Math.max(
-    6.5,
-    Math.min(10, width * 0.44, room / (title.length * perChar)),
+    7.5 * SCALE,
+    Math.min(13 * SCALE, width * 0.42, room / (title.length * perChar)),
   );
 
   return (
     <span className={styles.spine} style={{ background: s.bg }} aria-hidden="true">
       {s.bandTop && (
-        <span className={styles.band} style={{ top: 0, background: s.bandTop }} />
+        <span
+          className={styles.band}
+          style={{ top: 0, height: px(10), background: s.bandTop }}
+        />
       )}
       {s.bandBottom && (
         <span
           className={styles.band}
-          style={{ bottom: 0, background: s.bandBottom }}
+          style={{ bottom: 0, height: px(10), background: s.bandBottom }}
         />
       )}
       <span
         className={styles.spineText}
         style={{
-          paddingTop: s.bandTop ? 13 : 8,
-          paddingBottom: s.bandBottom ? 13 : 8,
+          gap: px(8),
+          paddingTop: s.bandTop ? px(20) : px(12),
+          paddingBottom: s.bandBottom ? px(20) : px(12),
         }}
       >
         <span
@@ -156,6 +173,7 @@ function Spine({ book }: { book: Book }) {
           style={{
             color: s.author,
             fontFamily: s.font === "serif" ? SERIF : SANS,
+            fontSize: 8 * SCALE,
             textTransform: "uppercase",
           }}
         >

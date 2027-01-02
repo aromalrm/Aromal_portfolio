@@ -66,7 +66,7 @@
 
 .book:not(.open):hover,
 .book:not(.open):focus-visible {
-  transform: translateY(-6px);
+  transform: translateY(-9px);
 }
 
 .book:focus-visible {
@@ -167,9 +167,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
   height: 100%;
-  padding: 8px 0;
   writing-mode: vertical-rl;
   white-space: nowrap;
   overflow: hidden;
@@ -183,7 +181,6 @@
 
 .spineAuthor {
   flex-shrink: 0;
-  font-size: 6px;
   letter-spacing: 0.08em;
   line-height: 1;
 }
@@ -192,7 +189,6 @@
   position: absolute;
   left: 0;
   right: 0;
-  height: 7px;
 }
 
 @media (prefers-reduced-motion: reduce) {

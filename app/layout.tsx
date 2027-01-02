@@ -22,9 +22,9 @@ const caveat = Caveat({
 const siteUrl = SITE_URL;
 
 const DESCRIPTION =
-  "Aromal Ramesh is a GTM Engineer in Bengaluru, India, building AI workflows, voice agents and data pipelines that turn data into revenue. Python, SQL, dbt, Snowflake, Clay, HubSpot, Apollo, n8n and Claude.";
+  "Aromal Ramesh is a GTM Engineer in Bengaluru, India, building AI workflows, AI automations and GTM tools that turn data into revenue. Python, SQL, dbt, Snowflake, Clay, HubSpot, Apollo, n8n and Claude.";
 const SHORT_DESCRIPTION =
-  "GTM Engineer building AI workflows, voice agents and data pipelines. Based in Bengaluru, India.";
+  "GTM Engineer building AI workflows, AI automations and GTM tools. Based in Bengaluru, India.";
 
 // Structured data so search engines can show a richer result for the name.
 const personJsonLd = {
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     "GTM Engineer",
     "Applied AI Engineer",
     "AI Automation",
-    "Voice Agents",
+    "GTM Tools",
     "LLM Workflows",
     "Lead Enrichment",
     "GTM Engineer Bengaluru",

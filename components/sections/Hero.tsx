@@ -164,8 +164,8 @@ export function Hero() {
         </h1>
 
         <p className="mt-6 text-[17px] leading-[1.8] text-foreground/75 sm:text-[18px]">
-          I&apos;m a GTM engineer building AI workflows, voice agents and data
-          pipelines that turn data into revenue.
+          I&apos;m a GTM engineer building AI workflows, AI automations and GTM
+          tools that turn data into revenue.
           {first && (
             <>
               {" "}
@@ -197,7 +197,7 @@ export function Hero() {
             Bengaluru
           </span>
           . I also ship fun, experimental projects at the intersection of AI
-          and data.
+          and GTM.
         </p>
 
         <div className="mt-7">

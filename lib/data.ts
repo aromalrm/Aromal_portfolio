@@ -18,7 +18,7 @@ export const PERSONAL_INFO = {
   pronouns: "he/him",
 
   // Bio shown under the name on the home page
-  bio: "GTM engineer building AI workflows, voice agents and data pipelines that turn data into revenue. I also ship fun, experimental projects at the intersection of AI and data.",
+  bio: "GTM engineer building AI workflows, AI automations and GTM tools that turn data into revenue. I also ship fun, experimental projects at the intersection of AI and GTM.",
 };
 
 // ─── SOCIAL LINKS (rendered as icon-only buttons) ─────────────────────────────
