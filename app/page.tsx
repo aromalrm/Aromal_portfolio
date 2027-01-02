@@ -2,21 +2,16 @@ import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
 import { Projects } from "@/components/sections/Projects";
 import { Bookshelf } from "@/components/sections/Bookshelf";
-import { SideTiles } from "@/components/ui/SideTiles";
 
 export default function HomePage() {
   return (
     <div className="min-h-screen">
-      {/* Animated tiles in the side margins, behind the centre column. */}
-      <SideTiles />
-      <div className="relative z-10">
-        <main>
-          <Hero />
-          <Projects />
-          <Bookshelf />
-        </main>
-        <Footer />
-      </div>
+      <main>
+        <Hero />
+        <Projects />
+        <Bookshelf />
+      </main>
+      <Footer />
     </div>
   );
 }

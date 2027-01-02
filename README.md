@@ -11,7 +11,6 @@ Personal site for Aromal Ramesh, GTM Engineer. Built with **Next.js 16**, **Reac
 - Fully responsive — desktop, tablet, mobile
 - Hero sky: a dotted background that follows Bengaluru's live weather (Open-Meteo, no key) and local time
 - Animated boxing ring illustration in the footer
-- Side-margin tiles: arcs and outlined shapes that turn under the cursor with a violet trail (desktop only)
 - Projects list with app icons, domains and live status
 - Bookshelf of published titles
 - Spotify "now / last played" widget with a fallback track
@@ -41,8 +40,7 @@ aromal-portfolio/
 │   ├── layout/                 # Footer (boxing ring and quote), ThemeProvider
 │   ├── sections/               # Hero, BoxingRing, Projects,
 │   │                           #   Bookshelf, Quote
-│   └── ui/                     # ThemeToggle, NowPlaying, SkyBackground,
-│                               #   SideTiles
+│   └── ui/                     # ThemeToggle, NowPlaying, SkyBackground
 ├── lib/
 │   ├── data.ts                 # ← most of your content lives here
 │   ├── books.ts                # Bookshelf titles
