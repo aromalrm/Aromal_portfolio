@@ -8,29 +8,14 @@ import styles from "./bookshelf.module.css";
 
 const SERIF = "Georgia, 'Times New Roman', serif";
 
-// Sized so SHELF_BOOKS spines fill the 560px column edge to edge. Until the
-// shelf holds that many, the missing spines count at the average width.
-const SHELF_BOOKS = 16;
-const SHELF_WIDTH = 560;
-const GAP = 4; // matches .books gap in bookshelf.module.css
-const SCALE = (() => {
-  const widths = BOOKS.map((b) => b.spine.width);
-  const avg = widths.reduce((a, b) => a + b, 0) / widths.length;
-  const count = Math.max(BOOKS.length, SHELF_BOOKS);
-  const total =
-    widths.reduce((a, b) => a + b, 0) + Math.max(0, SHELF_BOOKS - BOOKS.length) * avg;
-  let scale = Math.min(1, (SHELF_WIDTH - (count - 1) * GAP) / total);
-  // Spine widths are rounded to whole pixels, which can add a few pixels in
-  // total; step down until a full shelf stays inside the column.
-  const drawn = (s: number) =>
-    widths.reduce((a, w) => a + Math.round(w * s), 0) +
-    Math.max(0, SHELF_BOOKS - BOOKS.length) * Math.round(avg * s) +
-    (count - 1) * GAP;
-  while (scale > 0.5 && drawn(scale) > SHELF_WIDTH) scale -= 0.002;
-  return scale;
-})();
+// The shelf is drawn small, as an accent under the projects: SCALE sets the
+// book height and cover size, and THIN slims the spines a little further so
+// each book reads tall and narrow.
+const SCALE = 0.64;
+const THIN = 0.88;
 const H = Math.round(BOOK_HEIGHT * SCALE);
 const px = (n: number) => Math.round(n * SCALE);
+const spineWidth = (n: number) => Math.round(n * SCALE * THIN);
 const SANS = "var(--font-inter), Inter, system-ui, sans-serif";
 
 export function Bookshelf() {
@@ -90,7 +75,7 @@ function ShelfBook({
   onToggle: () => void;
 }) {
   const vars = {
-    "--sw": `${px(book.spine.width)}px`,
+    "--sw": `${spineWidth(book.spine.width)}px`,
     "--cw": `${px(book.coverWidth)}px`,
     "--bh": `${H}px`,
   } as CSSProperties;
@@ -126,7 +111,7 @@ function ShelfBook({
 
 function Spine({ book }: { book: Book }) {
   const s = book.spine;
-  const width = px(s.width);
+  const width = spineWidth(s.width);
   // Fit the title along the spine: the room left after the author and any
   // bands, at roughly 0.62em per character (0.5em for lowercase serif).
   const authorName = book.author.split(" ").slice(-1)[0];
