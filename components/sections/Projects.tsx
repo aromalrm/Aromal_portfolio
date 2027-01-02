@@ -32,13 +32,13 @@ export function Projects() {
   return (
     <section
       id="projects"
-      className="py-10 sm:py-12"
+      className="pt-[58px]"
       aria-labelledby="projects-heading"
     >
       <div className="mx-auto w-full max-w-[608px] px-6">
         <h2
           id="projects-heading"
-          className="mb-5 font-mono text-[13px] uppercase tracking-[0.12em] text-muted-foreground"
+          className="mb-2.5 font-mono text-[13px] uppercase tracking-[0.12em] text-muted-foreground"
         >
           Projects
         </h2>

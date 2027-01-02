@@ -3,7 +3,7 @@ import { QUOTE } from "@/lib/data";
 // A short quote, centred in the footer under the boxing ring.
 export function Quote() {
   return (
-    <figure className="pb-10 pt-6 text-center" aria-label="Quote">
+    <figure className="pb-[48px] pt-[58px] text-center" aria-label="Quote">
       <blockquote className="text-[18px] leading-[1.7] text-foreground/85 sm:text-[19px]">
         &ldquo;{QUOTE.text}&rdquo;
       </blockquote>

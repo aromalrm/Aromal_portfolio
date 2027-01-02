@@ -17,7 +17,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mx-auto w-full max-w-[608px] px-6 pb-6 pt-4">
+    <footer className="mx-auto w-full max-w-[608px] px-6 pb-8 pt-[58px]">
       <BoxingRing />
       <Quote />
       <div className="flex items-center justify-between gap-4">

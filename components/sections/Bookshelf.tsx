@@ -50,7 +50,7 @@ export function Bookshelf() {
       aria-labelledby="bookshelf-heading"
       // An opened cover can reach past the column; clip it at the screen edge
       // rather than letting the page scroll sideways.
-      className="overflow-x-clip py-10 sm:py-12"
+      className="overflow-x-clip pt-[58px]"
     >
       <div className="mx-auto w-full max-w-[608px] px-6">
         <h2
