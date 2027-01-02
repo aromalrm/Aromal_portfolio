@@ -95,7 +95,7 @@ export function BoxingRing() {
 
 
   return (
-    <div className="py-5" aria-label="Boxing ring" role="group">
+    <div aria-label="Boxing ring" role="group">
       <div
         ref={wrapRef}
         className="relative h-[149.25px] w-full overflow-hidden rounded-xl border border-border bg-[#0b0c10]"

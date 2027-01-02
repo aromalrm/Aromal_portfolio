@@ -5,7 +5,7 @@ import { Quote } from "@/components/sections/Quote";
 
 const SOCIAL_ICONS: Record<
   string,
-  (props: { size?: number }) => React.ReactNode
+  (props: { size?: number; strokeWidth?: number }) => React.ReactNode
 > = {
   github: Github,
   linkedin: Linkedin,
@@ -17,32 +17,31 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mx-auto w-full max-w-[608px] px-6 pb-6 pt-4">
+    <footer className="mx-auto w-full max-w-[608px] px-6 pb-8 pt-[58px]">
       <BoxingRing />
       <Quote />
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        <p className="font-mono text-[11px] text-muted-foreground order-2 sm:order-1">
-          © {year} {PERSONAL_INFO.name}. Built with Next.js &amp; Tailwind CSS.
+      <div className="flex items-center justify-between gap-4">
+        <p className="font-mono text-[12px] text-muted-foreground">
+          © {year} {PERSONAL_INFO.name}
         </p>
 
-        <div className="flex items-center gap-4 order-1 sm:order-2">
-          <div className="flex items-center gap-2.5">
-            {SOCIAL_LINKS.map((link) => {
-              const Icon = SOCIAL_ICONS[link.id];
-              return (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  target={link.id !== "email" ? "_blank" : undefined}
-                  rel={link.id !== "email" ? "noopener noreferrer" : undefined}
-                  aria-label={link.label}
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {Icon && <Icon size={14} />}
-                </a>
-              );
-            })}
-          </div>
+        <div className="flex items-center gap-2.5">
+          {SOCIAL_LINKS.map((link) => {
+            const Icon = SOCIAL_ICONS[link.id];
+            return (
+              <a
+                key={link.id}
+                href={link.href}
+                target={link.id !== "email" ? "_blank" : undefined}
+                rel={link.id !== "email" ? "noopener noreferrer" : undefined}
+                aria-label={link.label}
+                title={link.label}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:text-foreground"
+              >
+                {Icon && <Icon size={16} strokeWidth={2} />}
+              </a>
+            );
+          })}
         </div>
       </div>
     </footer>

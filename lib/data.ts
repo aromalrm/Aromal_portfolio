@@ -98,7 +98,8 @@ const badge = (
 // ─── PROJECTS ─────────────────────────────────────────────────────────────────
 // Shown as a list, in this order.
 // icon: the app's own icon under /public/images/projects.
-// url: the name opens this in a new tab; its host is shown under the name.
+// url: the row opens this in a new tab.
+// description: the one-liner shown under the name.
 // status: "Live" (green dot) or "Building" (amber dot).
 
 export const PROJECTS: Project[] = [

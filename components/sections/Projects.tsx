@@ -13,15 +13,6 @@ const row = {
   show: { opacity: 1, y: 0, transition: { duration: 0.35 } },
 };
 
-/** "https://gymcat.vercel.app/" → "gymcat.vercel.app" */
-function hostOf(url: string): string {
-  try {
-    return new URL(url).host.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
-
 function StatusBadge({ status }: { status: NonNullable<Project["status"]> }) {
   const live = status === "Active" || status === "Live";
   return (
@@ -41,13 +32,13 @@ export function Projects() {
   return (
     <section
       id="projects"
-      className="py-10 sm:py-12"
+      className="pt-[58px]"
       aria-labelledby="projects-heading"
     >
       <div className="mx-auto w-full max-w-[608px] px-6">
         <h2
           id="projects-heading"
-          className="mb-5 font-mono text-[13px] uppercase tracking-[0.12em] text-muted-foreground"
+          className="mb-2.5 font-mono text-[13px] uppercase tracking-[0.12em] text-muted-foreground"
         >
           Projects
         </h2>
@@ -60,14 +51,12 @@ export function Projects() {
           viewport={{ once: true, margin: "-40px" }}
         >
           {PROJECTS.map((project) => {
-            const host = project.url ? hostOf(project.url) : null;
             return (
               <motion.li key={project.id} variants={row}>
                 <a
                   href={project.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title={project.description}
                   className="group flex items-center gap-4"
                 >
                   <span className="relative flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-card">
@@ -95,12 +84,19 @@ export function Projects() {
                     <span className="block text-[17px] font-medium leading-tight text-foreground underline-offset-4 group-hover:underline">
                       {project.name}
                     </span>
-                    <span className="mt-1 flex flex-wrap items-center gap-x-2 font-mono text-[13px] text-muted-foreground">
-                      {host && <span>{host}</span>}
-                      {host && project.status && (
-                        <span aria-hidden="true">•</span>
+                    {/* "• Live" stays in one piece, so a wrapped one-liner
+                        never leaves the dot on its own. */}
+                    <span className="mt-1 block text-[14px] leading-snug text-muted-foreground">
+                      {project.description}
+                      {project.description && project.status && " "}
+                      {project.status && (
+                        <span className="inline-flex items-center gap-2 whitespace-nowrap align-baseline">
+                          {project.description && (
+                            <span aria-hidden="true">•</span>
+                          )}
+                          <StatusBadge status={project.status} />
+                        </span>
                       )}
-                      {project.status && <StatusBadge status={project.status} />}
                     </span>
                   </span>
                 </a>
