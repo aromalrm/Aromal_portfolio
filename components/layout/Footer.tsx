@@ -20,12 +20,8 @@ export function Footer() {
     <footer className="mx-auto w-full max-w-[608px] px-6 pb-8 pt-[58px]">
       <BoxingRing />
       <Quote />
-      <div className="flex items-center justify-between gap-4">
-        <p className="font-mono text-[12px] text-muted-foreground">
-          © {year} {PERSONAL_INFO.name}
-        </p>
-
-        <div className="flex items-center gap-2.5">
+      <div className="flex flex-col items-center gap-6">
+        <div className="flex items-center justify-center gap-2.5">
           {SOCIAL_LINKS.map((link) => {
             const Icon = SOCIAL_ICONS[link.id];
             return (
@@ -43,6 +39,9 @@ export function Footer() {
             );
           })}
         </div>
+        <p className="font-mono text-[12px] text-muted-foreground">
+          © {year} {PERSONAL_INFO.name}
+        </p>
       </div>
     </footer>
   );
